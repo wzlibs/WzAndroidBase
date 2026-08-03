@@ -17,7 +17,7 @@ dependencies {
     api(libs.okhttp.core)
     implementation(libs.okhttp.logging.interceptor)
     api(libs.kotlinx.serialization.json)
-    implementation(libs.androidx.lifecycle.process)
+    api(libs.androidx.lifecycle.process)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
