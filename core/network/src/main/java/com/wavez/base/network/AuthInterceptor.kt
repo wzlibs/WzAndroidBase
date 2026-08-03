@@ -15,7 +15,7 @@ class AuthInterceptor(
             chain.request()
         } else {
             chain.request().newBuilder()
-                .addHeader(headerName, listOfNotNull(tokenPrefix, token).joinToString(" "))
+                .header(headerName, listOfNotNull(tokenPrefix, token).joinToString(" "))
                 .build()
         }
         return chain.proceed(request)

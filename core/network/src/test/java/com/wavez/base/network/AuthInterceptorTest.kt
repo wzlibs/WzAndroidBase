@@ -57,6 +57,24 @@ class AuthInterceptorTest {
         assertEquals("api-key", server.takeRequest().getHeader("Authorization"))
     }
 
+    @Test
+    fun `replaces rather than duplicates an Authorization header already present on the request`() {
+        server.enqueue(MockResponse().setResponseCode(200))
+        val client = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(TestTokenProvider("fresh-token"), tokenPrefix = "Bearer"))
+            .build()
+        val request = Request.Builder()
+            .url(server.url("/"))
+            .header("Authorization", "Bearer stale-token")
+            .build()
+
+        client.newCall(request).execute().close()
+
+        val recorded = server.takeRequest()
+        assertEquals("Bearer fresh-token", recorded.getHeader("Authorization"))
+        assertEquals(1, recorded.headers.values("Authorization").size)
+    }
+
     private class TestTokenProvider(private val token: String?) : TokenProvider {
         override fun currentToken(): String? = token
 
