@@ -26,4 +26,4 @@ dependencyResolutionManagement {
 rootProject.name = "WzAndroidBase"
 include(":app")
 include(":core:common")
- 
+include(":core:testing")
