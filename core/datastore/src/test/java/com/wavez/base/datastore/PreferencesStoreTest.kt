@@ -1,11 +1,16 @@
 package com.wavez.base.datastore
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -46,6 +51,39 @@ class PreferencesStoreTest {
             assertEquals("default", awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `observe recovers as the default value when the underlying DataStore throws IOException`() = runTest {
+        val store = PreferencesStore(ThrowingIOExceptionDataStore())
+
+        assertEquals("default", store.observe(nameKey, "default").first())
+    }
+
+    @Test
+    fun `observe rethrows non-IOException failures instead of swallowing them`() = runTest {
+        val store = PreferencesStore(
+            object : DataStore<Preferences> {
+                override val data: Flow<Preferences> = flow { throw IllegalStateException("boom") }
+                override suspend fun updateData(transform: suspend (Preferences) -> Preferences) =
+                    error("not used")
+            },
+        )
+
+        try {
+            store.observe(nameKey, "default").first()
+            error("expected IllegalStateException to propagate")
+        } catch (e: IllegalStateException) {
+            assertEquals("boom", e.message)
+        }
+    }
+
+    /** Mimics DataStore's own behavior of surfacing a corrupt/unreadable file as an [IOException]. */
+    private class ThrowingIOExceptionDataStore : DataStore<Preferences> {
+        override val data: Flow<Preferences> = flow { throw IOException("corrupt preferences file") }
+
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+            error("not used in this test")
     }
 
     private fun createStore(scope: CoroutineScope): PreferencesStore = PreferencesStore(

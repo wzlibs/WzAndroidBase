@@ -2,8 +2,10 @@ package com.wavez.base.datastore.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.wavez.base.datastore.DataStoreConfig
 import com.wavez.base.datastore.PreferencesStore
@@ -22,7 +24,9 @@ object DataStoreModule {
     fun providePreferencesDataStore(
         @ApplicationContext context: Context,
         config: DataStoreConfig,
-    ): DataStore<Preferences> = PreferenceDataStoreFactory.create {
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+    ) {
         context.preferencesDataStoreFile(config.fileName)
     }
 
