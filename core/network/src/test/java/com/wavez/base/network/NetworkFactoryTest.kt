@@ -71,6 +71,24 @@ class NetworkFactoryTest {
     }
 
     @Test
+    fun `createOkHttpClient redacts the Authorization header value from debug logs`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(200))
+        val logger = RecordingLogger()
+        val client = createOkHttpClient(
+            debugEnabled = true,
+            tokenProvider = TestTokenProvider,
+            tokenPrefix = "Bearer",
+            logger = logger,
+        )
+
+        client.newCall(okhttp3.Request.Builder().url(server.url("/")).build()).execute().close()
+
+        val logged = logger.messages.joinToString("\n")
+        assertEquals(true, logged.contains("Authorization: ██"))
+        assertEquals(false, logged.contains("Bearer token"))
+    }
+
+    @Test
     fun `createRetrofit end-to-end decodes real JSON over HTTP`() = runTest {
         server.enqueue(MockResponse().setBody("""{"id":42,"name":"widget"}""").setResponseCode(200))
         val retrofit = createRetrofit(server.url("/").toString(), createOkHttpClient(false), createJson())
