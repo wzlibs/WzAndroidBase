@@ -32,16 +32,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "WzAndroidBase"
 
-val localAdFlow = file("../adflow-android")
-if (localAdFlow.isDirectory) {
-    includeBuild(localAdFlow) {
-        dependencySubstitution {
-            substitute(module("com.github.wzlibs.adflow:admob")).using(project(":adflow-admob"))
-            substitute(module("com.github.wzlibs.adflow:compose")).using(project(":adflow-compose"))
-        }
-    }
-}
-
 include(":app")
 include(":core:common")
 include(":core:testing")
