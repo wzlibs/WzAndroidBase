@@ -1,6 +1,7 @@
 package com.wavez.base.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -45,9 +46,15 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
                 }
             }
         })
+        val initialPadding = binding.root.let { Rect(it.paddingLeft, it.paddingTop, it.paddingRight, it.paddingBottom) }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            view.setPadding(
+                initialPadding.left + bars.left,
+                initialPadding.top + bars.top,
+                initialPadding.right + bars.right,
+                initialPadding.bottom + bars.bottom,
+            )
             insets
         }
         initView()
