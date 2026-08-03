@@ -4,12 +4,8 @@ import android.app.Activity
 import com.adflow.core.AdListener
 import com.adflow.core.AdState
 import com.adflow.core.BlockReason
-import com.adflow.core.banner.BannerAdController
-import com.adflow.core.fullscreen.AppOpenAd
 import com.adflow.core.fullscreen.FullScreenCallback
 import com.adflow.core.fullscreen.InterstitialAd
-import com.adflow.core.nativead.NativeAdController
-import com.adflow.core.rewarded.RewardedAd
 import com.wavez.base.common.NavTarget
 import com.wavez.base.common.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +21,8 @@ class AdGatedNavigatorTest {
         val navigator = AdGatedNavigator(
             delegate = delegate,
             activity = Activity(),
-            adGateway = FakeAdGateway(interstitial),
             placementId = "navigation",
+            interstitialForPlacement = { interstitial },
         )
 
         navigator.navigate(TestTarget)
@@ -45,14 +41,6 @@ class AdGatedNavigatorTest {
         }
 
         override fun back() = Unit
-    }
-
-    private class FakeAdGateway(private val interstitial: InterstitialAd) : AdGateway {
-        override fun interstitial(placementId: String) = interstitial
-        override fun rewarded(placementId: String): RewardedAd = error("Unused")
-        override fun appOpen(placementId: String): AppOpenAd = error("Unused")
-        override fun banner(placementId: String): BannerAdController = error("Unused")
-        override fun native(placementId: String): NativeAdController = error("Unused")
     }
 
     private class FakeInterstitialAd : InterstitialAd {
