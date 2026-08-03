@@ -25,7 +25,7 @@ fun createOkHttpClient(
         if (debugEnabled) {
             addInterceptor(HttpLoggingInterceptor { message -> logger?.d("OkHttp", message) }.apply {
                 level = HttpLoggingInterceptor.Level.BODY
-                redactHeader("Authorization")
+                redactHeader(authHeaderName)
                 redactHeader("Cookie")
             })
         }
