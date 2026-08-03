@@ -36,8 +36,11 @@ class NetworkMonitor(private val connectivityManager: ConnectivityManager) :
     }
 
     override fun onStop(owner: LifecycleOwner) {
-        tracker.reset()
+        // Unregister first: a callback already in flight on the ConnectivityManager's internal
+        // thread could otherwise land between reset() and unregister() and re-set isConnected
+        // right as the app backgrounds, reopening the exact race this fix is meant to close.
         connectivityManager.unregisterNetworkCallback(callback)
+        tracker.reset()
     }
 
     /**
