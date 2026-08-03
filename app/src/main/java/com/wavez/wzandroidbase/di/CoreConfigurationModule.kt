@@ -1,6 +1,7 @@
 package com.wavez.wzandroidbase.di
 
 import com.wavez.base.common.di.AppDebugLoggingEnabled
+import com.wavez.base.common.PremiumGate
 import com.wavez.base.datastore.DataStoreConfig
 import com.wavez.base.network.NetworkConfig
 import com.wavez.wzandroidbase.BuildConfig
@@ -27,4 +28,8 @@ object CoreConfigurationModule {
     @Provides
     @Singleton
     fun provideDataStoreConfig(): DataStoreConfig = DataStoreConfig("wz_android_base.preferences_pb")
+
+    @Provides
+    @Singleton
+    fun providePremiumGate(): PremiumGate = PremiumGate { false }
 }
