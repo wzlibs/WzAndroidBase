@@ -3,7 +3,7 @@ package com.wavez.wzandroidbase
 import android.app.Application
 import com.adflow.admob.AdMobNetwork
 import com.adflow.core.AdFlow
-import com.wavez.base.ads.AdServingPolicy
+import com.wavez.base.common.AdServingPolicy
 import com.wavez.base.network.NetworkMonitor
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

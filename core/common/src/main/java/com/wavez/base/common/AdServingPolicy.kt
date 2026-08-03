@@ -1,4 +1,4 @@
-package com.wavez.base.ads
+package com.wavez.base.common
 
 /** Decides whether a placement may request or present an ad. */
 interface AdServingPolicy {
