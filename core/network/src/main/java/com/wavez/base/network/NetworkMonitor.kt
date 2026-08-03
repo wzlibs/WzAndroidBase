@@ -2,6 +2,7 @@ package com.wavez.base.network
 
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -30,10 +31,27 @@ class NetworkMonitor(private val connectivityManager: ConnectivityManager) :
     }
 
     override fun onStart(owner: LifecycleOwner) {
+        seedInitialState()
         connectivityManager.registerDefaultNetworkCallback(callback)
     }
 
     override fun onStop(owner: LifecycleOwner) {
+        tracker.reset()
         connectivityManager.unregisterNetworkCallback(callback)
+    }
+
+    /**
+     * Registering [callback] only reports future connectivity transitions, so without seeding,
+     * a device that is already offline at registration time is indistinguishable from "not yet
+     * known" until the next transition. Query the currently active network up front instead.
+     */
+    private fun seedInitialState() {
+        val activeNetwork = connectivityManager.activeNetwork ?: return
+        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return
+        val isUsable = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        if (isUsable) {
+            tracker.onNetworkAvailable(activeNetwork)
+        }
     }
 }

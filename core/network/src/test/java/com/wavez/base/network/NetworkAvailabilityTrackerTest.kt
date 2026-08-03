@@ -40,4 +40,31 @@ class NetworkAvailabilityTrackerTest {
 
         assertTrue(tracker.isConnected.value)
     }
+
+    @Test
+    fun `reset clears isConnected after having been true`() {
+        val tracker = NetworkAvailabilityTracker()
+        tracker.onNetworkAvailable("wifi")
+        assertTrue(tracker.isConnected.value)
+
+        tracker.reset()
+
+        assertFalse(tracker.isConnected.value)
+    }
+
+    @Test
+    fun `reset clears multiple tracked networks so a later single loss does not resurrect isConnected`() {
+        val tracker = NetworkAvailabilityTracker()
+        tracker.onNetworkAvailable("wifi")
+        tracker.onNetworkAvailable("cellular")
+
+        tracker.reset()
+        assertFalse(tracker.isConnected.value)
+
+        // If reset had failed to clear the internal set, losing a network that was never
+        // re-registered after reset could still leave stale entries behind.
+        tracker.onNetworkLost("cellular")
+
+        assertFalse(tracker.isConnected.value)
+    }
 }

@@ -19,4 +19,10 @@ internal class NetworkAvailabilityTracker {
         activeNetworks -= network
         _isConnected.value = activeNetworks.isNotEmpty()
     }
+
+    /** Clears all tracked networks and resets [isConnected] to `false`. */
+    fun reset() {
+        activeNetworks.clear()
+        _isConnected.value = false
+    }
 }
