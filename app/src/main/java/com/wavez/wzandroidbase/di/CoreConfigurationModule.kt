@@ -1,7 +1,8 @@
 package com.wavez.wzandroidbase.di
 
 import com.wavez.base.common.di.AppDebugLoggingEnabled
-import com.wavez.base.common.PremiumGate
+import com.wavez.base.ads.AdServingPolicy
+import com.wavez.base.ads.AllowAllAdServingPolicy
 import com.wavez.base.datastore.DataStoreConfig
 import com.wavez.base.network.NetworkConfig
 import com.wavez.wzandroidbase.BuildConfig
@@ -31,5 +32,5 @@ object CoreConfigurationModule {
 
     @Provides
     @Singleton
-    fun providePremiumGate(): PremiumGate = PremiumGate { false }
+    fun provideAdServingPolicy(): AdServingPolicy = AllowAllAdServingPolicy()
 }
