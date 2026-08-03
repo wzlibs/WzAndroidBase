@@ -1,0 +1,32 @@
+# Backlog từ đợt review chất lượng code (master @ d5e7e9b)
+
+Ghi lại theo yêu cầu kế hoạch audit `docs/superpowers/specs/2026-08-03-android-base-architecture-design.md` — các phần đã cố tình để lại, chưa xử lý trong đợt review+fix này (2 round, xem git log `master` quanh commit `ee45147`).
+
+## Đã fix trong đợt này (tham khảo)
+
+4 Critical: `EventEffect` không lifecycle-aware, `NetworkMonitor` không reset state khi unregister, inset padding đè mất padding XML gốc, `implementation`/`api` leak tái diễn ở `:core:ui`/`:core:designsystem`/`:core:network`.
+5 Important "rẻ": di chuyển `AdServingPolicy` sang `:core:common`, thêm Hilt module riêng cho `:core:ads` (dùng `@BindsOptionalOf` sau khi phát hiện binding cứng gây Dagger dependency cycle), sửa `AuthInterceptor` dùng `.header()` thay `.addHeader()`, redact header auth (kể cả tên header tùy chỉnh) khỏi debug log, xử lý `IOException` trong `PreferencesStore`.
+
+## Chưa làm — để lại có chủ đích
+
+### Important (từ review gốc, người dùng chọn để lại)
+- **I3** — `ViewShowcaseActivity` bỏ qua Hilt DI (không `@AndroidEntryPoint`, tự tạo `DefaultShowcaseRepository()`/navigator thủ công), không nhất quán với `ComposeShowcaseActivity`. `ShowcaseUiState` copy nói "shared state" nhưng thực ra 2 instance repository khác nhau.
+- **I4** — `AdGatedNavigator` chưa có `AdGateway` seam thật (default gọi thẳng `AdFlow::interstitial`), chỉ hỗ trợ interstitial. Có 1 lỗi cụ thể re-review đã nêu: gọi `AdFlow.interstitial(id)` với placement chưa đăng ký sẽ crash app ngay tại `navigate()` — nên bọc `runCatching`/kiểm tra `AdFlow` đã init trước khi build AdGateway đầy đủ.
+- **I6/I8** — `:core:ui` và `:core:designsystem` chưa có test nào; `:core:testing` còn thiếu `FakeAdGateway`, Hilt test-runner base — hiện `AdGatedNavigatorTest`/`ShowcaseViewModelTest` đang tự tay viết fake thay vì dùng chung.
+- **I11** — Chưa có convention plugin riêng cho Hilt/Compose (`wzbase.android.hilt`, `wzbase.android.library.compose`) — hiện mỗi module tự lặp lại `alias(hilt.android)` + `ksp(hilt.compiler)`.
+
+### Minor (từ 2 round review)
+- **NF-5** — `reset()` khiến `isConnected` báo `false` suốt lúc app background (an toàn hơn báo `true` sai, nhưng vẫn chưa tối ưu — cân nhắc không unregister callback khi background thay vì reset).
+- **NF-6** — Fix inset padding (C3) chưa xử lý `paddingStart`/`paddingEnd` (RTL) — nên dùng `ViewCompat.getPaddingStart/End` + `setPaddingRelative`, và có thể vẫn đọc padding trước khi view attach xong.
+- **NF-7** — `:core:designsystem` phụ thuộc `foundation-layout` chỉ qua transitive tình cờ (`foundation → animation → foundation-layout`), nên khai `api` tường minh.
+- **NF-8** — `PreferencesStore.set()/remove()` (ghi) vẫn chưa xử lý `IOException` giống đường đọc; `BaseActivity` có 1 no-op wrapper thừa; `EventEffectLogicTest` tự viết `Dispatchers.setMain` thay vì dùng `MainDispatcherRule` có sẵn ở `:core:testing`.
+- Gap #6 (chưa có `:core:database`), gap #9 (module ads đặt ở `:core:ads` thay vì `:ads`/`:ads-compose` như spec — cân nhắc sửa spec cho khớp thực tế hoặc dời module).
+
+## Thứ tự đề xuất xử lý tiếp
+
+1. `:billing` module (đang làm — xem plan riêng khi được viết).
+2. I4 (AdGateway seam đầy đủ + fix crash tiềm ẩn) — nên làm cùng lúc với billing vì cả hai đều động vào `loadWhen`/`showWhen`.
+3. I3 (đồng bộ hoá 2 showcase Activity).
+4. I6/I8 (test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing`).
+5. I11 (convention plugin) — làm bất cứ lúc nào, không phụ thuộc gì.
+6. NF-5/6/7/8 — dọn dẹp nhỏ, làm chung với các mục liên quan ở trên.
