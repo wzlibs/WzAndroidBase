@@ -5,12 +5,15 @@ import android.net.Network
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.wavez.base.common.ConnectivityMonitor
 import kotlinx.coroutines.flow.StateFlow
 
-class NetworkMonitor(private val connectivityManager: ConnectivityManager) : DefaultLifecycleObserver {
+class NetworkMonitor(private val connectivityManager: ConnectivityManager) :
+    ConnectivityMonitor,
+    DefaultLifecycleObserver {
 
     private val tracker = NetworkAvailabilityTracker()
-    val isConnected: StateFlow<Boolean> = tracker.isConnected
+    override val isConnected: StateFlow<Boolean> = tracker.isConnected
 
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
