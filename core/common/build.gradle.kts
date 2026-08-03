@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.wavez.base.common"
 }
+
+dependencies {
+    testImplementation(libs.junit)
+}
