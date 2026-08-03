@@ -35,6 +35,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
+        buildConfig = true
         compose = true
         dataBinding = true
         viewBinding = true
@@ -54,6 +55,8 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:network"))
+    implementation(project(":core:datastore"))
     implementation(libs.hilt.android)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.activity.compose)

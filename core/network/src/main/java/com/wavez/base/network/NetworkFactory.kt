@@ -1,6 +1,7 @@
 package com.wavez.base.network
 
 import kotlinx.serialization.json.Json
+import com.wavez.base.common.Logger
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -17,11 +18,14 @@ fun createOkHttpClient(
     tokenProvider: TokenProvider? = null,
     authHeaderName: String = "Authorization",
     tokenPrefix: String? = null,
+    logger: Logger? = null,
 ): OkHttpClient = OkHttpClient.Builder()
     .apply {
         tokenProvider?.let { addInterceptor(AuthInterceptor(it, authHeaderName, tokenPrefix)) }
         if (debugEnabled) {
-            addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY })
+            addInterceptor(HttpLoggingInterceptor { message -> logger?.d("OkHttp", message) }.apply {
+                level = HttpLoggingInterceptor.Level.BODY
+            })
         }
     }
     .build()

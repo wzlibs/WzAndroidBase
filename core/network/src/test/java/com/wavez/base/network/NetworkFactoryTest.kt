@@ -1,5 +1,6 @@
 package com.wavez.base.network
 
+import com.wavez.base.common.Logger
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import okhttp3.mockwebserver.MockResponse
@@ -59,6 +60,17 @@ class NetworkFactoryTest {
     }
 
     @Test
+    fun `createOkHttpClient routes debug logs through Logger`() {
+        server.enqueue(MockResponse().setResponseCode(200))
+        val logger = RecordingLogger()
+        val client = createOkHttpClient(debugEnabled = true, logger = logger)
+
+        client.newCall(okhttp3.Request.Builder().url(server.url("/")).build()).execute().close()
+
+        assertEquals(true, logger.messages.isNotEmpty())
+    }
+
+    @Test
     fun `createRetrofit end-to-end decodes real JSON over HTTP`() = runTest {
         server.enqueue(MockResponse().setBody("""{"id":42,"name":"widget"}""").setResponseCode(200))
         val retrofit = createRetrofit(server.url("/").toString(), createOkHttpClient(false), createJson())
@@ -70,5 +82,17 @@ class NetworkFactoryTest {
         override fun currentToken(): String = "token"
 
         override suspend fun refresh(): String? = null
+    }
+
+    private class RecordingLogger : Logger {
+        val messages = mutableListOf<String>()
+
+        override fun d(tag: String, message: String) {
+            messages += "$tag:$message"
+        }
+
+        override fun w(tag: String, message: String) = Unit
+
+        override fun e(tag: String, message: String, throwable: Throwable?) = Unit
     }
 }
