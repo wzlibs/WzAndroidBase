@@ -62,7 +62,9 @@ Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §
   - `feature/home`: `HomeActivity` (launcher mới) + first-launch route sang Onboarding.
   - Locale: `LocaleResolver` + `LocaleProvider` binding + `LocaleDelegate` (`:core:ui`) + `LocaleAwareComponentActivity`; showcase screens cũng locale-aware.
   - Navigation: `AppTarget`/`AppNavigator`/`AppNavigationModule` (thay `ShowcaseTarget`/`IntentShowcaseNavigator`); không gated ad trước Onboarding.
-- **Phase 2 — Paywall**: `feature/paywall` + Restore + điều hướng premium.
+- **Phase 2 — Paywall** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase2-paywall.md`, đã review toàn nhánh):
+  - `feature/paywall`: `PaywallActivity` (Compose) + `PaywallViewModel` — hiển thị `EntitlementRepository.state` (Free/Unknown → Subscribe + Restore; Premium → tự đóng), `purchase()`/`restore()`; retry `connect()` khi mở mà state còn `Unknown` (fix purchase silent no-op).
+  - Điều hướng: `AppTarget.Paywall` + `AppNavigator` + nút "Unlock premium" ở Home.
 - **Phase 3 — Seam mới**: `:core:remote-config` (ads kill-switch), `:core:analytics`, `:core:update` + `UpdateDialog`.
 - **Phase 4 — Mở rộng**: `:ads-compose`, fix `billing_library` upstream (BillingResult), các Minor còn lại.
 - `:core:database` — chưa cấp thiết, ngoài phạm vi base v2.
