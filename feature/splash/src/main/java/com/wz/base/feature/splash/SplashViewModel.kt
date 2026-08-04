@@ -18,37 +18,41 @@ import javax.inject.Inject
  * not-onboarded → Onboarding; else not-authenticated → Auth; else → Home.
  */
 @HiltViewModel
-class SplashViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository,
-    private val authPreferences: AuthPreferences,
-) : ViewModel() {
+class SplashViewModel
+    @Inject
+    constructor(
+        private val settingsRepository: SettingsRepository,
+        private val authPreferences: AuthPreferences,
+    ) : ViewModel() {
+        private val _startTarget = MutableStateFlow<NavTarget?>(null)
+        val startTarget: StateFlow<NavTarget?> = _startTarget.asStateFlow()
 
-    private val _startTarget = MutableStateFlow<NavTarget?>(null)
-    val startTarget: StateFlow<NavTarget?> = _startTarget.asStateFlow()
+        init {
+            decideStartTarget()
+        }
 
-    init {
-        decideStartTarget()
-    }
-
-    private fun decideStartTarget() {
-        viewModelScope.launch {
-            _startTarget.value = resolveStartTarget(
-                onboardingDone = settingsRepository.onboardingDone.first(),
-                authenticated = authPreferences.isAuthenticated.first(),
-            )
+        private fun decideStartTarget() {
+            viewModelScope.launch {
+                _startTarget.value =
+                    resolveStartTarget(
+                        onboardingDone = settingsRepository.onboardingDone.first(),
+                        authenticated = authPreferences.isAuthenticated.first(),
+                    )
+            }
         }
     }
-}
 
 /**
  * Pure routing decision per §5.1 — extracted for unit testing.
  */
-internal fun resolveStartTarget(onboardingDone: Boolean, authenticated: Boolean): NavTarget {
-    return if (!onboardingDone) {
+internal fun resolveStartTarget(
+    onboardingDone: Boolean,
+    authenticated: Boolean,
+): NavTarget =
+    if (!onboardingDone) {
         NavTarget.Onboarding
     } else if (!authenticated) {
         NavTarget.Auth
     } else {
         NavTarget.Home
     }
-}

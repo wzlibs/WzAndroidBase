@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SplashRoutingTest {
-
     @Test
     fun `routes to onboarding when not onboarded`() {
         assertEquals(NavTarget.Onboarding, resolveStartTarget(onboardingDone = false, authenticated = false))

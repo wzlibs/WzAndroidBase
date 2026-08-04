@@ -18,7 +18,6 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class SplashActivity : ComponentActivity() {
-
     @Inject
     lateinit var navigator: Navigator
 
