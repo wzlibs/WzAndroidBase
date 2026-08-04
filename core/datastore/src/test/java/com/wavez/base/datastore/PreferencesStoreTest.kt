@@ -3,6 +3,7 @@ package com.wavez.base.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import java.io.File
@@ -78,12 +79,35 @@ class PreferencesStoreTest {
         }
     }
 
+    @Test
+    fun `set swallows IOException so a failed write never crashes the caller`() = runTest {
+        val store = PreferencesStore(ThrowingWriteDataStore())
+
+        store.set(nameKey, "Wavez")
+    }
+
+    @Test
+    fun `remove swallows IOException so a failed write never crashes the caller`() = runTest {
+        val store = PreferencesStore(ThrowingWriteDataStore())
+
+        store.remove(nameKey)
+    }
+
     /** Mimics DataStore's own behavior of surfacing a corrupt/unreadable file as an [IOException]. */
     private class ThrowingIOExceptionDataStore : DataStore<Preferences> {
         override val data: Flow<Preferences> = flow { throw IOException("corrupt preferences file") }
 
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
             error("not used in this test")
+    }
+
+    /** DataStore whose write path ([DataStore.updateData]) always fails. */
+    private class ThrowingWriteDataStore : DataStore<Preferences> {
+        override val data: Flow<Preferences> = flow { emit(emptyPreferences()) }
+
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+            throw IOException("disk full")
+        }
     }
 
     private fun createStore(scope: CoroutineScope): PreferencesStore = PreferencesStore(

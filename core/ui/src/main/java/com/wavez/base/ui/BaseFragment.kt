@@ -1,7 +1,6 @@
 package com.wavez.base.ui
 
 import android.content.Context
-import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -47,14 +46,18 @@ abstract class BaseFragment<VB : ViewBinding> : Fragment() {
                 }
             }
         })
-        val initialPadding = Rect(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
+        val initialPaddingStart = ViewCompat.getPaddingStart(view)
+        val initialPaddingTop = view.paddingTop
+        val initialPaddingEnd = ViewCompat.getPaddingEnd(view)
+        val initialPaddingBottom = view.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            target.setPadding(
-                initialPadding.left + bars.left,
-                initialPadding.top + bars.top,
-                initialPadding.right + bars.right,
-                initialPadding.bottom + bars.bottom,
+            ViewCompat.setPaddingRelative(
+                target,
+                initialPaddingStart + bars.left,
+                initialPaddingTop + bars.top,
+                initialPaddingEnd + bars.right,
+                initialPaddingBottom + bars.bottom,
             )
             insets
         }

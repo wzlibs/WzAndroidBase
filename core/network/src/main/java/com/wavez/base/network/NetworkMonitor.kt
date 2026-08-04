@@ -35,13 +35,9 @@ class NetworkMonitor(private val connectivityManager: ConnectivityManager) :
         connectivityManager.registerDefaultNetworkCallback(callback)
     }
 
-    override fun onStop(owner: LifecycleOwner) {
-        // Unregister first: a callback already in flight on the ConnectivityManager's internal
-        // thread could otherwise land between reset() and unregister() and re-set isConnected
-        // right as the app backgrounds, reopening the exact race this fix is meant to close.
-        connectivityManager.unregisterNetworkCallback(callback)
-        tracker.reset()
-    }
+    // Intentionally no onStop: the callback stays registered while the app is backgrounded so
+    // isConnected keeps reflecting the real network state. reset()-on-stop made the app report
+    // "offline" for the whole background period and could flash a false transition on resume.
 
     /**
      * Registering [callback] only reports future connectivity transitions, so without seeding,
