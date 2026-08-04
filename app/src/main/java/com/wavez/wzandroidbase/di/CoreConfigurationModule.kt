@@ -6,18 +6,13 @@ import com.wavez.base.billing.BillingProductConfig
 import com.wavez.base.common.di.AppDebugLoggingEnabled
 import com.wavez.base.datastore.DataStoreConfig
 import com.wavez.base.network.NetworkConfig
+import com.wavez.wzandroidbase.AppLinks
 import com.wavez.wzandroidbase.BuildConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-
-/** App-facing links used by the rate/share/feedback actions (values are per-app, configured here). */
-data class AppLinks(
-    val playStoreUrl: String,
-    val feedbackEmail: String,
-)
 
 @Module
 @InstallIn(SingletonComponent::class)
