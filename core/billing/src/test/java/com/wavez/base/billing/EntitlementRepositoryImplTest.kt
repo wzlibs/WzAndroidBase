@@ -71,6 +71,37 @@ class EntitlementRepositoryImplTest {
     }
 
     @Test
+    fun `connect with a mixed purchase record list requiring both conditions sets state to Free`() = runTest {
+        fakeBillingLibrary.connectResult = BillingConnectionResult.Connected
+        fakeBillingLibrary.queryResult = BillingQueryResult(
+            productDetails = emptyList(),
+            purchaseRecords = listOf(
+                // Matches the premium productId but was never purchased.
+                PurchaseRecord(
+                    productId = PREMIUM_PRODUCT_ID,
+                    purchaseToken = "token-not-purchased",
+                    orderId = "order-2",
+                    isPurchased = false,
+                    isAcknowledged = false,
+                ),
+                // Purchased, but for a productId that isn't a premium product.
+                PurchaseRecord(
+                    productId = NON_PREMIUM_PRODUCT_ID,
+                    purchaseToken = "token-purchased-non-premium",
+                    orderId = "order-3",
+                    isPurchased = true,
+                    isAcknowledged = true,
+                ),
+            ),
+        )
+        val repository = createRepository()
+
+        repository.connect()
+
+        assertEquals(EntitlementState.Free, repository.state.value)
+    }
+
+    @Test
     fun `restore updates state the same way connect does`() = runTest {
         fakeBillingLibrary.connectResult = BillingConnectionResult.Connected
         fakeBillingLibrary.queryResult = BillingQueryResult(productDetails = emptyList(), purchaseRecords = emptyList())
@@ -141,5 +172,6 @@ class EntitlementRepositoryImplTest {
 
     private companion object {
         const val PREMIUM_PRODUCT_ID = "premium_sub"
+        const val NON_PREMIUM_PRODUCT_ID = "non_premium_sub"
     }
 }

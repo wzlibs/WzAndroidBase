@@ -41,13 +41,12 @@ class EntitlementRepositoryImpl @Inject constructor(
     override val state: StateFlow<EntitlementState> = _state.asStateFlow()
 
     /**
-     * Last known premium flag, readable synchronously (no suspend) for callers — e.g. a future
-     * `PremiumGate` — that need an entitlement answer before/without awaiting [connect]. Kept in
-     * sync with [state] and with the persisted [IS_PREMIUM_KEY] value.
+     * Last known premium flag, readable synchronously (no suspend) for callers that need an
+     * entitlement answer before/without awaiting [connect]. Kept in sync with [state] and with
+     * the persisted [IS_PREMIUM_KEY] value.
      */
     @Volatile
-    var cachedIsPremium: Boolean = false
-        private set
+    private var cachedIsPremium: Boolean = false
 
     /** Bridges the non-suspend [BillingLibrary.setPurchaseUpdateListener] callback into suspend code. */
     private val listenerScope = CoroutineScope(SupervisorJob() + dispatcherProvider.default)
