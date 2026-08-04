@@ -104,6 +104,8 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 
 **Backlog (chưa làm, ngoài phạm vi base v1):** instrumented tests trên device (chưa có device local), upload mapping.txt lên Crashlytics khi có key thật, FCM/Crashlytics SDK thật (cần google-services.json). **Không hỗ trợ CI/CD** — build/release chạy thủ công local.
 
+**Next task:** Splash + interstitial ads (5s min / 8s max, show-when-ready) — rule đã ghi vào spec **§5.5** — **CHƯA triển khai code** (cần: khai placement + test ID trong `WzBaseApplication.initializeAdFlow()`, inject `AdGateway` vào `SplashViewModel`/`SplashActivity`, logic delay 5s + show trong 5–8s).
+
 ## Git
 
 - Remote: `origin` = `git@github.com:wzlibs/WzAndroidBase.git`, nhánh `master`.

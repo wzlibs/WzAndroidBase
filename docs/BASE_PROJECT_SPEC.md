@@ -184,6 +184,7 @@ Reusable UI plumbing (XML + ViewBinding).
 - `androidx.core.splashscreen` for system splash.
 - After splash: read onboarding flag from DataStore → route to Onboarding or Home.
 - Handles deep-link intent if present (see §5.1).
+- Splash interstitial ad timing per §5.5 (5s min / 8s max, show-when-ready).
 
 ### 4.8 `:feature:onboarding`
 
@@ -269,6 +270,24 @@ implementation (e.g. static API key/token) without any login UI.
 - Network-layer errors mapped to user-friendly messages via string resources.
 - No unhandled coroutine exceptions: all launches use exception handlers that route to error state.
 
+### 5.5 Splash interstitial ad (5–8s timing)
+
+```
+On cold start, SplashActivity loads the splash interstitial immediately.
+Splash stays on screen for a MINIMUM of 5s (even if the ad is already loaded).
+Between 5s and 8s: as soon as the interstitial is `Loaded`, show it right away.
+At 8s:
+  - if the ad has not been shown → navigate WITHOUT showing.
+  - if the ad is currently showing → wait for dismissal, then navigate (never cut the ad).
+After the ad is dismissed (shown within the 5–8s window) → navigate immediately.
+```
+
+Placement `splash_interstitial` and all 5 ad types (interstitial, app-open, rewarded,
+banner, native) with test ad unit IDs are declared in `WzBaseApplication.initializeAdFlow()`
+(test IDs by default; real IDs via BuildConfig in release).
+
+Status: **[spec only — implementation pending]**.
+
 ## §6 Third-Party Integrations (Seam + real SDK)
 
 Each service has: **seam interface** (in `:core:*`), **real implementation** (in `:app` or a `:core:<svc>` module), and a **Hilt binding** so the app picks the real impl. Seams keep the base lightweight; a new project can swap impls.
@@ -307,6 +326,7 @@ Each service has: **seam interface** (in `:core:*`), **real implementation** (in
 - Seam: `AdGateway` interface wrapping adflow placement(s): interstitial / banner / rewarded; exposes `StateFlow<AdState>` per placement.
 - Impl: `AdFlowGateway` using adflow placements with test ad unit IDs in debug, real IDs via BuildConfig for release.
 - Gated by `PremiumGate` (no ads for premium) + Remote Config kill-switch.
+- Splash interstitial placement + all 5 ad types configured with test IDs in `WzBaseApplication.initializeAdFlow()` (timing per §5.5).
 - Note: adflow also ships `adflow-compose` — **not used** in this base (XML + ViewBinding only).
 
 ### 6.8 Push Notifications (FCM)
