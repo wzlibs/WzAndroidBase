@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wz_loading">Loading…</string>
+    <string name="wz_empty">Nothing here yet</string>
+    <string name="wz_error">Something went wrong</string>
+    <string name="wz_retry">Retry</string>
+</resources>
