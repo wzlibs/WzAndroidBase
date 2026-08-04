@@ -2,6 +2,11 @@ package com.wavez.wzandroidbase.feature.settings
 
 import app.cash.turbine.test
 import com.wavez.base.testing.MainDispatcherRule
+import com.wavez.base.update.NoOpUpdateChecker
+import com.wavez.base.update.UpdateChecker
+import com.wavez.base.update.UpdateInfo
+import com.wavez.wzandroidbase.AppLinks
+import java.util.Optional
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -16,13 +21,23 @@ class SettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val appLinks = AppLinks(
+        playStoreUrl = "https://play.google.com/store/apps/details?id=test",
+        feedbackEmail = "feedback@test",
+    )
+
+    private fun viewModel(
+        repository: SettingsRepository = FakeSettingsRepository(),
+        updateChecker: Optional<UpdateChecker> = Optional.empty(),
+    ) = SettingsViewModel(repository, updateChecker, appLinks)
+
     @Test
     fun `exposes the repository theme and locale state`() {
         val repository = FakeSettingsRepository().apply {
             themeModeFlow.value = ThemeMode.Dark
             localeTagFlow.value = "vi"
         }
-        val viewModel = SettingsViewModel(repository)
+        val viewModel = viewModel(repository)
 
         assertEquals(ThemeMode.Dark, viewModel.themeMode.value)
         assertEquals("vi", viewModel.localeTag.value)
@@ -31,7 +46,7 @@ class SettingsViewModelTest {
     @Test
     fun `selectThemeMode persists the choice`() = runTest {
         val repository = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(repository)
+        val viewModel = viewModel(repository)
 
         viewModel.selectThemeMode(ThemeMode.Dark)
         advanceUntilIdle()
@@ -42,7 +57,7 @@ class SettingsViewModelTest {
     @Test
     fun `selectLocale persists the tag including null`() = runTest {
         val repository = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(repository)
+        val viewModel = viewModel(repository)
 
         viewModel.selectLocale("vi")
         advanceUntilIdle()
@@ -54,7 +69,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `openRate emits RateAppEvent`() = runTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository())
+        val viewModel = viewModel()
 
         viewModel.events.test {
             viewModel.openRate()
@@ -64,7 +79,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `openShare emits ShareAppEvent`() = runTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository())
+        val viewModel = viewModel()
 
         viewModel.events.test {
             viewModel.openShare()
@@ -74,12 +89,60 @@ class SettingsViewModelTest {
 
     @Test
     fun `openFeedback emits FeedbackAppEvent`() = runTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository())
+        val viewModel = viewModel()
 
         viewModel.events.test {
             viewModel.openFeedback()
             assertEquals(FeedbackAppEvent, awaitItem())
         }
+    }
+
+    @Test
+    fun `checkForUpdates emits UpdateAvailableEvent when the checker reports one`() = runTest {
+        val checker: UpdateChecker = object : UpdateChecker {
+            override suspend fun checkCurrentVersion(): UpdateInfo? =
+                UpdateInfo(latestVersionCode = 10, minVersionCode = 8, releaseNotes = "fixes")
+        }
+        val viewModel = viewModel(updateChecker = Optional.of(checker))
+
+        viewModel.events.test {
+            viewModel.checkForUpdates()
+
+            assertEquals(
+                UpdateAvailableEvent(UpdateInfo(10, 8, "fixes"), appLinks.playStoreUrl),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `checkForUpdates emits NoUpdateEvent when the checker reports none`() = runTest {
+        val checker: UpdateChecker = object : UpdateChecker {
+            override suspend fun checkCurrentVersion(): UpdateInfo? = null
+        }
+        val viewModel = viewModel(updateChecker = Optional.of(checker))
+
+        viewModel.events.test {
+            viewModel.checkForUpdates()
+
+            assertEquals(NoUpdateEvent, awaitItem())
+        }
+    }
+
+    @Test
+    fun `checkForUpdates without a bound checker falls back to no update`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.events.test {
+            viewModel.checkForUpdates()
+
+            assertEquals(NoUpdateEvent, awaitItem())
+        }
+    }
+
+    @Test
+    fun `NoOpUpdateChecker reports no update`() = runTest {
+        assertEquals(null, NoOpUpdateChecker().checkCurrentVersion())
     }
 
     private class FakeSettingsRepository : SettingsRepository {

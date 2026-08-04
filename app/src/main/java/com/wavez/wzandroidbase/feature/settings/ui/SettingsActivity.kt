@@ -1,6 +1,7 @@
 package com.wavez.wzandroidbase.feature.settings.ui
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -27,13 +28,17 @@ import androidx.compose.ui.unit.dp
 import com.wavez.base.designsystem.AppTheme
 import com.wavez.base.designsystem.EventEffect
 import com.wavez.base.designsystem.ScreenScaffold
+import com.wavez.base.designsystem.UpdateDialog
 import com.wavez.base.designsystem.collectAsUiState
 import com.wavez.wzandroidbase.AppLinks
+import com.wavez.wzandroidbase.BuildConfig
 import com.wavez.wzandroidbase.feature.settings.FeedbackAppEvent
+import com.wavez.wzandroidbase.feature.settings.NoUpdateEvent
 import com.wavez.wzandroidbase.feature.settings.RateAppEvent
 import com.wavez.wzandroidbase.feature.settings.ShareAppEvent
 import com.wavez.wzandroidbase.feature.settings.SettingsViewModel
 import com.wavez.wzandroidbase.feature.settings.ThemeMode
+import com.wavez.wzandroidbase.feature.settings.UpdateAvailableEvent
 import com.wavez.wzandroidbase.feature.settings.resolve
 import com.wavez.wzandroidbase.ui.LocaleAwareComponentActivity
 import com.wavez.wzandroidbase.util.RateShareFeedback
@@ -52,6 +57,7 @@ class SettingsActivity : LocaleAwareComponentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsUiState()
             val localeTag by viewModel.localeTag.collectAsUiState()
+            var updateEvent by remember { mutableStateOf<UpdateAvailableEvent?>(null) }
             AppTheme(darkTheme = themeMode.resolve(isSystemInDarkTheme())) {
                 RecreateOnLocaleChange(localeTag = localeTag, onRecreate = ::recreate)
 
@@ -64,6 +70,7 @@ class SettingsActivity : LocaleAwareComponentActivity() {
                         onRate = viewModel::openRate,
                         onShare = viewModel::openShare,
                         onFeedback = viewModel::openFeedback,
+                        onCheckForUpdates = viewModel::checkForUpdates,
                         modifier = Modifier.padding(padding),
                     )
                 }
@@ -74,7 +81,22 @@ class SettingsActivity : LocaleAwareComponentActivity() {
                             RateShareFeedback.shareTextIntent("Check out WzAndroidBase!"),
                         )
                         FeedbackAppEvent -> startActivity(RateShareFeedback.feedbackIntent(appLinks.feedbackEmail))
+                        is UpdateAvailableEvent -> updateEvent = event
+                        NoUpdateEvent -> Toast.makeText(this, "You're up to date", Toast.LENGTH_SHORT).show()
                     }
+                }
+                updateEvent?.let { event ->
+                    UpdateDialog(
+                        title = "Update available",
+                        message = event.updateInfo.releaseNotes
+                            ?: "A new version (${event.updateInfo.latestVersionCode}) of the app is available.",
+                        isMandatory = event.updateInfo.isMandatory(BuildConfig.VERSION_CODE),
+                        onUpdate = {
+                            updateEvent = null
+                            startActivity(RateShareFeedback.rateIntent(event.playStoreUrl))
+                        },
+                        onDismiss = { updateEvent = null },
+                    )
                 }
             }
         }
@@ -102,6 +124,7 @@ private fun SettingsScreen(
     onRate: () -> Unit,
     onShare: () -> Unit,
     onFeedback: () -> Unit,
+    onCheckForUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -146,6 +169,11 @@ private fun SettingsScreen(
         TextButton(onClick = onRate, modifier = Modifier.fillMaxWidth()) { Text("Rate this app") }
         TextButton(onClick = onShare, modifier = Modifier.fillMaxWidth()) { Text("Share") }
         TextButton(onClick = onFeedback, modifier = Modifier.fillMaxWidth()) { Text("Send feedback") }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+        SectionTitle("About")
+        TextButton(onClick = onCheckForUpdates, modifier = Modifier.fillMaxWidth()) { Text("Check for updates") }
     }
 }
 
