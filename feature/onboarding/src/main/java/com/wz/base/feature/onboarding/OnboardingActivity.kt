@@ -1,6 +1,6 @@
 package com.wz.base.feature.onboarding
 
-import android.os.Bundle
+import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
 import com.wz.base.feature.onboarding.databinding.ActivityOnboardingBinding
@@ -11,13 +11,13 @@ import dagger.hilt.android.AndroidEntryPoint
 class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
     private val viewModel: OnboardingViewModel by viewModels()
 
-    override fun onCreateBinding(inflater: android.view.LayoutInflater): ActivityOnboardingBinding =
-        ActivityOnboardingBinding.inflate(inflater)
+    override fun onCreateBinding(inflater: LayoutInflater): ActivityOnboardingBinding = ActivityOnboardingBinding.inflate(inflater)
 
-    override fun onViewCreated(savedInstanceState: Bundle?) {
-        super.onViewCreated(savedInstanceState)
+    override fun initView() {
         binding.viewPager.adapter = OnboardingPagerAdapter(this)
+    }
 
+    override fun initListener() {
         binding.btnSkip.setOnClickListener { viewModel.skip() }
 
         binding.btnNext.setOnClickListener {

@@ -2,7 +2,6 @@ package com.wz.base.feature.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
@@ -23,13 +22,13 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
         com.wz.base.feature.settings.databinding.ActivitySettingsBinding
             .inflate(inflater)
 
-    override fun onViewCreated(savedInstanceState: Bundle?) {
-        super.onViewCreated(savedInstanceState)
+    override fun initView() {
         binding.recyclerView.adapter = adapter
-
         viewModel.setAppVersion(appVersionName())
         refreshRows()
+    }
 
+    override fun initObserver() {
         lifecycleScope.launch {
             viewModel.themeMode.collect { refreshRows() }
         }

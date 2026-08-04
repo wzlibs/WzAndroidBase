@@ -10,28 +10,65 @@ import androidx.viewbinding.ViewBinding
 import com.wz.base.common.UiEvent
 
 /**
- * Base Activity for screens using ViewBinding. Handles one-shot [UiEvent]s via [onUiEvent].
- * Subclasses must be annotated with `@AndroidEntryPoint`.
+ * Base Activity for screens using ViewBinding.
+ *
+ * Lifecycle hooks (all `open fun`, called in order):
+ * [initConfig] → [onCreateBinding] → [initView] → [initListener] → [initObserver],
+ * and [release] on destroy.
+ *
+ * Handles one-shot [UiEvent]s via [onUiEvent]. Subclasses must be annotated with
+ * `@AndroidEntryPoint`.
  */
 abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     private var _binding: VB? = null
     protected val binding: VB
         get() = checkNotNull(_binding) { "binding accessed before onCreate or after onDestroy" }
 
+    /**
+     * The saved instance state from [onCreate]. Null on a fresh launch.
+     */
+    protected var savedState: Bundle? = null
+        private set
+
     protected abstract fun onCreateBinding(inflater: LayoutInflater): VB
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedState = savedInstanceState
+        initConfig()
         _binding = onCreateBinding(layoutInflater)
         setContentView(binding.root)
         setupBackPress()
-        onViewCreated(savedInstanceState)
+        initView()
+        initListener()
+        initObserver()
     }
 
     /**
-     * Called after binding is inflated and set. Subclasses bind ViewModels, observers and listeners here.
+     * Called before the binding is inflated (no [binding] access here). Configure window/theme
+     * options, flags, etc.
      */
-    protected open fun onViewCreated(savedInstanceState: Bundle?) = Unit
+    protected open fun initConfig() = Unit
+
+    /**
+     * Called after the binding is inflated and set. Initialize views/adapters here.
+     */
+    protected open fun initView() = Unit
+
+    /**
+     * Called after [initView]. Register listeners here.
+     */
+    protected open fun initListener() = Unit
+
+    /**
+     * Called after [initListener]. Observe ViewModels/flows and load data here.
+     */
+    protected open fun initObserver() = Unit
+
+    /**
+     * Called from [onDestroy]. Release resources, unregister observers.
+     */
+    protected open fun release() = Unit
 
     /**
      * Override to handle one-shot events. Default implementation shows a snackbar for messages.
@@ -64,6 +101,7 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     protected open fun canBack(): Boolean = true
 
     override fun onDestroy() {
+        release()
         super.onDestroy()
         _binding = null
     }
@@ -71,11 +109,21 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
 
 /**
  * Base Fragment for screens using ViewBinding.
+ *
+ * Lifecycle hooks (all `open fun`, called in order from `onCreateView`/`onViewCreated`):
+ * [initConfig] → [onCreateBinding] → [initView] → [initListener] → [initObserver],
+ * and [release] on view destruction.
  */
 abstract class BaseFragment<VB : ViewBinding> : androidx.fragment.app.Fragment() {
     private var _binding: VB? = null
     protected val binding: VB
         get() = checkNotNull(_binding) { "binding accessed before onCreateView or after onDestroyView" }
+
+    /**
+     * The saved instance state from [onCreateView]. Null on a fresh creation.
+     */
+    protected var savedState: Bundle? = null
+        private set
 
     protected abstract fun onCreateBinding(
         inflater: LayoutInflater,
@@ -87,6 +135,8 @@ abstract class BaseFragment<VB : ViewBinding> : androidx.fragment.app.Fragment()
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
+        savedState = savedInstanceState
+        initConfig()
         _binding = onCreateBinding(inflater, container)
         return binding.root
     }
@@ -96,12 +146,38 @@ abstract class BaseFragment<VB : ViewBinding> : androidx.fragment.app.Fragment()
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        onFragmentViewCreated(savedInstanceState)
+        initView()
+        initListener()
+        initObserver()
     }
 
-    protected open fun onFragmentViewCreated(savedInstanceState: Bundle?) = Unit
+    /**
+     * Called before the binding is inflated (no [binding] access here).
+     */
+    protected open fun initConfig() = Unit
+
+    /**
+     * Called after the binding is inflated and the view hierarchy created. Initialize views here.
+     */
+    protected open fun initView() = Unit
+
+    /**
+     * Called after [initView]. Register listeners here.
+     */
+    protected open fun initListener() = Unit
+
+    /**
+     * Called after [initListener]. Observe ViewModels/flows and load data here.
+     */
+    protected open fun initObserver() = Unit
+
+    /**
+     * Called from [onDestroyView]. Release resources, unregister observers.
+     */
+    protected open fun release() = Unit
 
     override fun onDestroyView() {
+        release()
         super.onDestroyView()
         _binding = null
     }

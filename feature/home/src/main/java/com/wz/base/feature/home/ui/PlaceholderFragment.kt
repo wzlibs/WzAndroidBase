@@ -1,6 +1,5 @@
 package com.wz.base.feature.home.ui
 
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.wz.base.feature.home.databinding.FragmentPlaceholderBinding
@@ -17,7 +16,7 @@ abstract class PlaceholderFragment : BaseFragment<FragmentPlaceholderBinding>() 
         container: ViewGroup?,
     ): FragmentPlaceholderBinding = FragmentPlaceholderBinding.inflate(inflater, container, false)
 
-    override fun onFragmentViewCreated(savedInstanceState: Bundle?) {
+    override fun initView() {
         binding.tvPlaceholder.setText(titleRes)
     }
 }

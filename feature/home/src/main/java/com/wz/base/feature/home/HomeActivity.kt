@@ -1,6 +1,5 @@
 package com.wz.base.feature.home
 
-import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
@@ -24,13 +23,13 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>() {
 
     override fun onCreateBinding(inflater: LayoutInflater): ActivityHomeBinding = ActivityHomeBinding.inflate(inflater)
 
-    override fun onViewCreated(savedInstanceState: Bundle?) {
-        super.onViewCreated(savedInstanceState)
-
-        if (savedInstanceState == null) {
+    override fun initView() {
+        if (savedState == null) {
             showTab(homeFragment)
         }
+    }
 
+    override fun initListener() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> {
