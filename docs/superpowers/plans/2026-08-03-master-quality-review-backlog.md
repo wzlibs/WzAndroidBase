@@ -18,6 +18,8 @@ Backlog gốc ghi theo yêu cầu kế hoạch audit spec `2026-08-03-...` (đã
 
 ## Chưa làm — để lại có chủ đích
 
+> **Cập nhật 2026-08-04**: toàn bộ mục Important (I3/I4/I6/I8/I11) và Minor (NF-5/6/7/8) dưới đây **đã xong** trong Phase 0 (`docs/superpowers/plans/2026-08-04-phase0-foundation-completion.md`). Gap #6 (`:core:database`) và gap #9 (naming `:core:ads`) đã được xử lý theo hướng "sửa spec" (spec v2). Backlog này chỉ còn giá trị lịch sử.
+
 ### Important (từ review gốc, người dùng chọn để lại)
 - **I3** — `ViewShowcaseActivity` bỏ qua Hilt DI (không `@AndroidEntryPoint`, tự tạo `DefaultShowcaseRepository()`/navigator thủ công), không nhất quán với `ComposeShowcaseActivity`. `ShowcaseUiState` copy nói "shared state" nhưng thực ra 2 instance repository khác nhau.
 - **I4 (phần còn lại)** — `AdGatedNavigator` đã có crash-guard (xem trên) nhưng vẫn chưa có `AdGateway` seam thật (default gọi thẳng `AdFlow::interstitial`), chỉ hỗ trợ interstitial — chưa hỗ trợ rewarded/appOpen/banner/native.

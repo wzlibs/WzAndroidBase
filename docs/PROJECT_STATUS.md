@@ -46,13 +46,15 @@ Có 1 tình huống bất thường: trong lúc phiên này đang thực thi pla
 
 ## Việc tiếp theo (roadmap theo spec v2)
 
-Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §15) chia thành 5 phase. Backlog cũ (`docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`) được hấp thụ vào **Phase 0**. Thứ tự:
+Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §15) chia thành 5 phase. Backlog cũ (`docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`) được hấp thụ vào **Phase 0**.
 
-- **Phase 0 — Hoàn thiện nền tảng** (gap I4/I3/I6/I8/I11 + Minor NF-5/6/7/8) — **plan đã viết**: `docs/superpowers/plans/2026-08-04-phase0-foundation-completion.md`, sẵn sàng thực thi:
-  1. `AdGateway` seam đầy đủ (I4 — interface `AdGateway`, `AdFlowGateway`, `FakeAdGateway`, rewarded/appOpen/banner/native; Hilt binding; refactor `AdGatedNavigator`).
-  2. I3 — đồng bộ hoá `ViewShowcaseActivity` dùng Hilt DI nhất quán với `ComposeShowcaseActivity`.
-  3. I6/I8 — test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing` (`FakeAdGateway`, Hilt test-runner base).
-  4. I11 — convention plugin Hilt/Compose riêng (`wzbase.android.hilt`, `wzbase.android.library.compose`).
+- **Phase 0 — Hoàn thiện nền tảng** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase0-foundation-completion.md`, đã review toàn nhánh):
+  - I4: `AdGateway` seam (5 format) + `AdFlowGateway` + Hilt binding + `AdGatedNavigator` dùng seam + `FakeAdGateway` ở `:core:testing`.
+  - I3: `ViewShowcaseActivity` dùng Hilt (`@AndroidEntryPoint`, inject `Navigator`, `by viewModels()` Hilt), xoá `ShowcaseViewModelFactory`.
+  - I6/I8: test `ConnectivityDelegate` (`:core:ui`), Hilt test-runner base (`HiltTestRunner` ở `:core:testing` + `HiltSmokeTest` ở `:app`), `EventEffectLogicTest` dọn dùng `MainDispatcherRule`.
+  - I11: convention plugin `wzbase.android.hilt` + `wzbase.android.library.compose`, đã migrate toàn bộ module.
+  - Minor NF-5/6/7/8 đã fix.
+  - ⚠️ **Toolchain nâng cấp**: Kotlin `2.2.10 → 2.3.20`, KSP `2.2.10-2.0.2 → 2.3.2` (cần để fix `google/dagger#4049` — Hilt KSP không resolve được ViewBinding generic trên `@AndroidEntryPoint` class; bản toolchain cũ hơn không build được `ViewShowcaseActivity` Hilt hoá). Giữ plugin `kotlin-serialization` tường minh ở `:core:network`.
 - **Phase 1 — App-level cơ bản**: `SettingsRepository` + `feature/settings` (dark mode, locale, rate/share/feedback) + `LocaleDelegate` + `feature/onboarding`.
 - **Phase 2 — Paywall**: `feature/paywall` + Restore + điều hướng premium.
 - **Phase 3 — Seam mới**: `:core:remote-config` (ads kill-switch), `:core:analytics`, `:core:update` + `UpdateDialog`.
