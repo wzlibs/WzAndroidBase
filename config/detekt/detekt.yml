@@ -17,3 +17,5 @@ performance:
 style:
   ReturnCount:
     active: false
+  MaxLineLength:
+    active: false

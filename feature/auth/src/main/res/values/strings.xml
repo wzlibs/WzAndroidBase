@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_title_login">Welcome back</string>
+    <string name="auth_title_register">Create account</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_name">Full name</string>
+    <string name="auth_confirm_password">Confirm password</string>
+    <string name="auth_login">Log in</string>
+    <string name="auth_register">Sign up</string>
+    <string name="auth_go_register">Don\'t have an account? Sign up</string>
+    <string name="auth_go_login">Already have an account? Log in</string>
+</resources>
