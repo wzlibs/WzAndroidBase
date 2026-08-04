@@ -32,7 +32,7 @@ class AdGatedNavigatorTest {
     @Test
     fun `continues navigation when adGateway throws exception for unregistered placement`() {
         val delegate = RecordingNavigator()
-        val throwingGateway = object : com.wavez.base.ads.AdGateway {
+        val throwingGateway = object : AdGateway {
             override fun interstitial(placementId: String) =
                 throw IllegalStateException("Placement not registered")
             override fun rewarded(placementId: String) = error("unused")

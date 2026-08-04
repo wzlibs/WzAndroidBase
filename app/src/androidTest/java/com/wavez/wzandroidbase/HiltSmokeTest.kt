@@ -2,10 +2,13 @@ package com.wavez.wzandroidbase
 
 import com.wavez.base.ads.AdFlowGateway
 import com.wavez.base.ads.AdGateway
+import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -16,7 +19,15 @@ import org.junit.Test
 @HiltAndroidTest
 class HiltSmokeTest {
 
+    @get:Rule
+    val hiltRule = HiltAndroidRule(this)
+
     @Inject lateinit var adGateway: AdGateway
+
+    @Before
+    fun inject() {
+        hiltRule.inject()
+    }
 
     @Test
     fun hiltResolvesAdGateway() {

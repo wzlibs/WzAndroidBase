@@ -52,11 +52,16 @@ abstract class BaseFragment<VB : ViewBinding> : Fragment() {
         val initialPaddingBottom = view.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // bars.left/right are physical insets; map them onto the logical padding edges so the
+            // side system bars land on the correct edge in both LTR and RTL layouts.
+            val isRtl = target.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val startInset = if (isRtl) bars.right else bars.left
+            val endInset = if (isRtl) bars.left else bars.right
             ViewCompat.setPaddingRelative(
                 target,
-                initialPaddingStart + bars.left,
+                initialPaddingStart + startInset,
                 initialPaddingTop + bars.top,
-                initialPaddingEnd + bars.right,
+                initialPaddingEnd + endInset,
                 initialPaddingBottom + bars.bottom,
             )
             insets

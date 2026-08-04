@@ -28,11 +28,14 @@ class NetworkMonitor(private val connectivityManager: ConnectivityManager) :
 
     fun start() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
+        // Register exactly once for the whole process lifetime: the callback stays active while the
+        // app is backgrounded so isConnected keeps reflecting the real network state. Never unregister
+        // in onStop — re-registering on every foreground transition would leak duplicate callbacks.
+        connectivityManager.registerDefaultNetworkCallback(callback)
     }
 
     override fun onStart(owner: LifecycleOwner) {
         seedInitialState()
-        connectivityManager.registerDefaultNetworkCallback(callback)
     }
 
     // Intentionally no onStop: the callback stays registered while the app is backgrounded so

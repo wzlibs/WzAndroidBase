@@ -27,7 +27,7 @@ class PreferencesStore(
             // Best-effort write, mirroring the graceful degradation of observe(): a failed write
             // must not crash callers (e.g. EntitlementRepositoryImpl.applyPurchases() right after
             // a successful purchase). The value simply stays unpersisted.
-            logger.w(TAG, "Failed to persist preferences key ${key.name}")
+            logger.e(TAG, "Failed to persist preferences key ${key.name}", e)
         }
     }
 
@@ -35,7 +35,7 @@ class PreferencesStore(
         try {
             dataStore.edit { preferences -> preferences.remove(key) }
         } catch (e: IOException) {
-            logger.w(TAG, "Failed to remove preferences key ${key.name}")
+            logger.e(TAG, "Failed to remove preferences key ${key.name}", e)
         }
     }
 
