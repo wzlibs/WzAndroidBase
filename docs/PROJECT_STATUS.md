@@ -65,7 +65,11 @@ Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §
 - **Phase 2 — Paywall** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase2-paywall.md`, đã review toàn nhánh):
   - `feature/paywall`: `PaywallActivity` (Compose) + `PaywallViewModel` — hiển thị `EntitlementRepository.state` (Free/Unknown → Subscribe + Restore; Premium → tự đóng), `purchase()`/`restore()`; retry `connect()` khi mở mà state còn `Unknown` (fix purchase silent no-op).
   - Điều hướng: `AppTarget.Paywall` + `AppNavigator` + nút "Unlock premium" ở Home.
-- **Phase 3 — Seam mới**: `:core:remote-config` (ads kill-switch), `:core:analytics`, `:core:update` + `UpdateDialog`.
+- **Phase 3 — Seam mới** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase3-seams.md`, đã review toàn nhánh):
+  - `:core:remote-config`: `RemoteConfig` + `NoOpRemoteConfig` + `@BindsOptionalOf`; ads kill-switch đã wire vào `WzBaseApplication.loadWhen/showWhen` (`&& remoteConfig.isAdsEnabled()`), `refresh()` lúc start.
+  - `:core:analytics`: `AnalyticsTracker` + `NoOpAnalyticsTracker` + `@BindsOptionalOf`.
+  - `:core:update`: `UpdateInfo`/`UpdateChecker`/`NoOpUpdateChecker` + `@BindsOptionalOf`; `UpdateDialog` composable trong `:core:designsystem` (param thuần, không phụ thuộc `:core:update`).
+  - Settings: "Check for updates" → `UpdateDialog` (mandatory = dưới min version; state giữ ở VM để sống sót qua recreate) hoặc "You're up to date".
 - **Phase 4 — Mở rộng**: `:ads-compose`, fix `billing_library` upstream (BillingResult), các Minor còn lại.
 - `:core:database` — chưa cấp thiết, ngoài phạm vi base v2.
 
