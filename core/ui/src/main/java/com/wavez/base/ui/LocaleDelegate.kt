@@ -2,6 +2,7 @@ package com.wavez.base.ui
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.LocaleList
 import com.wavez.base.common.LocaleProvider
 
 /**
@@ -14,7 +15,7 @@ class LocaleDelegate(private val localeProvider: LocaleProvider) {
 
     fun attachBaseContext(base: Context): Context {
         val config = Configuration(base.resources.configuration).apply {
-            setLocale(localeProvider.currentLocale())
+            setLocales(LocaleList(localeProvider.currentLocale()))
         }
         return base.createConfigurationContext(config)
     }

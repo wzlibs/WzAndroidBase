@@ -1,7 +1,6 @@
 package com.wavez.wzandroidbase.feature.showcase.ui
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
@@ -17,11 +16,12 @@ import com.wavez.base.designsystem.ScreenScaffold
 import com.wavez.base.designsystem.collectAsUiState
 import com.wavez.wzandroidbase.feature.showcase.NavigateShowcaseEvent
 import com.wavez.wzandroidbase.feature.showcase.ShowcaseViewModel
+import com.wavez.wzandroidbase.ui.LocaleAwareComponentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ComposeShowcaseActivity : ComponentActivity() {
+class ComposeShowcaseActivity : LocaleAwareComponentActivity() {
     @Inject lateinit var navigator: Navigator
     private val viewModel: ShowcaseViewModel by viewModels()
 

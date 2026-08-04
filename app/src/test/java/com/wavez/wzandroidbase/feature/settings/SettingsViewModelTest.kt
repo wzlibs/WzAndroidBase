@@ -94,6 +94,10 @@ class SettingsViewModelTest {
         override val localeTag = localeTagFlow
         override val onboardingSeen = onboardingSeenFlow
 
+        override suspend fun awaitLoaded() = Unit
+
+        override suspend fun isOnboardingSeen(): Boolean = onboardingSeenFlow.value
+
         override suspend fun setThemeMode(mode: ThemeMode) {
             themeModeFlow.value = mode
             setThemeModes += mode

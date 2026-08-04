@@ -70,6 +70,10 @@ class HomeViewModelTest {
         override val localeTag = MutableStateFlow<String?>(null)
         override val onboardingSeen = MutableStateFlow(onboardingSeen)
 
+        override suspend fun awaitLoaded() = Unit
+
+        override suspend fun isOnboardingSeen(): Boolean = onboardingSeen.value
+
         override suspend fun setThemeMode(mode: ThemeMode) = Unit
         override suspend fun setLocale(tag: String?) = Unit
         override suspend fun setOnboardingSeen() {

@@ -6,7 +6,9 @@ import com.wavez.base.common.UiEvent
 import com.wavez.wzandroidbase.feature.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data object OnboardingDoneEvent : UiEvent
 
@@ -17,7 +19,9 @@ class OnboardingViewModel @Inject constructor(
 
     /** Marks onboarding as completed and dismisses the screen. */
     fun finish() {
-        viewModelScope.launch { settingsRepository.setOnboardingSeen() }
+        viewModelScope.launch {
+            withContext(NonCancellable) { settingsRepository.setOnboardingSeen() }
+        }
         sendEvent(OnboardingDoneEvent)
     }
 

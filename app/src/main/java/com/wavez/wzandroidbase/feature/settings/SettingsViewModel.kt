@@ -5,7 +5,9 @@ import com.wavez.base.common.BaseViewModel
 import com.wavez.base.common.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data object RateAppEvent : UiEvent
 data object ShareAppEvent : UiEvent
@@ -20,11 +22,11 @@ class SettingsViewModel @Inject constructor(
     val localeTag = settingsRepository.localeTag
 
     fun selectThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { settingsRepository.setThemeMode(mode) }
+        persist { settingsRepository.setThemeMode(mode) }
     }
 
     fun selectLocale(tag: String?) {
-        viewModelScope.launch { settingsRepository.setLocale(tag) }
+        persist { settingsRepository.setLocale(tag) }
     }
 
     fun openRate() = sendEvent(RateAppEvent)
@@ -32,4 +34,12 @@ class SettingsViewModel @Inject constructor(
     fun openShare() = sendEvent(ShareAppEvent)
 
     fun openFeedback() = sendEvent(FeedbackAppEvent)
+
+    // Never drop a settings write if the user exits the screen mid-coroutine (e.g. immediately
+    // after tapping a locale/theme option).
+    private fun persist(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            withContext(NonCancellable) { block() }
+        }
+    }
 }

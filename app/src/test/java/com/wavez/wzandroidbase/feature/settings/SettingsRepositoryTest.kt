@@ -56,6 +56,37 @@ class SettingsRepositoryTest {
         assertEquals(true, repository.onboardingSeen.value)
     }
 
+    @Test
+    fun `awaitLoaded loads persisted values over the defaults`() = runTest {
+        val store = PreferencesStore(
+            PreferenceDataStoreFactory.create(
+                scope = backgroundScope,
+                produceFile = { File.createTempFile("settings", ".preferences_pb") },
+            ),
+        )
+        val repository = DefaultSettingsRepository(store)
+        repository.setThemeMode(ThemeMode.Dark)
+        repository.setLocale("vi")
+        repository.setOnboardingSeen()
+
+        // A fresh repository instance over the same DataStore must load the persisted values.
+        val reloaded = DefaultSettingsRepository(store)
+        reloaded.awaitLoaded()
+
+        assertEquals(ThemeMode.Dark, reloaded.themeMode.value)
+        assertEquals("vi", reloaded.localeTag.value)
+        assertEquals(true, reloaded.onboardingSeen.value)
+    }
+
+    @Test
+    fun `isOnboardingSeen reflects the persisted flag`() = runTest {
+        val repository = createRepository(backgroundScope)
+        assertEquals(false, repository.isOnboardingSeen())
+
+        repository.setOnboardingSeen()
+        assertEquals(true, repository.isOnboardingSeen())
+    }
+
     private fun createRepository(scope: CoroutineScope): DefaultSettingsRepository =
         DefaultSettingsRepository(
             preferencesStore = PreferencesStore(
@@ -64,6 +95,5 @@ class SettingsRepositoryTest {
                     produceFile = { File.createTempFile("settings", ".preferences_pb") },
                 ),
             ),
-            scope = scope,
         )
 }

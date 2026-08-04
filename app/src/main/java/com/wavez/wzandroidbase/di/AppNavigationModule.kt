@@ -6,6 +6,7 @@ import com.wavez.base.ads.AdGatedNavigator
 import com.wavez.base.ads.AdGateway
 import com.wavez.base.common.Navigator
 import com.wavez.wzandroidbase.navigation.AppNavigator
+import com.wavez.wzandroidbase.navigation.AppTarget
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,5 +28,7 @@ object AppNavigationModule {
         adGateway = adGateway,
         activity = context as Activity,
         placementId = "showcase_navigation_interstitial",
+        // Never gate the first-run onboarding funnel behind an ad.
+        shouldGate = { target -> target != AppTarget.Onboarding },
     )
 }
