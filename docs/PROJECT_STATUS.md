@@ -4,10 +4,10 @@ _Cập nhật lần cuối: 2026-08-04. File này là điểm bắt đầu cho p
 
 ## Mục tiêu dự án
 
-Xây dựng một **Android Native Base Architecture template** để tái sử dụng cho mọi dự án Android tương lai (không phải một app hoàn chỉnh). Tham khảo chính từ project `m69-iptv` nhưng thiết kế lại sạch hơn. Tích hợp sẵn 2 thư viện nội bộ: **adflow** (quảng cáo) và **billing_library** (mua trong ứng dụng).
+Xây dựng một **hybrid base app**: vừa là Android Native Base **architecture template** (tái sử dụng cho mọi dự án Android tương lai), vừa là **battery-included starter** — app mẫu chạy được ngay với các tính năng dùng chung thật: Home, Settings (dark mode/locale), Onboarding, Paywall + Restore, ads thật (adflow), force-update dialog, rate/share/feedback, remote-config kill-switch, analytics/crash seam. Nguyên tắc **default-first**: mọi tính năng có default hoạt động được, app mới chỉ đổi nội dung + config. Tham khảo chính từ project `m69-iptv` nhưng thiết kế lại sạch hơn. Tích hợp sẵn 2 thư viện nội bộ: **adflow** (quảng cáo) và **billing_library** (mua trong ứng dụng).
 
 Tài liệu gốc:
-- Spec kiến trúc đầy đủ: `docs/superpowers/specs/2026-08-03-android-base-architecture-design.md`
+- Spec kiến trúc đầy đủ: `docs/superpowers/specs/2026-08-04-base-app-architecture-design.md` (**v2, thay thế spec `2026-08-03-...` đã xoá**)
 - Quy trình làm việc: viết spec → viết implementation plan (`docs/superpowers/plans/`) → thực thi qua `subagent-driven-development` (worktree cô lập, TDD từng task, review từng task, review toàn nhánh, merge).
 
 ## Đã hoàn thành (trên `master`, đã push lên `origin`)
@@ -44,16 +44,20 @@ Có 1 tình huống bất thường: trong lúc phiên này đang thực thi pla
 
 `billing_library` (bản upstream hiện tại) huỷ bỏ `BillingResult` khi query purchases (`GooglePlayBillingLibrary.fetchPurchases()`) — nên 1 query thất bại tạm thời (mất mạng, service timeout) và "user thực sự không mua gì" đều trả về list rỗng như nhau. `EntitlementRepositoryImpl.applyPurchases()` hiện coi list rỗng là "không premium" và ghi đè cache đã lưu — nghĩa là 1 subscriber thật có thể bị tụt hạng tạm thời (thấy lại ads) nếu query lỗi ngay lúc đó, và cache offline (lẽ ra để bảo vệ đúng lúc này) bị ghi đè sai. Đã ghi chú rõ trong code (`EntitlementRepositoryImpl.kt`, comment `KNOWN LIMITATION` phía trên chỗ tính `isPremium`) và trong plan (`docs/superpowers/plans/2026-08-04-billing-and-premiumgate.md`, mục "Known limitation, chưa xử lý"). **Cách sửa đúng cần sửa `billing_library` upstream để không huỷ `BillingResult` nữa** (tương tự cách đã sửa xung đột Kotlin plugin ở commit `6fe5d8f`) — chưa làm, để lại cho task sau.
 
-## Việc tiếp theo (theo thứ tự backlog gợi ý)
+## Việc tiếp theo (roadmap theo spec v2)
 
-`:billing` đã xong — bước tiếp theo là dọn các mục còn lại trong `docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`, theo thứ tự:
-1. Hoàn thiện `AdGateway` seam đầy đủ (I4 phần còn lại — interface `AdGateway`, `AdFlowGateway`, `FakeAdGateway`, hỗ trợ rewarded/appOpen/banner/native; hiện chỉ có crash-guard cho interstitial).
-2. I3 — đồng bộ hoá `ViewShowcaseActivity` dùng Hilt DI nhất quán với `ComposeShowcaseActivity`.
-3. I6/I8 — test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing` (`FakeAdGateway`, Hilt test-runner base).
-4. I11 — convention plugin Hilt/Compose riêng (`wzbase.android.hilt`, `wzbase.android.library.compose`), làm bất cứ lúc nào.
-5. `:core:billing`'s known limitation (xem trên) — sửa `billing_library` upstream để không huỷ `BillingResult`.
-6. Các Minor khác đã ghi trong ledger của plan billing (`.superpowers/sdd/2026-08-04-billing-and-premiumgate/progress.md` — đã xoá sau khi merge, nội dung parked/deferred: `PurchaseUpdate.AlreadyOwned` chưa xử lý, thiếu doc precondition cho `purchase()`, thiếu test cho `purchase()` delegation, `endConnection()`/dispose lifecycle chưa có, cold-start có thể thấy ads 1 nhịp trước khi cache load xong, `applyPurchases` có race ghi không atomic — đều rủi ro thấp).
-7. `:core:database` — chưa cấp thiết.
+Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §15) chia thành 5 phase. Backlog cũ (`docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`) được hấp thụ vào **Phase 0**. Thứ tự:
+
+- **Phase 0 — Hoàn thiện nền tảng** (gap I4/I3/I6/I8/I11 + Minor NF-5/6/7/8):
+  1. `AdGateway` seam đầy đủ (I4 — interface `AdGateway`, `AdFlowGateway`, `FakeAdGateway`, rewarded/appOpen/banner/native; Hilt binding; refactor `AdGatedNavigator`).
+  2. I3 — đồng bộ hoá `ViewShowcaseActivity` dùng Hilt DI nhất quán với `ComposeShowcaseActivity`.
+  3. I6/I8 — test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing` (`FakeAdGateway`, Hilt test-runner base).
+  4. I11 — convention plugin Hilt/Compose riêng (`wzbase.android.hilt`, `wzbase.android.library.compose`).
+- **Phase 1 — App-level cơ bản**: `SettingsRepository` + `feature/settings` (dark mode, locale, rate/share/feedback) + `LocaleDelegate` + `feature/onboarding`.
+- **Phase 2 — Paywall**: `feature/paywall` + Restore + điều hướng premium.
+- **Phase 3 — Seam mới**: `:core:remote-config` (ads kill-switch), `:core:analytics`, `:core:update` + `UpdateDialog`.
+- **Phase 4 — Mở rộng**: `:ads-compose`, fix `billing_library` upstream (BillingResult), các Minor còn lại.
+- `:core:database` — chưa cấp thiết, ngoài phạm vi base v2.
 
 ## Git
 

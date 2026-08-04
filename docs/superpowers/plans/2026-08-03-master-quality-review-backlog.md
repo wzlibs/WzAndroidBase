@@ -1,6 +1,8 @@
 # Backlog từ đợt review chất lượng code (master @ d5e7e9b)
 
-Ghi lại theo yêu cầu kế hoạch audit `docs/superpowers/specs/2026-08-03-android-base-architecture-design.md` — các phần đã cố tình để lại, chưa xử lý trong đợt review+fix này (2 round, xem git log `master` quanh commit `ee45147`).
+> **Cập nhật 2026-08-04**: spec gốc (`2026-08-03-android-base-architecture-design.md`) đã **xoá**, thay bằng spec v2 `docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`. Backlog này được hấp thụ thành **Phase 0** của roadmap v2 (xem `docs/PROJECT_STATUS.md`). Các mục Important (I3/I4/I6/I8/I11) và Minor (NF-5/6/7/8) dưới đây vẫn còn nguyên giá trị.
+
+Backlog gốc ghi theo yêu cầu kế hoạch audit spec `2026-08-03-...` (đã xoá) — các phần đã cố tình để lại, chưa xử lý trong đợt review+fix (2 round, xem git log `master` quanh commit `ee45147`).
 
 ## Đã fix trong đợt này (tham khảo)
 
@@ -31,10 +33,12 @@ Ghi lại theo yêu cầu kế hoạch audit `docs/superpowers/specs/2026-08-03-
 
 ## Thứ tự đề xuất xử lý tiếp
 
+> **Cập nhật 2026-08-04**: thay bằng roadmap Phase 0–4 của spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md` §15) — nội dung dưới đây giữ nguyên làm chi tiết của Phase 0.
+
 1. ~~`:billing` module~~ — **xong**, xem `docs/superpowers/plans/2026-08-04-billing-and-premiumgate.md`.
 2. I4 (AdGateway seam đầy đủ) — phần crash đã fix, còn lại rewarded/appOpen/banner/native.
 3. I3 (đồng bộ hoá 2 showcase Activity).
 4. I6/I8 (test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing`).
 5. I11 (convention plugin) — làm bất cứ lúc nào, không phụ thuộc gì.
 6. NF-5/6/7/8 — dọn dẹp nhỏ, làm chung với các mục liên quan ở trên.
-7. `:core:billing`'s known limitation (`billing_library` huỷ `BillingResult`) — cần sửa upstream.
+7. `:core:billing`'s known limitation (`billing_library` huỷ `BillingResult`) — cần sửa upstream (Phase 4 theo spec v2).

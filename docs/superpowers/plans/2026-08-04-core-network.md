@@ -1,5 +1,7 @@
 # core:network Implementation Plan
 
+> **⚠️ SUPERSEDED (2026-08-04)** — File này mô tả kế hoạch `:core:network` viết cho **worktree đã bị bỏ** của phiên trước (5 commit, đã `discard_changes` khi dọn worktree). Bản `:core:network` **thực tế trên `master` là một implementation độc lập khác** (do phiên song song viết), có thêm Hilt wiring mà bản trong plan này cố tình chưa làm. File này **không mô tả đúng code hiện tại** — chỉ giữ làm tài liệu tham khảo lịch sử. Spec gốc (`2026-08-03-...`) cũng đã bị xoá, thay bằng spec v2 `docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Stand up the `:core:network` module per the design spec's §11 (Networking base): a Retrofit + OkHttp + kotlinx.serialization stack, a centralized `safeApiCall` that maps exceptions to `:core:common`'s `AppError`, an auth-interceptor seam (`TokenProvider`/`AuthInterceptor`), and an application-scoped `NetworkMonitor` (generalizing the reference project's per-Activity `NetworkTracker`).

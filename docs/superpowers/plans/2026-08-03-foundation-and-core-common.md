@@ -1,5 +1,7 @@
 # Foundation & core:common Implementation Plan
 
+> **Lưu ý 2026-08-04**: plan này đã thực thi và merge (giữ nguyên làm tài liệu lịch sử). Spec gốc nó tham chiếu (`2026-08-03-android-base-architecture-design.md`) đã bị xoá, thay bằng spec v2 `docs/superpowers/specs/2026-08-04-base-app-architecture-design.md` (§2 kế thừa `:core:common`/`:core:testing` nguyên trạng).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Convert `WzAndroidBase` from a single-module wizard skeleton into a Kotlin multi-module project with a `build-logic` convention-plugin setup, and stand up the `:core:common` and `:core:testing` modules containing the foundational, fully unit-tested contracts (`UiState`, `AppError`, `UiEvent`/`BaseViewModel`, `Navigator`/`NavTarget`, `DispatcherProvider`, `Logger`) that every later module in the spec depends on.
