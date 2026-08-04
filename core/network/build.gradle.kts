@@ -1,8 +1,7 @@
 plugins {
     id("wzbase.android.library")
+    id("wzbase.android.hilt")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt.android)
-    alias(libs.plugins.ksp)
 }
 
 android {
@@ -19,8 +18,6 @@ dependencies {
     api(libs.kotlinx.serialization.json)
     api(libs.androidx.lifecycle.process)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

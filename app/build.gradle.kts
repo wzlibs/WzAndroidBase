@@ -2,8 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.hilt.android)
-    alias(libs.plugins.ksp)
+    id("wzbase.android.hilt")
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -66,7 +65,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.turbine)
     testImplementation(project(":core:testing"))

@@ -21,5 +21,13 @@ gradlePlugin {
             id = "wzbase.android.library"
             implementationClass = "WzBaseAndroidLibraryConventionPlugin"
         }
+        register("androidHilt") {
+            id = "wzbase.android.hilt"
+            implementationClass = "WzBaseAndroidHiltConventionPlugin"
+        }
+        register("androidLibraryCompose") {
+            id = "wzbase.android.library.compose"
+            implementationClass = "WzBaseAndroidLibraryComposeConventionPlugin"
+        }
     }
 }
