@@ -34,6 +34,9 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:ads"))
     implementation(project(":core:billing"))
+    implementation(project(":core:remote-config"))
+    implementation(project(":core:analytics"))
+    implementation(project(":core:update"))
     implementation(project(":feature:splash"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:auth"))
@@ -50,6 +53,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.adflow.admob)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

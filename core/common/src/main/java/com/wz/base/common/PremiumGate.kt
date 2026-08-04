@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.Flow
  * Used by ads to decide whether to load/show.
  */
 interface PremiumGate {
-
     /**
      * True when the user has a paid entitlement (no ads should be shown).
      */
@@ -24,5 +23,6 @@ interface PremiumGate {
  */
 class AllowAllPremiumGate : PremiumGate {
     override fun isPremiumBlocking(): Boolean = false
+
     override fun observePremium(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 }

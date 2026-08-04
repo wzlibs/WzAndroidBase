@@ -5,16 +5,19 @@ import com.wz.base.common.NavTarget
 import com.wz.base.common.Navigator
 import com.wz.base.datastore.AuthPreferences
 import com.wz.base.datastore.SettingsRepository
+import com.wz.base.update.UpdateChecker
+import com.wz.base.update.UpdateStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Optional
 import javax.inject.Inject
 
 /**
- * Settings: theme mode, locale, app version, rate/terms/privacy placeholders, logout.
+ * Settings: theme mode, locale, app version, rate/terms/privacy placeholders, update check, logout.
  * Theme/locale are persisted to DataStore; the Activity applies them immediately.
  */
 @HiltViewModel
@@ -24,6 +27,7 @@ class SettingsViewModel
         private val settingsRepository: SettingsRepository,
         private val authPreferences: AuthPreferences,
         private val navigator: Navigator,
+        private val updateChecker: Optional<UpdateChecker>,
     ) : androidx.lifecycle.ViewModel() {
         private val _themeMode = MutableStateFlow(SettingsRepository.THEME_SYSTEM)
         val themeMode: StateFlow<String> = _themeMode.asStateFlow()
@@ -33,6 +37,9 @@ class SettingsViewModel
 
         private val _appVersion = MutableStateFlow("")
         val appVersion: StateFlow<String> = _appVersion.asStateFlow()
+
+        private val _updateStatus = MutableStateFlow<UpdateStatus?>(null)
+        val updateStatus: StateFlow<UpdateStatus?> = _updateStatus.asStateFlow()
 
         init {
             viewModelScope.launch {
@@ -56,6 +63,12 @@ class SettingsViewModel
             _localeTag.value = tag
             viewModelScope.launch {
                 settingsRepository.setLocaleTag(tag)
+            }
+        }
+
+        fun checkForUpdates() {
+            viewModelScope.launch {
+                _updateStatus.value = updateChecker.orElse(null)?.check()
             }
         }
 

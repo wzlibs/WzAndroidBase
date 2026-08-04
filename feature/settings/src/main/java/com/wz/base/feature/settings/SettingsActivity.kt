@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.ui.BaseActivity
 import com.wz.base.ui.LocaleDelegate
+import com.wz.base.ui.SnackbarHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -38,6 +39,43 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
         lifecycleScope.launch {
             viewModel.appVersion.collect { refreshRows() }
         }
+        lifecycleScope.launch {
+            viewModel.updateStatus.collect { status ->
+                status?.let { showUpdateDialog(it) }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(status: com.wz.base.update.UpdateStatus) {
+        when (status) {
+            com.wz.base.update.UpdateStatus.UpToDate ->
+                SnackbarHelper.show(
+                    this,
+                    getString(R.string.settings_up_to_date),
+                )
+
+            is com.wz.base.update.UpdateStatus.Available ->
+                androidx.appcompat.app.AlertDialog
+                    .Builder(this)
+                    .setTitle(R.string.settings_update_available)
+                    .setMessage(
+                        getString(R.string.settings_update_message, status.latestVersion),
+                    ).setPositiveButton(R.string.settings_update_now) { _, _ ->
+                        openUrl(status.url)
+                    }.setNegativeButton(android.R.string.cancel, null)
+                    .show()
+
+            is com.wz.base.update.UpdateStatus.Required ->
+                androidx.appcompat.app.AlertDialog
+                    .Builder(this)
+                    .setTitle(R.string.settings_update_required)
+                    .setMessage(
+                        getString(R.string.settings_update_message, status.latestVersion),
+                    ).setCancelable(false)
+                    .setPositiveButton(R.string.settings_update_now) { _, _ ->
+                        openUrl(status.url)
+                    }.show()
+        }
     }
 
     private fun refreshRows() {
@@ -57,6 +95,7 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
             listOf(
                 SettingRow("theme", R.string.settings_theme, themeLabel),
                 SettingRow("language", R.string.settings_language, localeLabel),
+                SettingRow("check_update", R.string.settings_check_update),
                 SettingRow("rate", R.string.settings_rate_app),
                 SettingRow("terms", R.string.settings_terms),
                 SettingRow("privacy", R.string.settings_privacy),
@@ -70,6 +109,7 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
         when (row.id) {
             "theme" -> showThemeDialog()
             "language" -> showLanguageDialog()
+            "check_update" -> viewModel.checkForUpdates()
             "rate" -> showRateDialog()
             "terms" -> openUrl(TERMS_URL)
             "privacy" -> openUrl(PRIVACY_URL)

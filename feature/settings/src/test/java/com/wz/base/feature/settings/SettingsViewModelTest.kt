@@ -17,6 +17,7 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.util.Optional
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
@@ -42,7 +43,7 @@ class SettingsViewModelTest {
         whenever(settingsRepository.localeTag).thenReturn(
             kotlinx.coroutines.flow.flowOf(SettingsRepository.LOCALE_SYSTEM),
         )
-        return SettingsViewModel(settingsRepository, authPreferences, navigator)
+        return SettingsViewModel(settingsRepository, authPreferences, navigator, Optional.empty())
     }
 
     @Test

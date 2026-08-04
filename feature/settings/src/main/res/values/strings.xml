@@ -12,5 +12,11 @@
     <string name="settings_terms">Terms of Service</string>
     <string name="settings_privacy">Privacy Policy</string>
     <string name="settings_version">Version</string>
+    <string name="settings_check_update">Check for updates</string>
+    <string name="settings_up_to_date">You\'re up to date</string>
+    <string name="settings_update_available">Update available</string>
+    <string name="settings_update_required">Update required</string>
+    <string name="settings_update_message">A new version (%1$s) is available.</string>
+    <string name="settings_update_now">Update</string>
     <string name="settings_logout">Log out</string>
 </resources>
