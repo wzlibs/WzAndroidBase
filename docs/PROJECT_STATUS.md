@@ -48,7 +48,7 @@ Có 1 tình huống bất thường: trong lúc phiên này đang thực thi pla
 
 Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §15) chia thành 5 phase. Backlog cũ (`docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`) được hấp thụ vào **Phase 0**. Thứ tự:
 
-- **Phase 0 — Hoàn thiện nền tảng** (gap I4/I3/I6/I8/I11 + Minor NF-5/6/7/8):
+- **Phase 0 — Hoàn thiện nền tảng** (gap I4/I3/I6/I8/I11 + Minor NF-5/6/7/8) — **plan đã viết**: `docs/superpowers/plans/2026-08-04-phase0-foundation-completion.md`, sẵn sàng thực thi:
   1. `AdGateway` seam đầy đủ (I4 — interface `AdGateway`, `AdFlowGateway`, `FakeAdGateway`, rewarded/appOpen/banner/native; Hilt binding; refactor `AdGatedNavigator`).
   2. I3 — đồng bộ hoá `ViewShowcaseActivity` dùng Hilt DI nhất quán với `ComposeShowcaseActivity`.
   3. I6/I8 — test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing` (`FakeAdGateway`, Hilt test-runner base).
