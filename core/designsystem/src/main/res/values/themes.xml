@@ -14,4 +14,9 @@
         <item name="colorSurface">@color/wz_surface</item>
     </style>
 
+    <style name="Theme.WzBase.Dialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="colorPrimary">@color/wz_primary</item>
+        <item name="colorError">@color/wz_error</item>
+    </style>
+
 </resources>
