@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.ui.BaseActivity
+import com.wz.base.ui.LocaleDelegate
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -126,6 +127,7 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
                         else -> SettingsRepository.LOCALE_VI
                     }
                 viewModel.setLocaleTag(tag)
+                LocaleDelegate.apply(tag)
             }.show()
     }
 
