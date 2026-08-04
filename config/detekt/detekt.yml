@@ -1,0 +1,11 @@
+# Detekt configuration for WzBaseProject.
+# Kept intentionally small: base project relaxes only rules that fight common
+# Android/network patterns. New projects can extend this file.
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+
+style:
+  ReturnCount:
+    active: false

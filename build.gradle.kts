@@ -13,9 +13,18 @@ subprojects {
     pluginManager.withPlugin("com.android.application") {
         apply(plugin = "org.jlleitschuh.gradle.ktlint")
         apply(plugin = "io.gitlab.arturbosch.detekt")
+        configureDetekt()
     }
     pluginManager.withPlugin("com.android.library") {
         apply(plugin = "org.jlleitschuh.gradle.ktlint")
         apply(plugin = "io.gitlab.arturbosch.detekt")
+        configureDetekt()
+    }
+}
+
+fun org.gradle.api.Project.configureDetekt() {
+    extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        buildUponDefaultConfig = true
     }
 }
