@@ -35,7 +35,7 @@ Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo sp
 ### Phase 0 — Scaffolding — ✅ XONG (2026-08-04)
 - [x] Xoá source cũ (app/core/build-logic/billing-library/docs-superpowers), init lại `WzBaseProject`/`com.wz.base`.
 - [x] `gradle/libs.versions.toml` + `build-logic` convention plugins (`wz.android.library`, `wz.android.application`, `wz.android.hilt`, `wz.android.room`, `wz.kotlin.serialization`).
-- [x] Toàn bộ module skeleton tồn tại: `:app`, `:core:common/designsystem/ui/network/datastore/database/ads/billing`, `:feature:splash/onboarding/auth/home/settings`.
+- [x] Toàn bộ module skeleton tồn tại: `:app`, `:core:common/designsystem/ui/network/datastore/database/ads/billing`, `:feature:splash/onboarding/home/settings`.
 - [x] Version catalog pinned, không có "latest".
 - [x] `./gradlew clean assembleDebug check` xanh từ clean checkout.
 - [x] ktlint + detekt + lint xanh (wired vào `check` cho mọi module Android).
@@ -62,15 +62,15 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 `AuthInterceptor` dùng `@BindsOptionalOf` — app không có auth vẫn chạy bình thường.
 
 ### Phase 2 — Chức năng phổ biến — ✅ XONG (2026-08-04)
-- [x] `feature:splash`: `SplashActivity` (core-splashscreen 1.0.1) + `SplashViewModel`, routing theo §5.1 (onboarding → auth → home). Unit test: SplashRoutingTest.
-- [x] `feature:onboarding`: ViewPager2 3 trang + Skip/Get started, persist `onboarding_done`, route sang Auth. Unit test: OnboardingViewModelTest (Mockito).
-- [x] `feature:auth`: `AuthApi`/`AuthRepository` (Retrofit + safeApiCall), `AuthViewModel` (login/register, validate email/password, loading/error, save session encrypted, navigate Home). Unit test: AuthViewModelTest.
-- [x] `feature:home`: `HomeActivity` + Navigation Component (3 tabs placeholder), toolbar menu Settings/Logout, `HomeViewModel` (clear session → Auth). Unit test: HomeViewModelTest.
-- [x] `feature:settings`: `SettingsActivity`/`SettingsViewModel` — theme (System/Light/Dark) áp ngay + persist, locale (System/en/vi) qua `LocaleDelegate`, version, rate/terms/privacy placeholder, logout. Unit test: SettingsViewModelTest.
+- [x] `feature:splash`: `SplashActivity` (core-splashscreen 1.0.1) + `SplashViewModel`, routing theo §5.1 (onboarding → home). Unit test: SplashRoutingTest.
+- [x] `feature:onboarding`: ViewPager2 3 trang + Skip/Get started, persist `onboarding_done`, route sang Home. Unit test: OnboardingViewModelTest (Mockito).
+- [x] `feature:home`: `HomeActivity` + Navigation Component (3 tabs placeholder), toolbar menu Settings, `HomeViewModel` (open Settings). Unit test: HomeViewModelTest.
+- [x] `feature:settings`: `SettingsActivity`/`SettingsViewModel` — theme (System/Light/Dark) áp ngay + persist, locale (System/en/vi) qua `LocaleDelegate`, version, rate/terms/privacy placeholder. Unit test: SettingsViewModelTest.
 - [x] `:core:ui` `LocaleDelegate`: runtime locale switch qua `AppCompatDelegate.setApplicationLocales`.
 - [x] `values-vi` strings cho settings (minh hoạ đa ngôn ngữ).
 - [x] `:app` wiring: `WzBaseApplication` (@HiltAndroidApp + apply theme lúc start), `AppNavigator` (NavTarget → Activity, clear back stack), `AppModule` (binds Navigator). SplashActivity là launcher.
 - [x] `./gradlew clean check assembleDebug` xanh.
+- [x] **Không có tài khoản/login**: app chạy thẳng splash → onboarding → home; API public gọi trực tiếp qua `:core:network` (token optional nếu backend cần).
 
 ### Phase 3 — Third-party (seams + NoOp defaults) — ✅ XONG (2026-08-04)
 - [x] `:core:remote-config`: `RemoteConfig` seam (get/observe/refresh) + `NoOpRemoteConfig`, `@BindsOptionalOf`.
@@ -90,7 +90,7 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 |---|---|---|
 | P0 | Scaffolding: xoá source cũ, dựng Gradle/`build-logic`/`libs.versions.toml`, skeleton build xanh | ✅ **XONG** |
 | P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | ✅ **XONG** |
-| P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | ✅ **XONG** |
+| P2 | Chức năng phổ biến: splash, onboarding, home, settings, theme/locale, error UX (không có tài khoản) | ✅ **XONG** |
 | P3 | Third-party: seams (remote-config, analytics, update) + ads (adflow) + billing (billing_library) + kill-switch + rate/update UI | ✅ **XONG** |
 | P4 | Quality & Release: R8, signing, resConfigs, AAB | ✅ **XONG** |
 

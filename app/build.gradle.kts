@@ -61,7 +61,6 @@ dependencies {
     implementation(project(":core:update"))
     implementation(project(":feature:splash"))
     implementation(project(":feature:onboarding"))
-    implementation(project(":feature:auth"))
     implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
 
@@ -72,8 +71,6 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.adflow.admob)
 

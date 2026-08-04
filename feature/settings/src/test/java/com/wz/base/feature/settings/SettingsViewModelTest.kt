@@ -1,8 +1,5 @@
 package com.wz.base.feature.settings
 
-import com.wz.base.common.NavTarget
-import com.wz.base.common.Navigator
-import com.wz.base.datastore.AuthPreferences
 import com.wz.base.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,8 +20,6 @@ import java.util.Optional
 class SettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val settingsRepository: SettingsRepository = mock()
-    private val authPreferences: AuthPreferences = mock()
-    private val navigator: Navigator = mock()
 
     @Before
     fun setUp() {
@@ -43,7 +38,7 @@ class SettingsViewModelTest {
         whenever(settingsRepository.localeTag).thenReturn(
             kotlinx.coroutines.flow.flowOf(SettingsRepository.LOCALE_SYSTEM),
         )
-        return SettingsViewModel(settingsRepository, authPreferences, navigator, Optional.empty())
+        return SettingsViewModel(settingsRepository, Optional.empty())
     }
 
     @Test
@@ -65,14 +60,5 @@ class SettingsViewModelTest {
             createViewModel().setLocaleTag(SettingsRepository.LOCALE_VI)
             dispatcher.scheduler.advanceUntilIdle()
             verify(settingsRepository).setLocaleTag(SettingsRepository.LOCALE_VI)
-        }
-
-    @Test
-    fun `logout clears session and navigates to auth`() =
-        runTest {
-            createViewModel().logout()
-            dispatcher.scheduler.advanceUntilIdle()
-            verify(authPreferences).clearSession()
-            verify(navigator).navigate(NavTarget.Auth)
         }
 }

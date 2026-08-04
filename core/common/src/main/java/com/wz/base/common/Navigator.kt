@@ -7,9 +7,6 @@ sealed interface NavTarget {
     /** First-launch onboarding. */
     data object Onboarding : NavTarget
 
-    /** Login/register. */
-    data object Auth : NavTarget
-
     /** Main screen (BottomNav with tabs + settings entry). */
     data object Home : NavTarget
 

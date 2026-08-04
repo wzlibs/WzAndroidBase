@@ -47,22 +47,22 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun `getStarted persists flag and navigates to auth`() =
+    fun `getStarted persists flag and navigates to home`() =
         runTest {
             val vm = createViewModel()
             vm.getStarted()
             dispatcher.scheduler.advanceUntilIdle()
             verify(settingsRepository).setOnboardingDone(true)
-            verify(navigator).navigate(NavTarget.Auth)
+            verify(navigator).navigate(NavTarget.Home)
         }
 
     @Test
-    fun `skip persists flag and navigates to auth`() =
+    fun `skip persists flag and navigates to home`() =
         runTest {
             val vm = createViewModel()
             vm.skip()
             dispatcher.scheduler.advanceUntilIdle()
             verify(settingsRepository).setOnboardingDone(true)
-            verify(navigator).navigate(NavTarget.Auth)
+            verify(navigator).navigate(NavTarget.Home)
         }
 }

@@ -1,9 +1,6 @@
 package com.wz.base.feature.settings
 
 import androidx.lifecycle.viewModelScope
-import com.wz.base.common.NavTarget
-import com.wz.base.common.Navigator
-import com.wz.base.datastore.AuthPreferences
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.update.UpdateChecker
 import com.wz.base.update.UpdateStatus
@@ -17,7 +14,7 @@ import java.util.Optional
 import javax.inject.Inject
 
 /**
- * Settings: theme mode, locale, app version, rate/terms/privacy placeholders, update check, logout.
+ * Settings: theme mode, locale, app version, rate/terms/privacy placeholders, update check.
  * Theme/locale are persisted to DataStore; the Activity applies them immediately.
  */
 @HiltViewModel
@@ -25,8 +22,6 @@ class SettingsViewModel
     @Inject
     constructor(
         private val settingsRepository: SettingsRepository,
-        private val authPreferences: AuthPreferences,
-        private val navigator: Navigator,
         private val updateChecker: Optional<UpdateChecker>,
     ) : androidx.lifecycle.ViewModel() {
         private val _themeMode = MutableStateFlow(SettingsRepository.THEME_SYSTEM)
@@ -78,13 +73,6 @@ class SettingsViewModel
         fun requestRatePrompt() {
             viewModelScope.launch {
                 _ratePromptAllowed.value = settingsRepository.shouldShowRatePrompt()
-            }
-        }
-
-        fun logout() {
-            viewModelScope.launch {
-                authPreferences.clearSession()
-                navigator.navigate(NavTarget.Auth)
             }
         }
     }

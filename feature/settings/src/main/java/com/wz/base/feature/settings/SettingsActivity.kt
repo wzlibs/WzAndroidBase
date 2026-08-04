@@ -105,7 +105,6 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
                 SettingRow("terms", R.string.settings_terms),
                 SettingRow("privacy", R.string.settings_privacy),
                 SettingRow("version", R.string.settings_version, viewModel.appVersion.value),
-                SettingRow("logout", R.string.settings_logout),
             ),
         )
     }
@@ -118,7 +117,6 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
             "rate" -> viewModel.requestRatePrompt()
             "terms" -> openUrl(TERMS_URL)
             "privacy" -> openUrl(PRIVACY_URL)
-            "logout" -> viewModel.logout()
         }
     }
 

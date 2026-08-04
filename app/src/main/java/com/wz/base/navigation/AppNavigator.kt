@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import com.wz.base.common.NavTarget
 import com.wz.base.common.Navigator
-import com.wz.base.feature.auth.AuthActivity
 import com.wz.base.feature.home.HomeActivity
 import com.wz.base.feature.onboarding.OnboardingActivity
 import com.wz.base.feature.settings.SettingsActivity
@@ -14,7 +13,7 @@ import javax.inject.Singleton
 
 /**
  * Real [Navigator]: maps [NavTarget] to Activities with intent flags that clear the back stack
- * so Back never returns to login/splash after navigating forward.
+ * so Back never returns to splash after navigating forward.
  */
 @Singleton
 class AppNavigator
@@ -26,7 +25,6 @@ class AppNavigator
             val intent =
                 when (target) {
                     NavTarget.Onboarding -> Intent(context, OnboardingActivity::class.java)
-                    NavTarget.Auth -> Intent(context, AuthActivity::class.java)
                     NavTarget.Home -> Intent(context, HomeActivity::class.java)
                     NavTarget.Settings -> Intent(context, SettingsActivity::class.java)
                 }

@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Holds onboarding page state and completes/skips the flow, persisting the flag and routing to Auth.
+ * Holds onboarding page state and completes/skips the flow, persisting the flag and routing to Home.
  */
 @HiltViewModel
 class OnboardingViewModel
@@ -32,14 +32,14 @@ class OnboardingViewModel
         fun getStarted() {
             viewModelScope.launch {
                 settingsRepository.setOnboardingDone(true)
-                navigator.navigate(NavTarget.Auth)
+                navigator.navigate(NavTarget.Home)
             }
         }
 
         fun skip() {
             viewModelScope.launch {
                 settingsRepository.setOnboardingDone(true)
-                navigator.navigate(NavTarget.Auth)
+                navigator.navigate(NavTarget.Home)
             }
         }
     }

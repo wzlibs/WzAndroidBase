@@ -10,7 +10,7 @@ Build an **Android Native Base Project** (MVVM architecture, XML + ViewBinding) 
 
 - Easy to reuse across projects: clone → change app identity → ship.
 - Easy to extend and maintain.
-- Avoids rewriting common functionality (auth, network, theme, settings, third-party integrations).
+- Avoids rewriting common functionality (network, theme, settings, third-party integrations).
 - Production-ready for Google Play release.
 
 ### 1.2 Core principle: default-first
@@ -45,7 +45,7 @@ The existing repository content (Compose-based modules under `app/`, `core/`, `b
 | androidx fragment-ktx | 1.8.9 |
 | androidx activity-ktx | 1.13.0 |
 | lifecycle (viewmodel/runtime/process) | 2.11.0 |
-| Navigation Component | 2.x latest stable as of implementation |
+| Navigation | classic `FragmentManager` (show/hide) — no Navigation Component |
 | Retrofit | 3.0.0 |
 | OkHttp | 5.4.0 |
 | kotlinx-serialization-json | 1.11.0 |
@@ -94,7 +94,7 @@ All version numbers live in **one place**: `gradle/libs.versions.toml`. No hardc
 
 ```
 :app
- └── feature:splash, feature:onboarding, feature:auth, feature:home, feature:settings
+ └── feature:splash, feature:onboarding, feature:home, feature:settings
         └── core:ui, core:network, core:datastore, core:database, core:ads, core:billing, core:common
                └── core:common
 ```
@@ -115,9 +115,8 @@ All version numbers live in **one place**: `gradle/libs.versions.toml`. No hardc
 | `:core:database` | Room database, entities, DAOs, migrations, seeding. |
 | `:feature:splash` | Splash screen + startup routing decision. |
 | `:feature:onboarding` | First-launch onboarding (skip logic stored in DataStore). |
-| `:feature:auth` | Login/register, token storage/refresh, logout, auto-login. |
 | `:feature:home` | Main screen with BottomNavigation + placeholder feature tabs. |
-| `:feature:settings` | Settings: theme, language, terms/version/about, rate app, logout. |
+| `:feature:settings` | Settings: theme, language, terms/version/about, rate app. |
 | `:core:ads` | Ad seam + **adflow** wrapper: `AdGateway`/`AdManager` on top of adflow; `PremiumGate` gating; Remote Config kill-switch. |
 | `:core:billing` | Billing seam + **billing_library** wrapper: `BillingRepository`, `EntitlementRepository`, `PremiumGate`; no direct Google Billing usage. |
 
@@ -183,31 +182,24 @@ Reusable UI plumbing (XML + ViewBinding).
 ### 4.7 `:feature:splash`
 
 - `androidx.core.splashscreen` for system splash.
-- After splash: read login state + onboarding flag from DataStore → route to Onboarding / Auth / Home.
+- After splash: read onboarding flag from DataStore → route to Onboarding or Home.
 - Handles deep-link intent if present (see §5.1).
 
 ### 4.8 `:feature:onboarding`
 
 - First-launch pager with N pages + "Skip" + "Get started".
-- On finish → persist `onboarding_done = true` in DataStore → navigate to Auth/Home.
+- On finish → persist `onboarding_done = true` in DataStore → navigate to Home.
 - Skipped state persisted so it shows only once.
 
-### 4.9 `:feature:auth`
-
-- Login screen: email + password form, validation, loading, error display, "forgot password" link (placeholder), register link.
-- Register screen: name/email/password/confirm.
-- ViewModels call auth repository (network) → on success persist tokens via `AuthPreferences` → navigate to Home.
-- Logout: clear tokens + navigate to Auth.
-- Auto-login: on app start, if valid token exists → skip Auth.
-- Token refresh handled by network layer (single-flight).
-
-### 4.10 `:feature:home`
+### 4.9 `:feature:home`
 
 - Main screen: `BottomNavigationView` with 2–3 placeholder tabs (e.g. Home, Profile, Settings-link).
+- Tabs hosted in a single Activity using classic `FragmentManager` show/hide (one `FrameLayout`
+  container; each tab fragment created lazily and shown/hidden on selection).
 - Each tab = placeholder fragment demonstrating the Base pattern.
-- Top app bar, logout action.
+- Top app bar with Settings entry.
 
-### 4.11 `:feature:settings`
+### 4.10 `:feature:settings`
 
 - Settings list (Material `Preference`-style or simple list):
   - Theme: System / Light / Dark.
@@ -216,7 +208,6 @@ Reusable UI plumbing (XML + ViewBinding).
   - Check for updates (Update checker seam).
   - Terms of Service / Privacy Policy links (placeholder URLs).
   - App version display.
-  - Logout.
 - Persists to DataStore; theme/locale applied immediately.
 
 ### 4.12 `:core:ads`
@@ -250,18 +241,21 @@ Billing plumbing on top of **billing_library**.
 
 ```
 Cold start → Splash (system splashscreen)
-  ├─ if !onboarding_done → Onboarding → (persist) → Auth
-  ├─ else if !authenticated → Auth
+  ├─ if !onboarding_done → Onboarding → (persist) → Home
   └─ else → Home
-Deep-link intent is consumed at Splash and routed after auth gate.
+Deep-link intent is consumed at Splash and routed after startup.
 ```
 
-### 5.2 Auth / token flow
+### 5.2 API access (no accounts)
 
-- Login: `AuthRepository.login()` → store tokens (encrypted) → `isAuthenticated` → Home.
-- Every API call: `AuthInterceptor` attaches token.
-- 401 → single-flight refresh using refresh token → retry original request once → else force logout to Auth.
-- Logout: clear tokens, clear cache, navigate to Auth (clear back stack).
+The base app does **not** have user accounts/login. Public APIs are called directly via
+`:core:network` (`SafeApiCaller` + `ErrorMapper`). For backends that need a bearer token, the
+plumbing exists (`TokenProvider`/`RefreshAuthenticator` optional bindings) — an app can bind an
+implementation (e.g. static API key/token) without any login UI.
+
+- Every API call goes through `AuthInterceptor`, which attaches a token only if one is bound.
+- 401 → single-flight refresh (if a `RefreshAuthenticator` is bound) → retry once.
+- Without bindings, requests pass through unauthenticated.
 
 ### 5.3 Theme / language runtime switch
 
@@ -361,7 +355,7 @@ Each service has: **seam interface** (in `:core:*`), **real implementation** (in
 | `:core:ui` | Unit: `BaseViewModel` state/event; Robolectric or instrumented for bindings. |
 | `:core:ads` | Unit: `PremiumGate` gating, kill-switch, `AdFlowGateway` state mapping (no real ad load in tests). |
 | `:core:billing` | Unit: entitlement state derivation, offline cache, `PremiumGate`; fake `BillingLibrary` for repository tests. |
-| `:feature:*` | Unit: ViewModel with `MainDispatcherRule` + Turbine; UI tests (Espresso) for critical flows (login, onboarding, settings). |
+| `:feature:*` | Unit: ViewModel with `MainDispatcherRule` + Turbine; UI tests (Espresso) for critical flows (onboarding, settings). |
 | `:app` | Smoke UI test: launch → splash → home. |
 
 ### 8.2 Conventions
@@ -401,13 +395,12 @@ Each phase is "Done" only when **all** its criteria pass. Use as review checklis
 - [x] Unit tests present for common/network/datastore.
 
 ### Phase 2 — Common features (Done =)
-- [x] Splash routing works (onboarding → auth → home decision per §5.1).
+- [x] Splash routing works (onboarding → home decision per §5.1).
 - [x] Onboarding shows once; skip persisted.
-- [x] Auth: login, register, logout, auto-login, refresh-on-401 all functional.
 - [x] Home BottomNav renders placeholder tabs.
 - [x] Settings: theme + language switch applied immediately and persisted.
 - [x] Global error/loading UX present (snackbar/retry/empty).
-- [x] ViewModel tests for splash/onboarding/auth/settings.
+- [x] ViewModel tests for splash/onboarding/settings.
 
 ### Phase 3 — Third-party (Done =)
 - [x] All §6 seams exist as interfaces; real impls wired via Hilt.

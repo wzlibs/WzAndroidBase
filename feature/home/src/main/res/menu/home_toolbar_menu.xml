@@ -7,9 +7,4 @@
         android:title="@string/home_settings"
         app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_logout"
-        android:title="@string/home_logout"
-        app:showAsAction="never" />
-
 </menu>
