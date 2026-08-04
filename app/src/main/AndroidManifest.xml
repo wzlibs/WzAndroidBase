@@ -16,16 +16,25 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
         <activity
-            android:name=".feature.showcase.ui.ComposeShowcaseActivity"
-            android:exported="false" />
-        <activity
-            android:name=".feature.showcase.ui.ViewShowcaseActivity"
+            android:name=".feature.home.ui.HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".feature.settings.ui.SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.onboarding.ui.OnboardingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.showcase.ui.ComposeShowcaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".feature.showcase.ui.ViewShowcaseActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -2,6 +2,7 @@ package com.wavez.wzandroidbase.feature.showcase
 
 import app.cash.turbine.test
 import com.wavez.base.testing.MainDispatcherRule
+import com.wavez.wzandroidbase.navigation.AppTarget
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -28,7 +29,7 @@ class ShowcaseViewModelTest {
         viewModel.events.test {
             viewModel.openCompose()
 
-            assertEquals(NavigateShowcaseEvent(ShowcaseTarget.Compose), awaitItem())
+            assertEquals(NavigateShowcaseEvent(AppTarget.ComposeShowcase), awaitItem())
         }
     }
 
