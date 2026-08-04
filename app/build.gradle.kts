@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:datastore"))
     implementation(project(":core:ads"))
+    implementation(project(":core:billing"))
     implementation(libs.hilt.android)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.activity.compose)
