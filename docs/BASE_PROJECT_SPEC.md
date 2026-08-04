@@ -329,7 +329,7 @@ Each service has: **seam interface** (in `:core:*`), **real implementation** (in
 ### 7.2 Signing
 - `keystore.properties` (git-ignored) holds `storeFile/storePassword/keyAlias/keyPassword`.
 - Release build type reads it; debug uses default debug keystore.
-- CI: signing via environment variables or secrets (see §8).
+- If the keystore is absent, release builds are unsigned (for local verification only).
 
 ### 7.3 R8 / ProGuard
 - minify + shrinkResources on release.
@@ -349,7 +349,7 @@ Each service has: **seam interface** (in `:core:*`), **real implementation** (in
 ### 7.6 AAB
 - Release produces App Bundle (`bundleRelease`), ready for Play Console; upload `mapping.txt` for Crashlytics.
 
-## §8 Testing & CI
+## §8 Testing
 
 ### 8.1 Test levels per module
 | Module | Tests |
@@ -373,14 +373,9 @@ Each service has: **seam interface** (in `:core:*`), **real implementation** (in
 - ktlint (format) + detekt (static analysis) wired into `check`.
 - AGP lint; `lint { abortOnError = true }` in release.
 
-### 8.4 CI (GitHub Actions)
-Pipeline on PR + push to `main`:
-1. `./gradlew check` (unit tests + lint + ktlint + detekt).
-2. `./gradlew assembleDebug`.
-3. Optional: instrumented tests on a managed device (API 35/37).
-4. On tag release: `./gradlew bundleRelease` + upload artifact + mapping.
-Commands that must work locally:
+### 8.4 Verification commands (must work locally)
 ```
+./gradlew check
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
 ./gradlew lint ktlintCheck detekt
@@ -426,7 +421,7 @@ Each phase is "Done" only when **all** its criteria pass. Use as review checklis
 - [x] No secret committed; `google-services.json.example` + instructions present.
 
 ### Phase 4 — Quality & Release (Done =)
-- [ ] Full unit + instrumented suite green in CI. **Instrumented cần device/CI managed device (backlog)**
+- [ ] Full unit + instrumented suite green. **Instrumented cần device (backlog)**
 - [x] Release build: minify, shrink, R8 rules verified (no crashes on smoke run).
 - [x] `bundleRelease` produces AAB.
 - [x] Supported locales only (en, vi) via `resConfigs`.
