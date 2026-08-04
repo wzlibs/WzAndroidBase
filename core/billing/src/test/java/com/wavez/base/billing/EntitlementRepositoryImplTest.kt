@@ -134,6 +134,41 @@ class EntitlementRepositoryImplTest {
         assertEquals(1, fakeBillingLibrary.connectCallCount)
     }
 
+    @Test
+    fun `isPremiumBlocking returns true when state is Premium`() = runTest {
+        fakeBillingLibrary.connectResult = BillingConnectionResult.Connected
+        fakeBillingLibrary.queryResult = BillingQueryResult(
+            productDetails = emptyList(),
+            purchaseRecords = listOf(premiumPurchaseRecord()),
+        )
+        val repository = createRepository()
+
+        repository.connect()
+
+        assertTrue(repository.isPremiumBlocking())
+    }
+
+    @Test
+    fun `isPremiumBlocking returns false when state is Free`() = runTest {
+        fakeBillingLibrary.connectResult = BillingConnectionResult.Connected
+        fakeBillingLibrary.queryResult = BillingQueryResult(
+            productDetails = emptyList(),
+            purchaseRecords = emptyList(),
+        )
+        val repository = createRepository()
+
+        repository.connect()
+
+        assertEquals(false, repository.isPremiumBlocking())
+    }
+
+    @Test
+    fun `isPremiumBlocking returns false when state is Unknown (before connect)`() = runTest {
+        val repository = createRepository()
+
+        assertEquals(false, repository.isPremiumBlocking())
+    }
+
     private fun premiumPurchaseRecord(): PurchaseRecord = PurchaseRecord(
         productId = PREMIUM_PRODUCT_ID,
         purchaseToken = "token",

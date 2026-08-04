@@ -8,6 +8,7 @@ import com.src.billing_library.model.purchase.PurchaseRecord
 import com.src.billing_library.model.purchase.PurchaseUpdate
 import com.src.billing_library.model.purchase.PurchasedItem
 import com.wavez.base.common.DispatcherProvider
+import com.wavez.base.common.PremiumGate
 import com.wavez.base.datastore.PreferencesStore
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,7 @@ class EntitlementRepositoryImpl @Inject constructor(
     private val config: BillingProductConfig,
     private val preferencesStore: PreferencesStore,
     private val dispatcherProvider: DispatcherProvider,
-) : EntitlementRepository {
+) : EntitlementRepository, PremiumGate {
 
     private val _state = MutableStateFlow<EntitlementState>(EntitlementState.Unknown)
     override val state: StateFlow<EntitlementState> = _state.asStateFlow()
@@ -69,6 +70,8 @@ class EntitlementRepositoryImpl @Inject constructor(
         applyPurchases(restored.map { it.record })
         return restored
     }
+
+    override fun isPremiumBlocking(): Boolean = cachedIsPremium
 
     private fun onPurchaseUpdate(update: PurchaseUpdate) {
         if (update is PurchaseUpdate.Succeeded) {
