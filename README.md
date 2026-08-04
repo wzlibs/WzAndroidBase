@@ -39,6 +39,21 @@ Reusable foundation for the company's Android apps: clone → change app identit
 ./gradlew check                # everything above
 ```
 
+## Third-party seams (default-first)
+
+Analytics, Remote Config, Update checker, Ads (adflow), Billing (billing_library) ship as
+**seams** (interfaces + NoOp defaults) so the base runs standalone. To enable a real provider
+(e.g. Firebase), add the SDK and bind it via Hilt — see spec §6.
+
+### Firebase (Analytics / Crashlytics / FCM / Remote Config)
+
+1. Create a Firebase project at https://console.firebase.google.com and register the app.
+2. Download `google-services.json` and place it in `app/` (git-ignored). A template is at
+   `google-services.json.example`.
+3. Add the Google Services plugin + Firebase dependencies in `:app` (and bind real impls for the
+   seams you want).
+4. Never commit `google-services.json`.
+
 ## Start a new app from this base
 
 1. Copy this repo (or fork).

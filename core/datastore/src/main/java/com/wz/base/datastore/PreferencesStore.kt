@@ -38,4 +38,6 @@ object PreferencesKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val LOCALE_TAG = stringPreferencesKey("locale_tag")
     val ONBOARDING_DONE = stringPreferencesKey("onboarding_done")
+    val LAUNCH_COUNT = stringPreferencesKey("launch_count")
+    val RATE_PROMPTED = stringPreferencesKey("rate_prompted")
 }

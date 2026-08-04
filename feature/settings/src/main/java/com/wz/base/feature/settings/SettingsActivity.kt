@@ -44,6 +44,11 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
                 status?.let { showUpdateDialog(it) }
             }
         }
+        lifecycleScope.launch {
+            viewModel.ratePromptAllowed.collect { allowed ->
+                if (allowed) showRateDialog()
+            }
+        }
     }
 
     private fun showUpdateDialog(status: com.wz.base.update.UpdateStatus) {
@@ -110,7 +115,7 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
             "theme" -> showThemeDialog()
             "language" -> showLanguageDialog()
             "check_update" -> viewModel.checkForUpdates()
-            "rate" -> showRateDialog()
+            "rate" -> viewModel.requestRatePrompt()
             "terms" -> openUrl(TERMS_URL)
             "privacy" -> openUrl(PRIVACY_URL)
             "logout" -> viewModel.logout()

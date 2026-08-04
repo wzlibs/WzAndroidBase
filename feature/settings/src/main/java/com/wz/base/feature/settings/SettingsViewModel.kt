@@ -72,6 +72,15 @@ class SettingsViewModel
             }
         }
 
+        private val _ratePromptAllowed = MutableStateFlow(false)
+        val ratePromptAllowed: StateFlow<Boolean> = _ratePromptAllowed.asStateFlow()
+
+        fun requestRatePrompt() {
+            viewModelScope.launch {
+                _ratePromptAllowed.value = settingsRepository.shouldShowRatePrompt()
+            }
+        }
+
         fun logout() {
             viewModelScope.launch {
                 authPreferences.clearSession()

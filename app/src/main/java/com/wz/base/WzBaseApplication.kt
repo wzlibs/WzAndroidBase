@@ -38,6 +38,7 @@ class WzBaseApplication : Application() {
         applySavedTheme()
         initializeAdFlow()
         applicationScope.launch {
+            settingsRepository.recordLaunch()
             remoteConfig.orElse(null)?.refresh()
             entitlementRepository.connect(emptyList())
         }
