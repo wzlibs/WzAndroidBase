@@ -55,6 +55,17 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `openPaywall emits the Paywall target`() = runTest {
+        val viewModel = HomeViewModel(FakeSettingsRepository(onboardingSeen = true))
+
+        viewModel.events.test {
+            viewModel.openPaywall()
+
+            assertEquals(NavigateHomeEvent(AppTarget.Paywall), awaitItem())
+        }
+    }
+
+    @Test
     fun `openComposeShowcase emits the Compose showcase target`() = runTest {
         val viewModel = HomeViewModel(FakeSettingsRepository(onboardingSeen = true))
 

@@ -7,6 +7,7 @@ import com.wavez.base.common.NavTarget
 import com.wavez.base.common.Navigator
 import com.wavez.wzandroidbase.feature.home.ui.HomeActivity
 import com.wavez.wzandroidbase.feature.onboarding.ui.OnboardingActivity
+import com.wavez.wzandroidbase.feature.paywall.ui.PaywallActivity
 import com.wavez.wzandroidbase.feature.settings.ui.SettingsActivity
 import com.wavez.wzandroidbase.feature.showcase.ui.ComposeShowcaseActivity
 import com.wavez.wzandroidbase.feature.showcase.ui.ViewShowcaseActivity
@@ -23,6 +24,7 @@ class AppNavigator @Inject constructor(
             AppTarget.Home -> HomeActivity::class.java
             AppTarget.Settings -> SettingsActivity::class.java
             AppTarget.Onboarding -> OnboardingActivity::class.java
+            AppTarget.Paywall -> PaywallActivity::class.java
             AppTarget.ViewShowcase -> ViewShowcaseActivity::class.java
             AppTarget.ComposeShowcase -> ComposeShowcaseActivity::class.java
             else -> error("Unsupported navigation target: $target")

@@ -7,6 +7,7 @@ enum class AppTarget : NavTarget {
     Home,
     Settings,
     Onboarding,
+    Paywall,
     ViewShowcase,
     ComposeShowcase,
 }

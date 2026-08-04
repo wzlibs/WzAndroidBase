@@ -59,6 +59,7 @@ class HomeActivity : LocaleAwareComponentActivity() {
                         )
                         ActionButton(text = "Settings", onClick = viewModel::openSettings)
                         ActionButton(text = "Onboarding", onClick = viewModel::openOnboarding)
+                        ActionButton(text = "Unlock premium", onClick = viewModel::openPaywall)
                         ActionButton(text = "View showcase", onClick = viewModel::openViewShowcase)
                         ActionButton(text = "Compose showcase", onClick = viewModel::openComposeShowcase)
                     }

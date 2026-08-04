@@ -30,6 +30,8 @@ class HomeViewModel @Inject constructor(
 
     fun openOnboarding() = sendEvent(NavigateHomeEvent(AppTarget.Onboarding))
 
+    fun openPaywall() = sendEvent(NavigateHomeEvent(AppTarget.Paywall))
+
     fun openViewShowcase() = sendEvent(NavigateHomeEvent(AppTarget.ViewShowcase))
 
     fun openComposeShowcase() = sendEvent(NavigateHomeEvent(AppTarget.ComposeShowcase))
