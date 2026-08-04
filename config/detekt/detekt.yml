@@ -6,6 +6,14 @@ exceptions:
   TooGenericExceptionCaught:
     active: false
 
+naming:
+  InvalidPackageDeclaration:
+    active: false
+
+performance:
+  SpreadOperator:
+    active: false
+
 style:
   ReturnCount:
     active: false
