@@ -28,7 +28,7 @@ tag `v1.0.0`. RELEASING.md trong repo đó hướng dẫn bump version cho các 
 `billing-library/` submodule cũ trong repo này đã **gỡ khỏi git trong Phase 0** — thay bằng dependency
 JitPack `com.github.wzlibs:billing_library:v1.0.0`.
 
-## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–1 XONG
+## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–2 XONG
 
 Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo spec, build xanh từ clean checkout.
 
@@ -61,13 +61,24 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 `:core:network` — tránh phụ thuộc chéo datastore→network; network/datastore cùng implement/consume qua common.
 `AuthInterceptor` dùng `@BindsOptionalOf` — app không có auth vẫn chạy bình thường.
 
+### Phase 2 — Chức năng phổ biến — ✅ XONG (2026-08-04)
+- [x] `feature:splash`: `SplashActivity` (core-splashscreen 1.0.1) + `SplashViewModel`, routing theo §5.1 (onboarding → auth → home). Unit test: SplashRoutingTest.
+- [x] `feature:onboarding`: ViewPager2 3 trang + Skip/Get started, persist `onboarding_done`, route sang Auth. Unit test: OnboardingViewModelTest (Mockito).
+- [x] `feature:auth`: `AuthApi`/`AuthRepository` (Retrofit + safeApiCall), `AuthViewModel` (login/register, validate email/password, loading/error, save session encrypted, navigate Home). Unit test: AuthViewModelTest.
+- [x] `feature:home`: `HomeActivity` + Navigation Component (3 tabs placeholder), toolbar menu Settings/Logout, `HomeViewModel` (clear session → Auth). Unit test: HomeViewModelTest.
+- [x] `feature:settings`: `SettingsActivity`/`SettingsViewModel` — theme (System/Light/Dark) áp ngay + persist, locale (System/en/vi) qua `LocaleDelegate`, version, rate/terms/privacy placeholder, logout. Unit test: SettingsViewModelTest.
+- [x] `:core:ui` `LocaleDelegate`: runtime locale switch qua `AppCompatDelegate.setApplicationLocales`.
+- [x] `values-vi` strings cho settings (minh hoạ đa ngôn ngữ).
+- [x] `:app` wiring: `WzBaseApplication` (@HiltAndroidApp + apply theme lúc start), `AppNavigator` (NavTarget → Activity, clear back stack), `AppModule` (binds Navigator). SplashActivity là launcher.
+- [x] `./gradlew clean check assembleDebug` xanh.
+
 ## Kế hoạch triển khai (theo spec §9)
 
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | P0 | Scaffolding: xoá source cũ, dựng Gradle/`build-logic`/`libs.versions.toml`, skeleton build xanh | ✅ **XONG** |
 | P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | ✅ **XONG** |
-| P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | Chưa bắt đầu |
+| P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | ✅ **XONG** |
 | P3 | Third-party: analytics, crash, remote-config + kill-switch, update, rate, billing, ads, FCM | Chưa bắt đầu |
 | P4 | Quality & Release: test đầy đủ, CI, R8, signing, AAB | Chưa bắt đầu |
 
