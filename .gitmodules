@@ -1,3 +1,0 @@
-[submodule "billing-library"]
-	path = billing-library
-	url = https://github.com/wzlibs/billing_library.git

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wz_primary">#FF6750A4</color>
+    <color name="wz_on_primary">#FFFFFFFF</color>
+    <color name="wz_primary_container">#FFEADDFF</color>
+    <color name="wz_on_primary_container">#FF21005D</color>
+    <color name="wz_secondary">#FF625B71</color>
+    <color name="wz_on_secondary">#FFFFFFFF</color>
+    <color name="wz_background">#FF141218</color>
+    <color name="wz_on_background">#FFE6E1E5</color>
+    <color name="wz_surface">#FF141218</color>
+    <color name="wz_on_surface">#FFE6E1E5</color>
+    <color name="wz_error">#FFF2B8B5</color>
+    <color name="wz_on_error">#FF601410</color>
+</resources>

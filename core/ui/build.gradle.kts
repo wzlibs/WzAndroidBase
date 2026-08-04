@@ -1,24 +1,25 @@
 plugins {
-    id("wzbase.android.library")
+    id("wz.android.library")
+    id("wz.android.hilt")
 }
 
 android {
-    namespace = "com.wavez.base.ui"
-    buildFeatures {
-        viewBinding = true
-    }
+    namespace = "com.wz.base.ui"
 }
 
 dependencies {
-    api(project(":core:common"))
-    implementation(libs.androidx.core.ktx)
+    implementation(project(":core:common"))
     api(libs.androidx.appcompat)
-    api(libs.androidx.activity.ktx)
     api(libs.androidx.fragment.ktx)
-    api(libs.androidx.lifecycle.runtime.ktx)
+    api(libs.androidx.activity.ktx)
     api(libs.androidx.recyclerview)
+    api(libs.androidx.swiperefreshlayout)
+    api(libs.androidx.lifecycle.viewmodel.ktx)
+    api(libs.androidx.lifecycle.livedata.ktx)
+    api(libs.androidx.lifecycle.runtime.ktx)
+    api(libs.androidx.material)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(project(":core:testing"))
+    testImplementation(libs.turbine)
 }

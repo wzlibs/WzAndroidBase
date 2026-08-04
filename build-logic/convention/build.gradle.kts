@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.wavez.base.buildlogic"
+group = "com.wz.base.buildlogic"
 
 java {
     toolchain {
@@ -18,16 +18,24 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidLibrary") {
-            id = "wzbase.android.library"
-            implementationClass = "WzBaseAndroidLibraryConventionPlugin"
+            id = "wz.android.library"
+            implementationClass = "WzAndroidLibraryConventionPlugin"
+        }
+        register("androidApplication") {
+            id = "wz.android.application"
+            implementationClass = "WzAndroidApplicationConventionPlugin"
         }
         register("androidHilt") {
-            id = "wzbase.android.hilt"
-            implementationClass = "WzBaseAndroidHiltConventionPlugin"
+            id = "wz.android.hilt"
+            implementationClass = "WzAndroidHiltConventionPlugin"
         }
-        register("androidLibraryCompose") {
-            id = "wzbase.android.library.compose"
-            implementationClass = "WzBaseAndroidLibraryComposeConventionPlugin"
+        register("androidRoom") {
+            id = "wz.android.room"
+            implementationClass = "WzAndroidRoomConventionPlugin"
+        }
+        register("kotlinSerialization") {
+            id = "wz.kotlin.serialization"
+            implementationClass = "WzKotlinSerializationConventionPlugin"
         }
     }
 }

@@ -1,15 +1,17 @@
 plugins {
-    id("wzbase.android.library")
-    id("wzbase.android.hilt")
+    id("wz.android.library")
+    id("wz.android.hilt")
 }
 
 android {
-    namespace = "com.wavez.base.datastore"
+    namespace = "com.wz.base.datastore"
 }
 
 dependencies {
-    api(project(":core:common"))
+    implementation(project(":core:common"))
     api(libs.androidx.datastore.preferences)
+    api(libs.androidx.security.crypto)
+    api(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

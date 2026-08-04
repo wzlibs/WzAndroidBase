@@ -2,79 +2,61 @@
 
 _Cập nhật lần cuối: 2026-08-04. File này là điểm bắt đầu cho phiên làm việc tiếp theo — đọc file này trước khi làm gì khác._
 
-## Mục tiêu dự án
+## Nguồn chân lý duy nhất
 
-Xây dựng một **hybrid base app**: vừa là Android Native Base **architecture template** (tái sử dụng cho mọi dự án Android tương lai), vừa là **battery-included starter** — app mẫu chạy được ngay với các tính năng dùng chung thật: Home, Settings (dark mode/locale), Onboarding, Paywall + Restore, ads thật (adflow), force-update dialog, rate/share/feedback, remote-config kill-switch, analytics/crash seam. Nguyên tắc **default-first**: mọi tính năng có default hoạt động được, app mới chỉ đổi nội dung + config. Tham khảo chính từ project `m69-iptv` nhưng thiết kế lại sạch hơn. Tích hợp sẵn 2 thư viện nội bộ: **adflow** (quảng cáo) và **billing_library** (mua trong ứng dụng).
+**Spec chính thức: `docs/BASE_PROJECT_SPEC.md`** — spec-driven development, tự chứa 100%, mọi quyết định/version/module/luồng/tiêu chí chấp nhận nằm trong đó. Người/AI nhận task **không phải hỏi lại** — đọc spec là làm được.
 
-Tài liệu gốc:
-- Spec kiến trúc đầy đủ: `docs/superpowers/specs/2026-08-04-base-app-architecture-design.md` (**v2, thay thế spec `2026-08-03-...` đã xoá**)
-- Quy trình làm việc: viết spec → viết implementation plan (`docs/superpowers/plans/`) → thực thi qua `subagent-driven-development` (worktree cô lập, TDD từng task, review từng task, review toàn nhánh, merge).
+Quyết định đã chốt:
+- Tên/package: `WzBaseProject` / `com.wz.base`.
+- UI: **XML + ViewBinding** (bỏ Compose). Kiến trúc MVVM + Clean, multi-module.
+- Code & comment: **Tiếng Anh**.
+- SDK: min 24 / target 37 / compile 37, JDK 21, Gradle 9.4.1, AGP 9.2.1, Kotlin 2.3.20.
+- Third-party: seam + cài SDK thật (Firebase, Crashlytics, AdMob, FCM, Billing, In-App Review).
+- **Ads: dùng lib nội bộ `adflow`** (JitPack, đã public).
+- **Billing: dùng lib nội bộ `billing_library`** (JitPack, đã public bản đầu).
+- Source cũ: **xoá hết, làm mới hoàn toàn**.
 
-## Đã hoàn thành (trên `master`, đã push lên `origin`)
+## Thư viện nội bộ (JitPack)
 
-### Module đã có
-| Module | Trạng thái |
-|---|---|
-| `:core:common` | Xong, đã review kỹ. `UiState`, `AppError`, `UiEvent`, `BaseViewModel`, `DispatcherProvider`, `Logger`/`LogcatLogger`, `Navigator`/`NavTarget`, `ConnectivityMonitor`, `LocaleProvider` (mồ côi), `PremiumGate`/`AllowAllPremiumGate` (đổi tên từ `AdServingPolicy`, xem dưới), `@ApplicationScope` CoroutineScope qualifier. |
-| `:core:testing` | Xong phần cơ bản. `FakeNavigator`, `MainDispatcherRule`, `FakeEntitlementRepository`. Còn thiếu `FakeAdGateway`, Hilt test-runner base (xem backlog). |
-| `:core:network` | Xong, đã review + fix. Retrofit/OkHttp/kotlinx.serialization, `safeApiCall`, `TokenProvider`/`AuthInterceptor`, `NetworkFactory`, `NetworkMonitor`/`NetworkAvailabilityTracker`, Hilt `NetworkModule`. |
-| `:core:datastore` | Xong, đã review + fix (xử lý `IOException` phía `observe()` — **`set()` vẫn có thể throw `IOException` chưa bắt, xem ghi chú known-limitation bên dưới**). `DataStoreConfig`, `PreferencesStore`, Hilt `DataStoreModule`. |
-| `:core:ui` | Xong phần chính, đã review + fix (inset padding, `implementation`→`api`). `BaseActivity`/`BaseFragment`, `ConnectivityDelegate`, `PermissionDelegate`, `BindingListAdapter`. **Chưa có `LocaleDelegate`. Chưa có test nào.** |
-| `:core:designsystem` | Xong phần chính, đã review + fix (`EventEffect` lifecycle bug, `implementation`→`api`). `AppTheme`, `ScreenScaffold`, `collectAsUiState()`, `EventEffect()`, `Feedback.kt`. **Chưa có test nào.** |
-| `:core:ads` | Xong, đã review + fix (Hilt module riêng, `PremiumGate` optional binding). `AdGatedNavigator` giờ có crash-guard (I4 một phần — xem backlog). **Vẫn chưa có `AdGateway` seam đầy đủ, chỉ hỗ trợ interstitial, chưa có `:ads-compose`.** |
-| `:core:billing` | **Xong, đã review + fix.** `EntitlementRepository`/`EntitlementState`/`BillingProductConfig`, `EntitlementRepositoryImpl` (implement cả `EntitlementRepository` lẫn `PremiumGate` trên cùng 1 class), Hilt `di/BillingModule.kt`. Wrap `billing_library` (submodule `billing-library/`, xem "Git" bên dưới). **1 known limitation chưa xử lý — xem bên dưới.** |
-| `:app` | Showcase hybrid View+Compose (`ViewShowcaseActivity`, `ComposeShowcaseActivity`). `WzBaseApplication` giờ gọi `entitlementRepository.connect()` khi khởi động và `loadWhen`/`showWhen` của ads đọc `PremiumGate.isPremiumBlocking()` thật thay vì always-allow. **`ViewShowcaseActivity` chưa dùng Hilt DI nhất quán với bản Compose (xem backlog). Chưa có UI billing (nút "Restore purchases", v.v.) trong showcase — cố tình để ngoài phạm vi.** |
-| `:core:database` | Chưa có (chưa cấp thiết). |
+| Lib | Coordinate | Trạng thái |
+|---|---|---|
+| **adflow** (ads) | `com.github.wzlibs.adflow:core` + `:admob:v1.0.0-alpha05` | ✅ Đã public |
+| **billing_library** (billing) | `com.github.wzlibs:billing_library:v1.0.0` | ✅ Đã public (2026-08-04) |
 
-### Đã review chất lượng + fix (rất quan trọng — đọc kỹ)
+`billing_library` đã public bản đầu: thêm settings.gradle.kts + wrapper + maven-publish + jitpack.yml,
+tag `v1.0.0`. RELEASING.md trong repo đó hướng dẫn bump version cho các bản sau.
+`billing-library/` submodule cũ trong repo này đã **gỡ khỏi git trong Phase 0** — thay bằng dependency
+JitPack `com.github.wzlibs:billing_library:v1.0.0`.
 
-Có 1 tình huống bất thường: trong lúc phiên này đang thực thi plan `:core:network` trên 1 worktree riêng, **một phiên/agent khác đã làm việc song song trực tiếp trên `master`** và tự triển khai phần lớn spec (network/datastore/ui/designsystem/ads/Hilt/showcase) — không qua quy trình TDD+review nghiêm ngặt. Khi phát hiện, đã:
-1. Bỏ worktree cũ của phiên này (đã lệch nhánh, bản trên master đầy đủ hơn).
-2. Chạy review chất lượng đầy đủ (`superpowers:requesting-code-review`, model mạnh nhất) trên toàn bộ 13 commit đó.
-3. Fix 2 vòng: 4 Critical + 5 Important "rẻ" (vòng 1), rồi 2 Important + 2 Minor phát sinh từ chính fix vòng 1 (vòng 2, phát hiện qua re-review).
-4. Merge vào `master`, push lên `origin`.
+## Trạng thái: ĐANG TRIỂN KHAI — Phase 0 XONG
 
-**Chi tiết đầy đủ những gì đã sửa và những gì cố tình để lại**: `docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md` — **đọc file này trước khi động vào `:core:ui`, `:core:designsystem`, `:core:ads`, hoặc `:app`'s showcase**. **Cần cập nhật file này**: I4 giờ đã xong phần crash-guard (xem plan `2026-08-04-billing-and-premiumgate.md`), chỉ còn thiếu AdGateway seam đầy đủ.
+Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo spec, build xanh từ clean checkout.
 
-### ⚠️ Lưu ý về file plan cũ không còn khớp thực tế
+### Phase 0 — Scaffolding — ✅ XONG (2026-08-04)
+- [x] Xoá source cũ (app/core/build-logic/billing-library/docs-superpowers), init lại `WzBaseProject`/`com.wz.base`.
+- [x] `gradle/libs.versions.toml` + `build-logic` convention plugins (`wz.android.library`, `wz.android.application`, `wz.android.hilt`, `wz.android.room`, `wz.kotlin.serialization`).
+- [x] Toàn bộ module skeleton tồn tại: `:app`, `:core:common/designsystem/ui/network/datastore/database/ads/billing`, `:feature:splash/onboarding/auth/home/settings`.
+- [x] Version catalog pinned, không có "latest".
+- [x] `./gradlew clean assembleDebug check` xanh từ clean checkout.
+- [x] ktlint + detekt + lint xanh (wired vào `check` cho mọi module Android).
+- [x] README.md + AGENTS.md cho clone-and-rename workflow.
+- [x] Ads dùng **adflow**, Billing dùng **billing_library** — cả 2 resolve từ JitPack, verify qua dependency report.
 
-`docs/superpowers/plans/2026-08-04-core-network.md` mô tả kế hoạch `:core:network` viết cho **worktree đã bị bỏ** của phiên này (5 commit, đã `discard_changes` khi dọn worktree). Bản `:core:network` **thực tế trên `master` là một implementation độc lập khác** (do phiên song song viết), có thêm Hilt wiring mà bản trong plan đó cố tình chưa làm. File plan này **không mô tả đúng code hiện tại** — cân nhắc xoá hoặc đánh dấu "superseded" nếu gây nhầm lẫn, vẫn chưa xử lý gì với nó.
+Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — convention plugins phải cấu hình qua
+`LibraryExtension`/`ApplicationExtension` concrete. Kotlin dùng built-in của AGP 9 (không apply
+`org.jetbrains.kotlin.android`).
 
-### `:core:billing` — known limitation chưa xử lý
+## Kế hoạch triển khai (theo spec §9)
 
-`billing_library` (bản upstream hiện tại) huỷ bỏ `BillingResult` khi query purchases (`GooglePlayBillingLibrary.fetchPurchases()`) — nên 1 query thất bại tạm thời (mất mạng, service timeout) và "user thực sự không mua gì" đều trả về list rỗng như nhau. `EntitlementRepositoryImpl.applyPurchases()` hiện coi list rỗng là "không premium" và ghi đè cache đã lưu — nghĩa là 1 subscriber thật có thể bị tụt hạng tạm thời (thấy lại ads) nếu query lỗi ngay lúc đó, và cache offline (lẽ ra để bảo vệ đúng lúc này) bị ghi đè sai. Đã ghi chú rõ trong code (`EntitlementRepositoryImpl.kt`, comment `KNOWN LIMITATION` phía trên chỗ tính `isPremium`) và trong plan (`docs/superpowers/plans/2026-08-04-billing-and-premiumgate.md`, mục "Known limitation, chưa xử lý"). **Cách sửa đúng cần sửa `billing_library` upstream để không huỷ `BillingResult` nữa** (tương tự cách đã sửa xung đột Kotlin plugin ở commit `6fe5d8f`) — chưa làm, để lại cho task sau.
-
-## Việc tiếp theo (roadmap theo spec v2)
-
-Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §15) chia thành 5 phase. Backlog cũ (`docs/superpowers/plans/2026-08-03-master-quality-review-backlog.md`) được hấp thụ vào **Phase 0**.
-
-- **Phase 0 — Hoàn thiện nền tảng** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase0-foundation-completion.md`, đã review toàn nhánh):
-  - I4: `AdGateway` seam (5 format) + `AdFlowGateway` + Hilt binding + `AdGatedNavigator` dùng seam + `FakeAdGateway` ở `:core:testing`.
-  - I3: `ViewShowcaseActivity` dùng Hilt (`@AndroidEntryPoint`, inject `Navigator`, `by viewModels()` Hilt), xoá `ShowcaseViewModelFactory`.
-  - I6/I8: test `ConnectivityDelegate` (`:core:ui`), Hilt test-runner base (`HiltTestRunner` ở `:core:testing` + `HiltSmokeTest` ở `:app`), `EventEffectLogicTest` dọn dùng `MainDispatcherRule`.
-  - I11: convention plugin `wzbase.android.hilt` + `wzbase.android.library.compose`, đã migrate toàn bộ module.
-  - Minor NF-5/6/7/8 đã fix.
-  - ⚠️ **Toolchain nâng cấp**: Kotlin `2.2.10 → 2.3.20`, KSP `2.2.10-2.0.2 → 2.3.2` (cần để fix `google/dagger#4049` — Hilt KSP không resolve được ViewBinding generic trên `@AndroidEntryPoint` class; bản toolchain cũ hơn không build được `ViewShowcaseActivity` Hilt hoá). Giữ plugin `kotlin-serialization` tường minh ở `:core:network`.
-- **Phase 1 — App-level cơ bản** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase1-app-level-settings-onboarding.md`, đã review toàn nhánh):
-  - `SettingsRepository`/`ThemeMode` (DataStore): themeMode, localeTag, onboardingSeen + `awaitLoaded()` prime lúc app start (fix cold-start race).
-  - `feature/settings`: `SettingsActivity` (Compose, dark mode System/Light/Dark, locale System/vi/en + recreate, Rate/Share/Feedback).
-  - `feature/onboarding`: `OnboardingActivity` (Get started / Skip).
-  - `feature/home`: `HomeActivity` (launcher mới) + first-launch route sang Onboarding.
-  - Locale: `LocaleResolver` + `LocaleProvider` binding + `LocaleDelegate` (`:core:ui`) + `LocaleAwareComponentActivity`; showcase screens cũng locale-aware.
-  - Navigation: `AppTarget`/`AppNavigator`/`AppNavigationModule` (thay `ShowcaseTarget`/`IntentShowcaseNavigator`); không gated ad trước Onboarding.
-- **Phase 2 — Paywall** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase2-paywall.md`, đã review toàn nhánh):
-  - `feature/paywall`: `PaywallActivity` (Compose) + `PaywallViewModel` — hiển thị `EntitlementRepository.state` (Free/Unknown → Subscribe + Restore; Premium → tự đóng), `purchase()`/`restore()`; retry `connect()` khi mở mà state còn `Unknown` (fix purchase silent no-op).
-  - Điều hướng: `AppTarget.Paywall` + `AppNavigator` + nút "Unlock premium" ở Home.
-- **Phase 3 — Seam mới** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase3-seams.md`, đã review toàn nhánh):
-  - `:core:remote-config`: `RemoteConfig` + `NoOpRemoteConfig` + `@BindsOptionalOf`; ads kill-switch đã wire vào `WzBaseApplication.loadWhen/showWhen` (`&& remoteConfig.isAdsEnabled()`), `refresh()` lúc start.
-  - `:core:analytics`: `AnalyticsTracker` + `NoOpAnalyticsTracker` + `@BindsOptionalOf`.
-  - `:core:update`: `UpdateInfo`/`UpdateChecker`/`NoOpUpdateChecker` + `@BindsOptionalOf`; `UpdateDialog` composable trong `:core:designsystem` (param thuần, không phụ thuộc `:core:update`).
-  - Settings: "Check for updates" → `UpdateDialog` (mandatory = dưới min version; state giữ ở VM để sống sót qua recreate) hoặc "You're up to date".
-- **Phase 4 — Mở rộng**: `:ads-compose`, fix `billing_library` upstream (BillingResult), các Minor còn lại.
-- `:core:database` — chưa cấp thiết, ngoài phạm vi base v2.
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| P0 | Scaffolding: xoá source cũ, dựng Gradle/`build-logic`/`libs.versions.toml`, skeleton build xanh | ✅ **XONG** |
+| P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | Chưa bắt đầu |
+| P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | Chưa bắt đầu |
+| P3 | Third-party: analytics, crash, remote-config + kill-switch, update, rate, billing, ads, FCM | Chưa bắt đầu |
+| P4 | Quality & Release: test đầy đủ, CI, R8, signing, AAB | Chưa bắt đầu |
 
 ## Git
 
 - Remote: `origin` = `git@github.com:wzlibs/WzAndroidBase.git`, nhánh `master`.
-- Không dùng branch riêng cho main line — các plan lớn chạy trên worktree tạm (`.claude/worktrees/`, gitignored) rồi merge fast-forward vào `master` sau khi review sạch.
-- **Mới**: `billing-library/` là 1 **git submodule thật** (`.gitmodules`, trỏ `https://github.com/wzlibs/billing_library.git`) — clone repo này ở máy khác cần `git submodule update --init --recursive`. Cập nhật lib mới: `cd billing-library && git pull origin main && cd .. && git add billing-library && git commit`.
+- Submodule `billing-library/` đã gỡ khỏi git (thay bằng dependency JitPack).

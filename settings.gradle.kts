@@ -11,9 +11,6 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
-    plugins {
-        id("com.android.library") version "9.2.1" // khớp `agp` trong libs.versions.toml — cần cho billing-library/build.gradle áp dụng 'com.android.library' không kèm version
-    }
 }
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
@@ -33,18 +30,19 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WzAndroidBase"
+rootProject.name = "WzBaseProject"
 
 include(":app")
 include(":core:common")
-include(":core:testing")
+include(":core:designsystem")
+include(":core:ui")
 include(":core:network")
 include(":core:datastore")
-include(":core:ui")
-include(":core:designsystem")
+include(":core:database")
 include(":core:ads")
-include(":core:remote-config")
-include(":core:analytics")
-include(":core:update")
-include(":billing-library")
 include(":core:billing")
+include(":feature:splash")
+include(":feature:onboarding")
+include(":feature:auth")
+include(":feature:home")
+include(":feature:settings")

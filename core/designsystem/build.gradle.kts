@@ -1,17 +1,14 @@
 plugins {
-    id("wzbase.android.library.compose")
+    id("wz.android.library")
 }
 
 android {
-    namespace = "com.wavez.base.designsystem"
+    namespace = "com.wz.base.designsystem"
 }
 
 dependencies {
-    api(project(":core:common"))
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.appcompat)
+    api(libs.androidx.material)
 
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(project(":core:testing"))
 }

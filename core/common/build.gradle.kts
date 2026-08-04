@@ -1,10 +1,9 @@
 plugins {
-    id("wzbase.android.library")
-    id("wzbase.android.hilt")
+    id("wz.android.library")
 }
 
 android {
-    namespace = "com.wavez.base.common"
+    namespace = "com.wz.base.common"
 }
 
 dependencies {

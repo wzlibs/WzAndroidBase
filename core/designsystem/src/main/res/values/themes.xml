@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.WzBase" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/wz_primary</item>
+        <item name="colorOnPrimary">@color/wz_on_primary</item>
+        <item name="colorPrimaryContainer">@color/wz_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/wz_on_primary_container</item>
+        <item name="colorSecondary">@color/wz_secondary</item>
+        <item name="colorOnSecondary">@color/wz_on_secondary</item>
+        <item name="colorError">@color/wz_error</item>
+        <item name="colorOnError">@color/wz_on_error</item>
+        <item name="android:colorBackground">@color/wz_background</item>
+        <item name="colorSurface">@color/wz_surface</item>
+    </style>
+
+</resources>

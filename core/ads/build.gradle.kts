@@ -1,16 +1,22 @@
 plugins {
-    id("wzbase.android.library")
-    id("wzbase.android.hilt")
+    id("wz.android.library")
+    id("wz.android.hilt")
 }
 
 android {
-    namespace = "com.wavez.base.ads"
+    namespace = "com.wz.base.ads"
+    defaultConfig {
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+    }
 }
 
 dependencies {
-    api(project(":core:common"))
-    api(libs.adflow.admob)
+    implementation(project(":core:common"))
+    api(libs.adflow.core)
+    implementation(libs.adflow.admob)
+    api(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
-    testImplementation(project(":core:testing"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

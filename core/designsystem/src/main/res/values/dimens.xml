@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="wz_space_xs">4dp</dimen>
+    <dimen name="wz_space_s">8dp</dimen>
+    <dimen name="wz_space_m">16dp</dimen>
+    <dimen name="wz_space_l">24dp</dimen>
+    <dimen name="wz_space_xl">32dp</dimen>
+
+    <dimen name="wz_radius_s">8dp</dimen>
+    <dimen name="wz_radius_m">12dp</dimen>
+    <dimen name="wz_radius_l">16dp</dimen>
+
+    <dimen name="wz_button_height">48dp</dimen>
+    <dimen name="wz_input_height">56dp</dimen>
+</resources>
