@@ -6,21 +6,20 @@ import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.wavez.wzandroidbase.databinding.ActivityShowcaseViewBinding
-import com.wavez.wzandroidbase.feature.showcase.DefaultShowcaseRepository
-import com.wavez.wzandroidbase.feature.showcase.NavigateShowcaseEvent
-import com.wavez.wzandroidbase.feature.showcase.ShowcaseTarget
-import com.wavez.wzandroidbase.feature.showcase.ShowcaseViewModel
-import com.wavez.wzandroidbase.feature.showcase.ShowcaseViewModelFactory
-import com.wavez.wzandroidbase.feature.showcase.IntentShowcaseNavigator
-import com.wavez.base.ads.AdGatedNavigator
+import com.wavez.base.common.Navigator
 import com.wavez.base.ui.BaseActivity
+import com.wavez.wzandroidbase.databinding.ActivityShowcaseViewBinding
+import com.wavez.wzandroidbase.feature.showcase.NavigateShowcaseEvent
+import com.wavez.wzandroidbase.feature.showcase.ShowcaseViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class ViewShowcaseActivity : BaseActivity<ActivityShowcaseViewBinding>() {
-    private val viewModel: ShowcaseViewModel by viewModels {
-        ShowcaseViewModelFactory(DefaultShowcaseRepository())
-    }
+    @Inject lateinit var navigator: Navigator
+
+    private val viewModel: ShowcaseViewModel by viewModels()
 
     override fun inflateBinding(inflater: LayoutInflater) = ActivityShowcaseViewBinding.inflate(inflater)
 
@@ -35,13 +34,7 @@ class ViewShowcaseActivity : BaseActivity<ActivityShowcaseViewBinding>() {
             }
         }
         collectEvents(viewModel.events) { event ->
-            if (event is NavigateShowcaseEvent && event.target == ShowcaseTarget.Compose) {
-                AdGatedNavigator(
-                    delegate = IntentShowcaseNavigator(this),
-                    activity = this,
-                    placementId = "showcase_navigation_interstitial",
-                ).navigate(event.target)
-            }
+            if (event is NavigateShowcaseEvent) navigator.navigate(event.target)
         }
     }
 

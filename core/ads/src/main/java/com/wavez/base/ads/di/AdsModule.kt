@@ -1,10 +1,14 @@
 package com.wavez.base.ads.di
 
+import com.wavez.base.ads.AdFlowGateway
+import com.wavez.base.ads.AdGateway
 import com.wavez.base.common.PremiumGate
+import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 /**
  * Declares [PremiumGate] as an *optional* binding: `:core:ads` deliberately does not bind a
@@ -29,4 +33,14 @@ import dagger.hilt.components.SingletonComponent
 abstract class AdsModule {
     @BindsOptionalOf
     abstract fun bindOptionalPremiumGate(): PremiumGate
+
+    /**
+     * [AdGateway] is the single adflow source of truth for the whole app: no other module binds a
+     * concrete default, so there is no duplicate-binding conflict (unlike [PremiumGate], which is
+     * deliberately optional so `:core:billing` can provide its own). Consumers depend on the
+     * interface; [AdFlowGateway] is the only place that touches the adflow static `AdFlow`.
+     */
+    @Binds
+    @Singleton
+    abstract fun bindAdGateway(impl: AdFlowGateway): AdGateway
 }

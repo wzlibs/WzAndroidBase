@@ -12,7 +12,7 @@ java {
 
 dependencies {
     compileOnly("com.android.tools.build:gradle:9.2.1")
-    compileOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10")
+    compileOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20")
 }
 
 gradlePlugin {

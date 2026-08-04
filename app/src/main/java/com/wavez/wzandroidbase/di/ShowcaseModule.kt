@@ -3,6 +3,7 @@ package com.wavez.wzandroidbase.di
 import android.app.Activity
 import android.content.Context
 import com.wavez.base.ads.AdGatedNavigator
+import com.wavez.base.ads.AdGateway
 import com.wavez.base.common.Navigator
 import com.wavez.wzandroidbase.feature.showcase.DefaultShowcaseRepository
 import com.wavez.wzandroidbase.feature.showcase.IntentShowcaseNavigator
@@ -32,9 +33,11 @@ object ShowcaseNavigationModule {
     @ActivityScoped
     fun provideNavigator(
         plainNavigator: IntentShowcaseNavigator,
+        adGateway: AdGateway,
         @ActivityContext context: Context,
     ): Navigator = AdGatedNavigator(
         delegate = plainNavigator,
+        adGateway = adGateway,
         activity = context as Activity,
         placementId = "showcase_navigation_interstitial",
     )
