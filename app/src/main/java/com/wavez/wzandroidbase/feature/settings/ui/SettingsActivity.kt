@@ -38,7 +38,6 @@ import com.wavez.wzandroidbase.feature.settings.RateAppEvent
 import com.wavez.wzandroidbase.feature.settings.ShareAppEvent
 import com.wavez.wzandroidbase.feature.settings.SettingsViewModel
 import com.wavez.wzandroidbase.feature.settings.ThemeMode
-import com.wavez.wzandroidbase.feature.settings.UpdateAvailableEvent
 import com.wavez.wzandroidbase.feature.settings.resolve
 import com.wavez.wzandroidbase.ui.LocaleAwareComponentActivity
 import com.wavez.wzandroidbase.util.RateShareFeedback
@@ -57,7 +56,7 @@ class SettingsActivity : LocaleAwareComponentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsUiState()
             val localeTag by viewModel.localeTag.collectAsUiState()
-            var updateEvent by remember { mutableStateOf<UpdateAvailableEvent?>(null) }
+            val updateDialog by viewModel.updateDialog.collectAsUiState()
             AppTheme(darkTheme = themeMode.resolve(isSystemInDarkTheme())) {
                 RecreateOnLocaleChange(localeTag = localeTag, onRecreate = ::recreate)
 
@@ -81,21 +80,20 @@ class SettingsActivity : LocaleAwareComponentActivity() {
                             RateShareFeedback.shareTextIntent("Check out WzAndroidBase!"),
                         )
                         FeedbackAppEvent -> startActivity(RateShareFeedback.feedbackIntent(appLinks.feedbackEmail))
-                        is UpdateAvailableEvent -> updateEvent = event
                         NoUpdateEvent -> Toast.makeText(this, "You're up to date", Toast.LENGTH_SHORT).show()
                     }
                 }
-                updateEvent?.let { event ->
+                updateDialog?.let { event ->
                     UpdateDialog(
                         title = "Update available",
                         message = event.updateInfo.releaseNotes
                             ?: "A new version (${event.updateInfo.latestVersionCode}) of the app is available.",
                         isMandatory = event.updateInfo.isMandatory(BuildConfig.VERSION_CODE),
                         onUpdate = {
-                            updateEvent = null
+                            viewModel.dismissUpdateDialog()
                             startActivity(RateShareFeedback.rateIntent(event.playStoreUrl))
                         },
-                        onDismiss = { updateEvent = null },
+                        onDismiss = viewModel::dismissUpdateDialog,
                     )
                 }
             }

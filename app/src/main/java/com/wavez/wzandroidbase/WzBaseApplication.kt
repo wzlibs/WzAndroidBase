@@ -34,7 +34,7 @@ class WzBaseApplication : Application() {
         get() = premiumGateOptional.orElseGet(::AllowAllPremiumGate)
 
     private val remoteConfig: RemoteConfig
-        get() = remoteConfigOptional.orElse(NoOpRemoteConfig())
+        get() = remoteConfigOptional.orElseGet(::NoOpRemoteConfig)
 
     override fun onCreate() {
         super.onCreate()

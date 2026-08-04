@@ -98,25 +98,24 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `checkForUpdates emits UpdateAvailableEvent when the checker reports one`() = runTest {
+    fun `checkForUpdates exposes an update dialog when the checker reports one`() = runTest {
         val checker: UpdateChecker = object : UpdateChecker {
             override suspend fun checkCurrentVersion(): UpdateInfo? =
                 UpdateInfo(latestVersionCode = 10, minVersionCode = 8, releaseNotes = "fixes")
         }
         val viewModel = viewModel(updateChecker = Optional.of(checker))
 
-        viewModel.events.test {
-            viewModel.checkForUpdates()
+        viewModel.checkForUpdates()
+        advanceUntilIdle()
 
-            assertEquals(
-                UpdateAvailableEvent(UpdateInfo(10, 8, "fixes"), appLinks.playStoreUrl),
-                awaitItem(),
-            )
-        }
+        assertEquals(
+            UpdateAvailableEvent(UpdateInfo(10, 8, "fixes"), appLinks.playStoreUrl),
+            viewModel.updateDialog.value,
+        )
     }
 
     @Test
-    fun `checkForUpdates emits NoUpdateEvent when the checker reports none`() = runTest {
+    fun `checkForUpdates without an update leaves the dialog cleared and emits NoUpdateEvent`() = runTest {
         val checker: UpdateChecker = object : UpdateChecker {
             override suspend fun checkCurrentVersion(): UpdateInfo? = null
         }
@@ -124,7 +123,9 @@ class SettingsViewModelTest {
 
         viewModel.events.test {
             viewModel.checkForUpdates()
+            advanceUntilIdle()
 
+            assertEquals(null, viewModel.updateDialog.value)
             assertEquals(NoUpdateEvent, awaitItem())
         }
     }
@@ -135,9 +136,26 @@ class SettingsViewModelTest {
 
         viewModel.events.test {
             viewModel.checkForUpdates()
+            advanceUntilIdle()
 
+            assertEquals(null, viewModel.updateDialog.value)
             assertEquals(NoUpdateEvent, awaitItem())
         }
+    }
+
+    @Test
+    fun `dismissUpdateDialog clears the pending update`() = runTest {
+        val checker: UpdateChecker = object : UpdateChecker {
+            override suspend fun checkCurrentVersion(): UpdateInfo? = UpdateInfo(10, 8)
+        }
+        val viewModel = viewModel(updateChecker = Optional.of(checker))
+        viewModel.checkForUpdates()
+        advanceUntilIdle()
+        assertEquals(true, viewModel.updateDialog.value != null)
+
+        viewModel.dismissUpdateDialog()
+
+        assertEquals(null, viewModel.updateDialog.value)
     }
 
     @Test

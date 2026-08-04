@@ -11,13 +11,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Optional
 import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data object RateAppEvent : UiEvent
 data object ShareAppEvent : UiEvent
 data object FeedbackAppEvent : UiEvent
-data class UpdateAvailableEvent(val updateInfo: UpdateInfo, val playStoreUrl: String) : UiEvent
+data class UpdateAvailableEvent(val updateInfo: UpdateInfo, val playStoreUrl: String)
 data object NoUpdateEvent : UiEvent
 
 @HiltViewModel
@@ -31,7 +33,14 @@ class SettingsViewModel @Inject constructor(
     val localeTag = settingsRepository.localeTag
 
     private val updateChecker: UpdateChecker
-        get() = updateCheckerOptional.orElse(NoOpUpdateChecker())
+        get() = updateCheckerOptional.orElseGet(::NoOpUpdateChecker)
+
+    /**
+     * Pending update prompt, held in the ViewModel so a mandatory update survives an activity
+     * recreation (rotation, locale `recreate()`). Cleared by [dismissUpdateDialog].
+     */
+    private val _updateDialog = MutableStateFlow<UpdateAvailableEvent?>(null)
+    val updateDialog: StateFlow<UpdateAvailableEvent?> = _updateDialog
 
     fun selectThemeMode(mode: ThemeMode) {
         persist { settingsRepository.setThemeMode(mode) }
@@ -51,11 +60,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val info = updateChecker.checkCurrentVersion()
             if (info != null) {
-                sendEvent(UpdateAvailableEvent(info, appLinks.playStoreUrl))
+                _updateDialog.value = UpdateAvailableEvent(info, appLinks.playStoreUrl)
             } else {
                 sendEvent(NoUpdateEvent)
             }
         }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateDialog.value = null
     }
 
     // Never drop a settings write if the user exits the screen mid-coroutine (e.g. immediately
