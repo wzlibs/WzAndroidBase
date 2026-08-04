@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_title_1">Welcome</string>
+    <string name="onboarding_desc_1">Your all-in-one base project to kick off every new Android app.</string>
+    <string name="onboarding_title_2">Fast &amp; Secure</string>
+    <string name="onboarding_desc_2">MVVM, Hilt, Retrofit, Room, DataStore — everything wired up.</string>
+    <string name="onboarding_title_3">Ready to Ship</string>
+    <string name="onboarding_desc_3">Ads, billing, analytics and more as pluggable seams.</string>
+</resources>
