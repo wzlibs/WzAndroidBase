@@ -11,6 +11,9 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+    plugins {
+        id("com.android.library") version "9.2.1" // khớp `agp` trong libs.versions.toml — cần cho billing-library/build.gradle áp dụng 'com.android.library' không kèm version
+    }
 }
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
@@ -40,3 +43,5 @@ include(":core:datastore")
 include(":core:ui")
 include(":core:designsystem")
 include(":core:ads")
+include(":billing-library")
+include(":core:billing")

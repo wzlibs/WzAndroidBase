@@ -34,6 +34,14 @@ Plugin [id: 'com.android.library'] was not found in any of the following sources
 
 **Điều kiện "sau này lib đổi thì phải pull về được"**: submodule đáp ứng qua `cd billing-library && git pull origin main && cd .. && git add billing-library && git commit` (pin theo commit mới), tương đương thao tác bump version với jitpack, chỉ khác cơ chế.
 
+### Cập nhật — đã phát hiện thêm 1 xung đột thứ 2, đã sửa upstream
+
+Khi thêm submodule thật (Task 2), `pluginManagement.plugins` giải quyết đúng vấn đề version như dự đoán, nhưng lộ ra 1 xung đột **khác**, sâu hơn: `billing-library/build.gradle` áp `id 'org.jetbrains.kotlin.android'` tường minh, trong khi AGP 9.2.1 (dùng khắp `WzAndroidBase`) mặc định bật "built-in Kotlin support" (`android.builtInKotlin=true`) — cả 2 cùng cố tạo Gradle extension tên `kotlin` → `Cannot add extension with name 'kotlin'`. User chọn hướng "sửa `billing_library` upstream". Đã xác nhận có quyền push (org `wzlibs`), và đã sửa + push trực tiếp lên `main`:
+- Bỏ `id 'org.jetbrains.kotlin.android'` khỏi `plugins {}`.
+- Đổi `android { kotlinOptions { jvmTarget = '11' } }` (DSL do plugin Kotlin cũ cung cấp, không còn tồn tại) sang `kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_11 } }` (DSL do chính AGP built-in Kotlin cung cấp).
+
+Commit fix: `6fe5d8f` (`main`, `wzlibs/billing_library`) — verify bằng `./gradlew :billing-library:assembleDebug` + `./gradlew build` toàn project, cả 2 xanh. **HEAD thực tế của submodule trong plan này là `6fe5d8f`, không phải `b58f47e1`** như phần trên mô tả (phần trên giữ nguyên vì mô tả đúng những gì đã xảy ra tại thời điểm đó — không sửa lại lịch sử). `pluginManagement.plugins` trong Task 2 chỉ còn cần khai version cho `com.android.library`, không cần `org.jetbrains.kotlin.android` nữa (đã bỏ, vì `billing_library` không còn áp dụng plugin đó).
+
 ## Những gì đã xác nhận từ `billing_library` thật (fetch qua GitHub API, repo `wzlibs/billing_library`, HEAD hiện tại commit `b58f47e1`)
 
 ```kotlin
@@ -179,7 +187,7 @@ dependencies {
 **Cách cập nhật khi `billing_library` có thay đổi mới**: `cd billing-library && git checkout main && git pull && cd ..`, sau đó `git add billing-library && git commit -m "chore: bump billing_library submodule"` — pin sang commit mới, không cần sửa gì ở `:core:billing`.
 
 **Verify:**
-- `git submodule status` hiện đúng `billing-library` tại commit `b58f47e1`.
+- `git submodule status` hiện đúng `billing-library` tại commit `6fe5d8f` (sau fix upstream — xem "Cập nhật" ở đầu file), không phải `b58f47e1`.
 - `./gradlew :billing-library:assembleDebug` build thành công độc lập (xác nhận `com.android.library`/`org.jetbrains.kotlin.android` resolve đúng version qua `pluginManagement`).
 - `./gradlew build` toàn project vẫn xanh (`:core:billing` rỗng chưa có source, chỉ mới có dependency).
 
