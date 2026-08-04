@@ -28,7 +28,7 @@ tag `v1.0.0`. RELEASING.md trong repo đó hướng dẫn bump version cho các 
 `billing-library/` submodule cũ trong repo này đã **gỡ khỏi git trong Phase 0** — thay bằng dependency
 JitPack `com.github.wzlibs:billing_library:v1.0.0`.
 
-## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–2 XONG
+## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–3 XONG
 
 Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo spec, build xanh từ clean checkout.
 
@@ -72,6 +72,18 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 - [x] `:app` wiring: `WzBaseApplication` (@HiltAndroidApp + apply theme lúc start), `AppNavigator` (NavTarget → Activity, clear back stack), `AppModule` (binds Navigator). SplashActivity là launcher.
 - [x] `./gradlew clean check assembleDebug` xanh.
 
+### Phase 3 — Third-party (seams + NoOp defaults) — ✅ XONG (2026-08-04)
+- [x] `:core:remote-config`: `RemoteConfig` seam (get/observe/refresh) + `NoOpRemoteConfig`, `@BindsOptionalOf`.
+- [x] `:core:analytics`: `AnalyticsTracker` seam (`logEvent`/`setUserId`/`logScreenView`) + `NoOpAnalyticsTracker`, `@BindsOptionalOf`.
+- [x] `:core:update`: `UpdateChecker` seam + `UpdateStatus` (Required/Available/UpToDate) + `NoOpUpdateChecker`, `@BindsOptionalOf`.
+- [x] `:core:ads`: `AdGateway` seam (interstitial/state) + `AdFlowGateway` trên **adflow** (`AdMobNetwork`, test app ID), gate bởi `PremiumGate` (optional) + Remote Config `ads_enabled` kill-switch. Test: shouldServe logic.
+- [x] `:core:billing`: `EntitlementRepository` seam + `EntitlementRepositoryImpl` trên **billing_library** (connect/query/purchase/restore), `PremiumGate` impl (premium = product thuộc `premiumProductIds`), `BillingProductConfig`, Hilt `BillingModule`. Test: FakeBillingLibrary + 7 cases.
+- [x] `PremiumGate`: optional ở ads (`@BindsOptionalOf`, fallback AllowAll) để tránh xung đột khi billing bind.
+- [x] `:app` wiring: `WzBaseApplication` khởi tạo AdFlow + refresh Remote Config + connect billing + recordLaunch.
+- [x] Settings "Check for updates" → dialog force/optional theo `UpdateStatus`.
+- [x] Settings "Rate this app" → throttled theo launch count (5 lần, hiện 1 lần duy nhất).
+- [x] `google-services.json.example` + README hướng dẫn Firebase (Analytics/Crashlytics/FCM/Remote Config thật) — **chưa gắn SDK Firebase vì cần key thật** (secrets policy §7.5); app mới thêm key là bật được.
+
 ## Kế hoạch triển khai (theo spec §9)
 
 | Phase | Nội dung | Trạng thái |
@@ -79,7 +91,7 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 | P0 | Scaffolding: xoá source cũ, dựng Gradle/`build-logic`/`libs.versions.toml`, skeleton build xanh | ✅ **XONG** |
 | P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | ✅ **XONG** |
 | P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | ✅ **XONG** |
-| P3 | Third-party: analytics, crash, remote-config + kill-switch, update, rate, billing, ads, FCM | Chưa bắt đầu |
+| P3 | Third-party: seams (remote-config, analytics, update) + ads (adflow) + billing (billing_library) + kill-switch + rate/update UI | ✅ **XONG** |
 | P4 | Quality & Release: test đầy đủ, CI, R8, signing, AAB | Chưa bắt đầu |
 
 ## Git
