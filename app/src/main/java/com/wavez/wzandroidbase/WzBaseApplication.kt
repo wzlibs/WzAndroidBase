@@ -8,6 +8,8 @@ import com.wavez.base.common.AllowAllPremiumGate
 import com.wavez.base.common.PremiumGate
 import com.wavez.base.common.di.ApplicationScope
 import com.wavez.base.network.NetworkMonitor
+import com.wavez.base.remoteconfig.NoOpRemoteConfig
+import com.wavez.base.remoteconfig.RemoteConfig
 import com.wavez.wzandroidbase.feature.settings.SettingsRepository
 import dagger.hilt.android.HiltAndroidApp
 import java.util.Optional
@@ -22,12 +24,17 @@ class WzBaseApplication : Application() {
     @Inject lateinit var premiumGateOptional: Optional<PremiumGate>
     @Inject lateinit var entitlementRepository: EntitlementRepository
     @Inject lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var remoteConfigOptional: Optional<RemoteConfig>
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     // :core:ads intentionally leaves PremiumGate unbound by default (see AdsModule) so
-    // :core:billing can provide its own without a Dagger duplicate-binding conflict.
+    // :core:billing can provide its own without a Dagger duplicate-binding conflict. Same for
+    // RemoteConfig (see RemoteConfigModule) — the fallbacks keep the app working without a backend.
     private val premiumGate: PremiumGate
         get() = premiumGateOptional.orElseGet(::AllowAllPremiumGate)
+
+    private val remoteConfig: RemoteConfig
+        get() = remoteConfigOptional.orElse(NoOpRemoteConfig())
 
     override fun onCreate() {
         super.onCreate()
@@ -37,12 +44,13 @@ class WzBaseApplication : Application() {
         runBlocking { settingsRepository.awaitLoaded() }
         networkMonitor.start()
         applicationScope.launch { entitlementRepository.connect() }
+        applicationScope.launch { remoteConfig.refresh() }
         AdFlow.initialize(this) {
             network = AdMobNetwork()
             interstitial(NAVIGATION_INTERSTITIAL_PLACEMENT) {
                 adUnits("ca-app-pub-3940256099942544/1033173712")
-                loadWhen { !premiumGate.isPremiumBlocking() }
-                showWhen { !premiumGate.isPremiumBlocking() }
+                loadWhen { !premiumGate.isPremiumBlocking() && remoteConfig.isAdsEnabled() }
+                showWhen { !premiumGate.isPremiumBlocking() && remoteConfig.isAdsEnabled() }
             }
         }
     }

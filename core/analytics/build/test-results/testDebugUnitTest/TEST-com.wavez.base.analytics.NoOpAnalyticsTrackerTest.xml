@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.wavez.base.analytics.NoOpAnalyticsTrackerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-08-04T06:53:45.981Z" hostname="nam-B760M-DS3H-DDR4" time="0.008">
+  <properties/>
+  <testcase name="trackEvent records nothing and never throws" classname="com.wavez.base.analytics.NoOpAnalyticsTrackerTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

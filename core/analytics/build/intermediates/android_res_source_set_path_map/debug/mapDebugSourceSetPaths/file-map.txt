@@ -1,0 +1,9 @@
+com.wavez.base.analytics-pngs-0 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/generated/res/pngs/debug
+com.wavez.base.analytics-updated_navigation_xml-1 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/generated/updated_navigation_xml/debug
+com.wavez.base.analytics-mergeDebugResources-2 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.wavez.base.analytics-mergeDebugResources-3 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.wavez.base.analytics-debug-4 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/intermediates/merged_res/debug/mergeDebugResources
+com.wavez.base.analytics-debug-5 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/build/intermediates/packaged_res/debug/packageDebugResources
+com.wavez.base.analytics-debug-6 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/src/debug/res
+com.wavez.base.analytics-main-7 /home/nam/projects/WzAndroidBase/.claude/worktrees/phase3/core/analytics/src/main/res
+gradleHome-0 /home/nam/.gradle
