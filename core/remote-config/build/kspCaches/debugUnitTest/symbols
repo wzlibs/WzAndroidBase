@@ -1,1 +1,0 @@
-{"src/test/java/com/wavez/base/remoteconfig/NoOpRemoteConfigTest.kt":["isAdsEnabled defaults to true:com.wavez.base.remoteconfig.NoOpRemoteConfigTest","refresh does not throw:com.wavez.base.remoteconfig.NoOpRemoteConfigTest","NoOpRemoteConfigTest:com.wavez.base.remoteconfig"]}

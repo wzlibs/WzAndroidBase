@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.wavez.base.update.UpdateInfoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-08-04T06:53:45.688Z" hostname="nam-B760M-DS3H-DDR4" time="0.001">
-  <properties/>
-  <testcase name="keeps release notes" classname="com.wavez.base.update.UpdateInfoTest" time="0.0"/>
-  <testcase name="isMandatory is false at or above the minimum version" classname="com.wavez.base.update.UpdateInfoTest" time="0.001"/>
-  <testcase name="isMandatory is true below the minimum version" classname="com.wavez.base.update.UpdateInfoTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
