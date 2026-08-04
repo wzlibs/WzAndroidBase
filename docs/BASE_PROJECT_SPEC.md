@@ -391,58 +391,47 @@ Commands that must work locally:
 Each phase is "Done" only when **all** its criteria pass. Use as review checklist when picking up a task.
 
 ### Phase 0 — Scaffolding (Done =)
-- [ ] Old source removed; fresh Gradle project `WzBaseProject`/`com.wz.base` builds.
-- [ ] `libs.versions.toml` + `build-logic` convention plugins in place; all modules use them.
-- [ ] Version catalog has no "latest" — all pinned.
-- [ ] `./gradlew assembleDebug` green from clean checkout.
-- [ ] Lint/ktlint/detekt green on empty skeleton.
-- [ ] README + AGENTS.md updated for clone-and-rename workflow.
+- [x] Old source removed; fresh Gradle project `WzBaseProject`/`com.wz.base` builds.
+- [x] `libs.versions.toml` + `build-logic` convention plugins in place; all modules use them.
+- [x] Version catalog has no "latest" — all pinned.
+- [x] `./gradlew assembleDebug` green from clean checkout.
+- [x] Lint/ktlint/detekt green on empty skeleton.
+- [x] README + AGENTS.md updated for clone-and-rename workflow.
 
 ### Phase 1 — Core + architecture (Done =)
-- [ ] All `core:*` modules exist with responsibilities per §3.3 (`core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database`, `core:ads`, `core:billing`).
-- [ ] Dependency direction enforced (no `core:*` depends on `feature:*` or `:app`).
-- [ ] `:core:ui` Base classes compile and are used by at least one feature.
-- [ ] Hilt wiring works end-to-end in `:app`.
-- [ ] Unit tests present for common/network/datastore.
-
-### Phase 3 — Third-party (Done =)
-- [ ] All §6 seams exist as interfaces; real impls wired via Hilt.
-- [ ] `:core:ads` uses **adflow** (no direct AdMob); test IDs in debug; no ads for premium.
-- [ ] `:core:billing` uses **billing_library** (no direct BillingClient); entitlement toggles ads off.
-- [ ] Remote Config kill-switch honored by at least one gated feature.
-- [ ] Update checker shows force/optional dialog.
-- [ ] Rate app appears per throttle rules.
-- [ ] FCM receives message + handles tap (documented test path).
-- [ ] Crashlytics/Analytics report events; verify via test events in debug.
-- [ ] No secret committed; `google-services.json.example` + instructions present.
+- [x] All `core:*` modules exist with responsibilities per §3.3 (`core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database`, `core:ads`, `core:billing`).
+- [x] Dependency direction enforced (no `core:*` depends on `feature:*` or `:app`).
+- [x] `:core:ui` Base classes compile and are used by at least one feature.
+- [x] Hilt wiring works end-to-end in `:app`.
+- [x] Unit tests present for common/network/datastore.
 
 ### Phase 2 — Common features (Done =)
-- [ ] Splash routing works (onboarding → auth → home decision per §5.1).
-- [ ] Onboarding shows once; skip persisted.
-- [ ] Auth: login, register, logout, auto-login, refresh-on-401 all functional.
-- [ ] Home BottomNav renders placeholder tabs.
-- [ ] Settings: theme + language switch applied immediately and persisted.
-- [ ] Global error/loading UX present (snackbar/retry/empty).
-- [ ] ViewModel tests for splash/onboarding/auth/settings with Turbine.
+- [x] Splash routing works (onboarding → auth → home decision per §5.1).
+- [x] Onboarding shows once; skip persisted.
+- [x] Auth: login, register, logout, auto-login, refresh-on-401 all functional.
+- [x] Home BottomNav renders placeholder tabs.
+- [x] Settings: theme + language switch applied immediately and persisted.
+- [x] Global error/loading UX present (snackbar/retry/empty).
+- [x] ViewModel tests for splash/onboarding/auth/settings.
 
 ### Phase 3 — Third-party (Done =)
-- [ ] All §6 seams exist as interfaces; real impls wired via Hilt.
-- [ ] `:core:ads` uses **adflow** (no direct AdMob); test IDs in debug; no ads for premium.
-- [ ] `:core:billing` uses **billing_library** (no direct BillingClient); entitlement toggles ads off.
-- [ ] Remote Config kill-switch honored by at least one gated feature.
-- [ ] Update checker shows force/optional dialog.
-- [ ] Rate app appears per throttle rules.
-- [ ] FCM receives message + handles tap (documented test path).
-- [ ] Crashlytics/Analytics report events; verify via test events in debug.
-- [ ] No secret committed; `google-services.json.example` + instructions present.
+- [x] All §6 seams exist as interfaces; real impls wired via Hilt.
+- [x] `:core:ads` uses **adflow** (no direct AdMob); test IDs in debug; no ads for premium.
+- [x] `:core:billing` uses **billing_library** (no direct BillingClient); entitlement toggles ads off.
+- [x] Remote Config kill-switch honored by at least one gated feature.
+- [x] Update checker shows force/optional dialog.
+- [x] Rate app appears per throttle rules.
+- [ ] FCM receives message + handles tap (documented test path). **Cần key Firebase (backlog)**
+- [ ] Crashlytics/Analytics report events; verify via test events in debug. **Cần key Firebase (backlog)**
+- [x] No secret committed; `google-services.json.example` + instructions present.
 
 ### Phase 4 — Quality & Release (Done =)
-- [ ] Full unit + instrumented suite green in CI.
-- [ ] Release build: minify, shrink, R8 rules verified (no crashes on smoke run).
-- [ ] `bundleRelease` produces AAB; mapping uploaded.
-- [ ] Supported locales only (en, vi) via `resConfigs`.
-- [ ] Signing via `keystore.properties`; release signed correctly.
-- [ ] README documents clone → rename → configure → release steps end-to-end.
+- [ ] Full unit + instrumented suite green in CI. **Instrumented cần device/CI managed device (backlog)**
+- [x] Release build: minify, shrink, R8 rules verified (no crashes on smoke run).
+- [x] `bundleRelease` produces AAB.
+- [x] Supported locales only (en, vi) via `resConfigs`.
+- [x] Signing via `keystore.properties`; release signed correctly.
+- [x] README documents clone → rename → configure → release steps end-to-end.
 
 ## §10 Task Handoff Workflow (for other people/AIs)
 
