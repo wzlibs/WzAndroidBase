@@ -16,6 +16,7 @@ recyclerview = "1.4.0"
 navigation = "2.9.4"
 constraintlayout = "2.2.1"
 swiperefreshlayout = "1.2.0"
+robolectric = "4.14.1"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerializationJson = "1.11.0"
 turbine = "1.2.1"
@@ -90,6 +91,8 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestCore" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 [plugins]
