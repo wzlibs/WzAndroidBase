@@ -55,7 +55,13 @@ Spec v2 (`docs/superpowers/specs/2026-08-04-base-app-architecture-design.md`, §
   - I11: convention plugin `wzbase.android.hilt` + `wzbase.android.library.compose`, đã migrate toàn bộ module.
   - Minor NF-5/6/7/8 đã fix.
   - ⚠️ **Toolchain nâng cấp**: Kotlin `2.2.10 → 2.3.20`, KSP `2.2.10-2.0.2 → 2.3.2` (cần để fix `google/dagger#4049` — Hilt KSP không resolve được ViewBinding generic trên `@AndroidEntryPoint` class; bản toolchain cũ hơn không build được `ViewShowcaseActivity` Hilt hoá). Giữ plugin `kotlin-serialization` tường minh ở `:core:network`.
-- **Phase 1 — App-level cơ bản**: `SettingsRepository` + `feature/settings` (dark mode, locale, rate/share/feedback) + `LocaleDelegate` + `feature/onboarding`.
+- **Phase 1 — App-level cơ bản** — **XONG** (thực thi qua `docs/superpowers/plans/2026-08-04-phase1-app-level-settings-onboarding.md`, đã review toàn nhánh):
+  - `SettingsRepository`/`ThemeMode` (DataStore): themeMode, localeTag, onboardingSeen + `awaitLoaded()` prime lúc app start (fix cold-start race).
+  - `feature/settings`: `SettingsActivity` (Compose, dark mode System/Light/Dark, locale System/vi/en + recreate, Rate/Share/Feedback).
+  - `feature/onboarding`: `OnboardingActivity` (Get started / Skip).
+  - `feature/home`: `HomeActivity` (launcher mới) + first-launch route sang Onboarding.
+  - Locale: `LocaleResolver` + `LocaleProvider` binding + `LocaleDelegate` (`:core:ui`) + `LocaleAwareComponentActivity`; showcase screens cũng locale-aware.
+  - Navigation: `AppTarget`/`AppNavigator`/`AppNavigationModule` (thay `ShowcaseTarget`/`IntentShowcaseNavigator`); không gated ad trước Onboarding.
 - **Phase 2 — Paywall**: `feature/paywall` + Restore + điều hướng premium.
 - **Phase 3 — Seam mới**: `:core:remote-config` (ads kill-switch), `:core:analytics`, `:core:update` + `UpdateDialog`.
 - **Phase 4 — Mở rộng**: `:ads-compose`, fix `billing_library` upstream (BillingResult), các Minor còn lại.
