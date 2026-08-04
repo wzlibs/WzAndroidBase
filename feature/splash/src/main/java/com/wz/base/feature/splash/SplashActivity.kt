@@ -11,12 +11,13 @@ import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
 import com.wz.base.common.NavTarget
 import com.wz.base.common.Navigator
+import com.wz.base.feature.splash.databinding.ActivitySplashBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Entry activity. Shows the system splash, loads the splash interstitial (spec §5.5),
+ * Entry activity. Shows a custom splash view while the splash interstitial loads (spec §5.5),
  * then routes to Onboarding/Home via [Navigator].
  */
 @AndroidEntryPoint
@@ -30,10 +31,9 @@ class SplashActivity : ComponentActivity() {
     private val viewModel: SplashViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-
-        splashScreen.setKeepOnScreenCondition { viewModel.startTarget.value == null }
+        setContentView(ActivitySplashBinding.inflate(layoutInflater).root)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
