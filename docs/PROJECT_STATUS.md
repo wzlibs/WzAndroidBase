@@ -28,7 +28,7 @@ tag `v1.0.0`. RELEASING.md trong repo đó hướng dẫn bump version cho các 
 `billing-library/` submodule cũ trong repo này đã **gỡ khỏi git trong Phase 0** — thay bằng dependency
 JitPack `com.github.wzlibs:billing_library:v1.0.0`.
 
-## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–3 XONG
+## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–4 XONG
 
 Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo spec, build xanh từ clean checkout.
 
@@ -92,7 +92,18 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 | P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | ✅ **XONG** |
 | P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | ✅ **XONG** |
 | P3 | Third-party: seams (remote-config, analytics, update) + ads (adflow) + billing (billing_library) + kill-switch + rate/update UI | ✅ **XONG** |
-| P4 | Quality & Release: test đầy đủ, CI, R8, signing, AAB | Chưa bắt đầu |
+| P4 | Quality & Release: CI, R8, signing, resConfigs, AAB | ✅ **XONG** |
+
+### Phase 4 — Quality & Release — ✅ XONG (2026-08-04)
+- [x] GitHub Actions (`.github/workflows/ci.yml`): PR/push → `check` (unit test + lint + ktlint + detekt) + `assembleDebug`; tag → `bundleRelease` + upload AAB.
+- [x] Signing qua `keystore.properties` (git-ignored) + `keystore.properties.example`; release dùng signingConfig nếu file tồn tại.
+- [x] R8 rules (`app/proguard-rules.pro`): kotlinx-serialization, Retrofit, OkHttp, Hilt, adflow/AdMob/billing (consumer rules).
+- [x] `resConfigs("en", "vi")` — chỉ giữ 2 locale.
+- [x] `bundleRelease` xanh (10.9 MB AAB, minify + shrink).
+- [x] `./gradlew clean check` xanh toàn bộ.
+- [x] README: clone → rename → configure → release; README có hướng dẫn Firebase.
+
+**Backlog (chưa làm, ngoài phạm vi base v1):** instrumented tests trên device (chưa có device local; CI managed device là tuỳ chọn theo spec §8.4), upload mapping.txt lên Crashlytics khi có key thật, FCM/Crashlytics SDK thật (cần google-services.json).
 
 ## Git
 
