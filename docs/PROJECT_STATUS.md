@@ -28,7 +28,7 @@ tag `v1.0.0`. RELEASING.md trong repo đó hướng dẫn bump version cho các 
 `billing-library/` submodule cũ trong repo này đã **gỡ khỏi git trong Phase 0** — thay bằng dependency
 JitPack `com.github.wzlibs:billing_library:v1.0.0`.
 
-## Trạng thái: ĐANG TRIỂN KHAI — Phase 0 XONG
+## Trạng thái: ĐANG TRIỂN KHAI — Phase 0–1 XONG
 
 Source cũ (Compose) đã bị xoá hoàn toàn. Repo là skeleton mới theo spec, build xanh từ clean checkout.
 
@@ -46,12 +46,27 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 `LibraryExtension`/`ApplicationExtension` concrete. Kotlin dùng built-in của AGP 9 (không apply
 `org.jetbrains.kotlin.android`).
 
+### Phase 1 — Core + kiến trúc — ✅ XONG (2026-08-04)
+- [x] `:core:common`: `ApiResult`, `AppError`, `UiState`/`UiEvent`, `BaseViewModel`, `DispatcherProvider`, `Logger`/`LogcatLogger`, `ConnectivityMonitor`, `@ApplicationScope`, `TokenProvider`/`RefreshAuthenticator` (interfaces dùng chung), Hilt `CommonModule`. Unit test: ApiResult/AppError/BaseViewModel/DispatcherProvider.
+- [x] `:core:designsystem`: `colors.xml` + `values-night`, `dimens.xml`, `themes.xml` (Material3, DayNight), layouts `view_loading`/`view_empty`/`view_error`, `strings.xml`.
+- [x] `:core:ui`: `BaseActivity`/`BaseFragment` (ViewBinding, one-shot events, back handling), `BaseAdapter` (ListAdapter + DiffUtil), `LoadingDialog`, `SnackbarHelper`, `collectWhenStarted`. Unit test BaseAdapter (Robolectric).
+- [x] `:core:network`: `ApiResponse<T>` envelope, `ErrorMapper` (network/timeout/server/auth/business), `SafeApiCaller`, `AuthInterceptor` (Bearer + single-flight refresh, optional bindings), `NetworkConfig`, Hilt `NetworkModule`. Unit test: ErrorMapper, SafeApiCaller.
+- [x] `:core:datastore`: `DataStoreConfig`, `PreferencesStore` (IO-tolerant reads), `EncryptedStore` (Security-Crypto 1.1.0), `AuthPreferences` (session + TokenProvider/RefreshAuthenticator impl), Hilt `DataStoreModule`. Unit test PreferencesStore.
+- [x] `:core:database`: `AppDatabase` (Room, version 1 + MIGRATIONS), `UserProfileEntity` + `UserProfileDao` mẫu, `CacheRepository`/`DefaultCacheRepository` pattern, Hilt `DatabaseModule`. Unit test CacheRepository.
+- [x] Hilt wiring end-to-end trong `:app` (app build xanh, Hilt KSP pass).
+- [x] Dependency direction giữ đúng: core chỉ phụ thuộc common + JitPack libs.
+- [x] `config/detekt/detekt.yml`: nới lỏng `TooGenericExceptionCaught`/`ReturnCount`/`SpreadOperator`/`InvalidPackageDeclaration` (pattern Android/network chuẩn).
+
+**Ghi chú thiết kế:** `TokenProvider`/`RefreshAuthenticator` đặt ở `:core:common` (lá dùng chung) thay vì
+`:core:network` — tránh phụ thuộc chéo datastore→network; network/datastore cùng implement/consume qua common.
+`AuthInterceptor` dùng `@BindsOptionalOf` — app không có auth vẫn chạy bình thường.
+
 ## Kế hoạch triển khai (theo spec §9)
 
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | P0 | Scaffolding: xoá source cũ, dựng Gradle/`build-logic`/`libs.versions.toml`, skeleton build xanh | ✅ **XONG** |
-| P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | Chưa bắt đầu |
+| P1 | Core + kiến trúc: `core:common`, `core:designsystem`, `core:ui`, `core:network`, `core:datastore`, `core:database` | ✅ **XONG** |
 | P2 | Chức năng phổ biến: splash, onboarding, auth, home, settings, theme/locale, error UX | Chưa bắt đầu |
 | P3 | Third-party: analytics, crash, remote-config + kill-switch, update, rate, billing, ads, FCM | Chưa bắt đầu |
 | P4 | Quality & Release: test đầy đủ, CI, R8, signing, AAB | Chưa bắt đầu |
