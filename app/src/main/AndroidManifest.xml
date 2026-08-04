@@ -27,6 +27,9 @@
             android:name=".feature.settings.ui.SettingsActivity"
             android:exported="false" />
         <activity
+            android:name=".feature.paywall.ui.PaywallActivity"
+            android:exported="false" />
+        <activity
             android:name=".feature.onboarding.ui.OnboardingActivity"
             android:exported="false" />
         <activity
