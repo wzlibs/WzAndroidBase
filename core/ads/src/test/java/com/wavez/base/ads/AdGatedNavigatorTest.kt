@@ -32,6 +32,21 @@ class AdGatedNavigatorTest {
         assertEquals(listOf(TestTarget), delegate.targets)
     }
 
+    @Test
+    fun `continues navigation when interstitialForPlacement throws exception`() {
+        val delegate = RecordingNavigator()
+        val navigator = AdGatedNavigator(
+            delegate = delegate,
+            activity = Activity(),
+            placementId = "navigation",
+            interstitialForPlacement = { throw IllegalStateException("Placement not registered") },
+        )
+
+        navigator.navigate(TestTarget)
+
+        assertEquals(listOf(TestTarget), delegate.targets)
+    }
+
     private data object TestTarget : NavTarget
 
     private class RecordingNavigator : Navigator {

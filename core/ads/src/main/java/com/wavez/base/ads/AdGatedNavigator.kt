@@ -27,7 +27,12 @@ class AdGatedNavigator(
         fun continueNavigation() {
             if (hasNavigated.compareAndSet(false, true)) delegate.navigate(target)
         }
-        interstitialForPlacement(placementId).show(activity, object : FullScreenCallback {
+        val interstitial = runCatching { interstitialForPlacement(placementId) }.getOrNull()
+        if (interstitial == null) {
+            continueNavigation()
+            return
+        }
+        interstitial.show(activity, object : FullScreenCallback {
             override fun onAdDismissed() = continueNavigation()
             override fun onAdFailedToShow(error: AdFlowError) = continueNavigation()
             override fun onAdBlocked(reason: BlockReason) = continueNavigation()
