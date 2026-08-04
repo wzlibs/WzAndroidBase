@@ -7,11 +7,18 @@ Ghi lại theo yêu cầu kế hoạch audit `docs/superpowers/specs/2026-08-03-
 4 Critical: `EventEffect` không lifecycle-aware, `NetworkMonitor` không reset state khi unregister, inset padding đè mất padding XML gốc, `implementation`/`api` leak tái diễn ở `:core:ui`/`:core:designsystem`/`:core:network`.
 5 Important "rẻ": di chuyển `AdServingPolicy` sang `:core:common`, thêm Hilt module riêng cho `:core:ads` (dùng `@BindsOptionalOf` sau khi phát hiện binding cứng gây Dagger dependency cycle), sửa `AuthInterceptor` dùng `.header()` thay `.addHeader()`, redact header auth (kể cả tên header tùy chỉnh) khỏi debug log, xử lý `IOException` trong `PreferencesStore`.
 
+## Đã fix ở plan `:billing`/`PremiumGate` (`docs/superpowers/plans/2026-08-04-billing-and-premiumgate.md`)
+
+- **`:billing` module** — xong (`:core:billing`, `EntitlementRepository`/`EntitlementState`, wrap `billing_library` qua git submodule).
+- **`AdServingPolicy` → `PremiumGate`** — đổi tên/đổi shape (bỏ `placementId` không dùng đến), `:core:billing` giờ cung cấp binding thật thay vì `AllowAllPremiumGate` mặc định.
+- **I4 (một phần)** — đã fix phần crash cụ thể (bọc `runCatching` quanh `interstitialForPlacement`, fallback `continueNavigation()`). **AdGateway seam đầy đủ (rewarded/appOpen/banner/native) vẫn CHƯA làm** — xem mục I4 còn lại bên dưới.
+- Known limitation mới phát sinh (chưa xử lý): `billing_library` huỷ `BillingResult` khi query purchases → query lỗi tạm thời không phân biệt được với "user không mua gì", có thể tụt hạng premium tạm thời + ghi đè sai cache offline. Xem `docs/PROJECT_STATUS.md` và comment `KNOWN LIMITATION` trong `EntitlementRepositoryImpl.kt`.
+
 ## Chưa làm — để lại có chủ đích
 
 ### Important (từ review gốc, người dùng chọn để lại)
 - **I3** — `ViewShowcaseActivity` bỏ qua Hilt DI (không `@AndroidEntryPoint`, tự tạo `DefaultShowcaseRepository()`/navigator thủ công), không nhất quán với `ComposeShowcaseActivity`. `ShowcaseUiState` copy nói "shared state" nhưng thực ra 2 instance repository khác nhau.
-- **I4** — `AdGatedNavigator` chưa có `AdGateway` seam thật (default gọi thẳng `AdFlow::interstitial`), chỉ hỗ trợ interstitial. Có 1 lỗi cụ thể re-review đã nêu: gọi `AdFlow.interstitial(id)` với placement chưa đăng ký sẽ crash app ngay tại `navigate()` — nên bọc `runCatching`/kiểm tra `AdFlow` đã init trước khi build AdGateway đầy đủ.
+- **I4 (phần còn lại)** — `AdGatedNavigator` đã có crash-guard (xem trên) nhưng vẫn chưa có `AdGateway` seam thật (default gọi thẳng `AdFlow::interstitial`), chỉ hỗ trợ interstitial — chưa hỗ trợ rewarded/appOpen/banner/native.
 - **I6/I8** — `:core:ui` và `:core:designsystem` chưa có test nào; `:core:testing` còn thiếu `FakeAdGateway`, Hilt test-runner base — hiện `AdGatedNavigatorTest`/`ShowcaseViewModelTest` đang tự tay viết fake thay vì dùng chung.
 - **I11** — Chưa có convention plugin riêng cho Hilt/Compose (`wzbase.android.hilt`, `wzbase.android.library.compose`) — hiện mỗi module tự lặp lại `alias(hilt.android)` + `ksp(hilt.compiler)`.
 
@@ -24,9 +31,10 @@ Ghi lại theo yêu cầu kế hoạch audit `docs/superpowers/specs/2026-08-03-
 
 ## Thứ tự đề xuất xử lý tiếp
 
-1. `:billing` module (đang làm — xem plan riêng khi được viết).
-2. I4 (AdGateway seam đầy đủ + fix crash tiềm ẩn) — nên làm cùng lúc với billing vì cả hai đều động vào `loadWhen`/`showWhen`.
+1. ~~`:billing` module~~ — **xong**, xem `docs/superpowers/plans/2026-08-04-billing-and-premiumgate.md`.
+2. I4 (AdGateway seam đầy đủ) — phần crash đã fix, còn lại rewarded/appOpen/banner/native.
 3. I3 (đồng bộ hoá 2 showcase Activity).
 4. I6/I8 (test cho `:core:ui`/`:core:designsystem`, hoàn thiện `:core:testing`).
 5. I11 (convention plugin) — làm bất cứ lúc nào, không phụ thuộc gì.
 6. NF-5/6/7/8 — dọn dẹp nhỏ, làm chung với các mục liên quan ở trên.
+7. `:core:billing`'s known limitation (`billing_library` huỷ `BillingResult`) — cần sửa upstream.
