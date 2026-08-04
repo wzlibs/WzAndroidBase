@@ -20,11 +20,19 @@ Ban đầu tôi định tận dụng `AdServingPolicy` (`canLoad(placementId)`/`
 
 Vì `:billing` chưa build và `AdServingPolicy` mới chỉ có 1 điểm dùng (`WzBaseApplication`), đây là thời điểm rẻ nhất để đổi đúng shape — plan này bao gồm việc **migrate `AdServingPolicy` → `PremiumGate`** trên code đã có ở master (Task 1), trước khi xây `:billing`.
 
-## `billing_library` resolve qua jitpack, pin theo commit SHA
+## `billing_library` được thêm làm git submodule (jitpack đã thử và thất bại thật sự)
 
-Repo `wzlibs/billing_library` **không có git tag nào** (đã kiểm tra `GET /repos/wzlibs/billing_library/tags` → rỗng), nhưng jitpack hỗ trợ build thẳng từ 1 commit SHA bất kỳ trên default branch, không bắt buộc phải có tag — dùng `com.github.wzlibs:billing_library:<commit-sha>`, đúng cơ chế `jitpack.io` đã được khai trong `settings.gradle.kts` (dùng cho `adflow-admob` hiện tại). HEAD hiện tại là `b58f47e`.
+Lúc đầu định resolve qua jitpack (pin commit SHA, giống `adflow-admob`) theo yêu cầu "nếu dùng được jitpack thì cứ dùng". Task 2 đã thử thật và **jitpack build fail** — không phải do sai SHA (repo `wzlibs/billing_library` chỉ có đúng 1 commit, `b58f47e11f23299793bcb1c97f796229e3f3bb77`, không có tag), mà do lỗi cấu trúc thật sự: `billing_library`'s `build.gradle` dùng `plugins { id 'com.android.library'; id 'org.jetbrains.kotlin.android' }` **không kèm version**, và repo đó **không có `settings.gradle`/`pluginManagement` ở gốc** — nên khi jitpack build nó như 1 project độc lập, Gradle không resolve được version cho 2 plugin id đó. Log build thật từ jitpack (`GET jitpack.io/api/builds/com.github.wzlibs/billing_library/b58f47e1`):
+```
+Plugin [id: 'com.android.library'] was not found in any of the following sources:
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Plugin Repositories (plugin dependency must include a version number for this source)
+```
+Đây là lỗi tác giả thư viện (thiếu root `settings.gradle`) — không tự sửa được từ phía `WzAndroidBase`, và không có commit nào khác để thử.
 
-**Điều kiện user đặt ra — "sau này lib đổi thì phải pull về được"**: thoả mãn — khi `billing_library` có commit mới, chỉ cần bump `billingLibrary` version trong `gradle/libs.versions.toml` sang SHA mới rồi Gradle sync lại, jitpack sẽ build lại artifact từ commit đó. Không cần submodule; đơn giản hơn (không cần `git submodule update`, không cần `.gitmodules`, không có nguy cơ quên `--init --recursive` khi clone máy khác).
+**Vì sao submodule giải quyết đúng vấn đề này**: khi include `billing_library` làm 1 subproject thật trong chính multi-project build của `WzAndroidBase` (không phải build độc lập như jitpack làm), nó **thừa hưởng `pluginManagement` của `settings.gradle.kts` gốc** — chỉ cần khai version cho 2 plugin id đó ở `pluginManagement.plugins {}` là đủ, không cần sửa file nào trong `billing_library`. Đây chính là cơ chế submodule mà user đề xuất ban đầu, giờ có bằng chứng kỹ thuật cụ thể tại sao nó là lựa chọn đúng thay vì chỉ là sở thích.
+
+**Điều kiện "sau này lib đổi thì phải pull về được"**: submodule đáp ứng qua `cd billing-library && git pull origin main && cd .. && git add billing-library && git commit` (pin theo commit mới), tương đương thao tác bump version với jitpack, chỉ khác cơ chế.
 
 ## Những gì đã xác nhận từ `billing_library` thật (fetch qua GitHub API, repo `wzlibs/billing_library`, HEAD hiện tại commit `b58f47e1`)
 
@@ -111,15 +119,37 @@ showWhen { !premiumGate.isPremiumBlocking() }
 
 ---
 
-### Task 2: Gradle plumbing + `:core:billing` module skeleton
+### Task 2: Thêm submodule `billing-library` + Gradle plumbing + `:core:billing` module skeleton
 
 **Files:**
-- Modify: `gradle/libs.versions.toml` — thêm `billingLibrary = "b58f47e1"` (commit SHA, không có tag) và `billing-library = { group = "com.github.wzlibs", name = "billing_library", version.ref = "billingLibrary" }`
-- Modify: `settings.gradle.kts` (root) — thêm `include(":core:billing")`
+- Create: `.gitmodules` (tự sinh bởi `git submodule add`)
+- Create: `billing-library/` (nội dung submodule, không sửa gì bên trong)
+- Modify: `settings.gradle.kts` (root) — `pluginManagement.plugins` thêm version cho `com.android.library` và `org.jetbrains.kotlin.android`, thêm `include(":billing-library")` và `include(":core:billing")`
 - Create: `core/billing/build.gradle.kts`
 - Create: `core/billing/.gitignore` (copy từ `core/network/.gitignore` hoặc `core/ads/.gitignore`)
 
-**`core/billing/build.gradle.kts`:**
+**Bước 1 — thêm submodule** (chạy ở thư mục gốc repo, tức worktree hiện tại):
+```bash
+git submodule add https://github.com/wzlibs/billing_library.git billing-library
+```
+Dùng URL `https`, không phải `git@` — tránh phụ thuộc SSH key khi người khác clone `WzAndroidBase` sau này (repo `billing_library` là public, `https` đọc được không cần auth). Kết quả: `.gitmodules` mới với `path = billing-library`, `url = https://github.com/wzlibs/billing_library.git`; thư mục `billing-library/` chứa source thật tại HEAD (`b58f47e11f23299793bcb1c97f796229e3f3bb77`) — **không sửa bất kỳ file nào trong đó**.
+
+**Bước 2 — `settings.gradle.kts` (root)** — thêm version cho 2 plugin mà `billing-library/build.gradle` áp dụng không kèm version (`id 'com.android.library'`, `id 'org.jetbrains.kotlin.android'`), để Gradle resolve được khi build như 1 subproject bình thường của chính project này (khác hẳn jitpack — jitpack build nó độc lập, không có `pluginManagement` nào cả nên fail; ở đây nó thừa hưởng `pluginManagement` gốc):
+```kotlin
+pluginManagement {
+    includeBuild("build-logic")
+    repositories { /* giữ nguyên */ }
+    plugins {
+        id("com.android.library") version "9.2.1"          // khớp `agp` trong libs.versions.toml
+        id("org.jetbrains.kotlin.android") version "2.2.10" // khớp `kotlin` trong libs.versions.toml
+    }
+}
+...
+include(":billing-library")
+include(":core:billing")
+```
+
+**Bước 3 — `core/billing/build.gradle.kts`:**
 ```kotlin
 plugins {
     id("wzbase.android.library")
@@ -134,7 +164,7 @@ android {
 dependencies {
     api(project(":core:common"))
     implementation(project(":core:datastore"))
-    api(libs.billing.library)
+    api(project(":billing-library"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
@@ -144,11 +174,14 @@ dependencies {
     testImplementation(project(":core:testing"))
 }
 ```
-`api(libs.billing.library)` (không phải `implementation`) — types của thư viện (`BillingConnectionResult`, `PurchasedItem`, ...) sẽ xuất hiện trong signature công khai của `EntitlementRepository` (Task 4), đúng bug class `implementation` vs `api` đã gặp nhiều lần trước đây. Không tạo `src/main/AndroidManifest.xml` cho `:core:billing` — theo đúng tiền lệ `:core:ads` (permission `com.android.vending.BILLING` do chính `com.android.billingclient:billing` khai báo và merge, không cần base khai lại).
+`api(project(":billing-library"))` (không phải `implementation`) — types của thư viện (`BillingConnectionResult`, `PurchasedItem`, ...) sẽ xuất hiện trong signature công khai của `EntitlementRepository` (Task 4), đúng bug class `implementation` vs `api` đã gặp nhiều lần trước đây. Không tạo `src/main/AndroidManifest.xml` cho `:core:billing` — theo đúng tiền lệ `:core:ads` (permission `com.android.vending.BILLING` do chính `com.android.billingclient:billing` khai báo và merge, `billing-library`/`:core:billing` không cần khai lại).
 
-**Cách cập nhật khi `billing_library` có thay đổi mới (đáp ứng điều kiện "phải pull về được")**: bump `billingLibrary` trong `gradle/libs.versions.toml` sang commit SHA mới, chạy lại Gradle sync — jitpack tự build artifact mới từ commit đó, không cần thao tác gì khác trong `:core:billing`.
+**Cách cập nhật khi `billing_library` có thay đổi mới**: `cd billing-library && git checkout main && git pull && cd ..`, sau đó `git add billing-library && git commit -m "chore: bump billing_library submodule"` — pin sang commit mới, không cần sửa gì ở `:core:billing`.
 
-**Verify:** `./gradlew :core:billing:dependencies --configuration debugRuntimeClasspath` resolve thành công (xác nhận jitpack tải được `billing_library` qua commit SHA), `./gradlew build` toàn project vẫn xanh (module rỗng chưa có source).
+**Verify:**
+- `git submodule status` hiện đúng `billing-library` tại commit `b58f47e1`.
+- `./gradlew :billing-library:assembleDebug` build thành công độc lập (xác nhận `com.android.library`/`org.jetbrains.kotlin.android` resolve đúng version qua `pluginManagement`).
+- `./gradlew build` toàn project vẫn xanh (`:core:billing` rỗng chưa có source, chỉ mới có dependency).
 
 ---
 
