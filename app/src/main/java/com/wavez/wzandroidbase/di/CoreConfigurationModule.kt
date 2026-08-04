@@ -13,6 +13,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/** App-facing links used by the rate/share/feedback actions (values are per-app, configured here). */
+data class AppLinks(
+    val playStoreUrl: String,
+    val feedbackEmail: String,
+)
+
 @Module
 @InstallIn(SingletonComponent::class)
 object CoreConfigurationModule {
@@ -30,6 +36,15 @@ object CoreConfigurationModule {
     @Provides
     @Singleton
     fun provideDataStoreConfig(): DataStoreConfig = DataStoreConfig("wz_android_base.preferences_pb")
+
+    // TODO: placeholder AppLinks, like provideNetworkConfig()'s baseUrl above — each consuming
+    // app must replace them with its real Play Store URL and support email.
+    @Provides
+    @Singleton
+    fun provideAppLinks(): AppLinks = AppLinks(
+        playStoreUrl = "https://play.google.com/store/apps/details?id=com.wavez.wzandroidbase",
+        feedbackEmail = "feedback@wavez.base",
+    )
 
     // TODO: "showcase_premium_monthly" is a placeholder product ID, like
     // provideNetworkConfig()'s baseUrl above — each consuming app must replace it with its own
