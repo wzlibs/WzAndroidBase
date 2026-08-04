@@ -21,9 +21,17 @@ class PaywallViewModel @Inject constructor(
 
     val state = entitlementRepository.state
 
-    val productId: String = billingProductConfig.premiumProductIds.first()
+    val productId: String = billingProductConfig.premiumProductIds.sorted().first()
 
     init {
+        // The initial connect() runs at app start; if it failed or was still pending (offline
+        // launch, no Play Store), state is Unknown and a purchase would silently no-op because
+        // product details are empty. Retry connect once when the paywall actually opens.
+        viewModelScope.launch {
+            if (entitlementRepository.state.value is EntitlementState.Unknown) {
+                entitlementRepository.connect()
+            }
+        }
         // Auto-close the paywall as soon as the user is premium — whether they opened it already
         // premium or just completed a purchase.
         viewModelScope.launch {

@@ -84,4 +84,26 @@ class PaywallViewModelTest {
             expectNoEvents()
         }
     }
+
+    @Test
+    fun `retries connect when opened while the entitlement is still unknown`() = runTest {
+        val repository = FakeEntitlementRepository().apply {
+            state.value = EntitlementState.Unknown
+        }
+        val viewModel = PaywallViewModel(repository, config)
+        runCurrent()
+
+        assertEquals(1, repository.connectCallCount)
+    }
+
+    @Test
+    fun `does not reconnect when the entitlement is already known`() = runTest {
+        val repository = FakeEntitlementRepository().apply {
+            state.value = EntitlementState.Free
+        }
+        val viewModel = PaywallViewModel(repository, config)
+        runCurrent()
+
+        assertEquals(0, repository.connectCallCount)
+    }
 }
