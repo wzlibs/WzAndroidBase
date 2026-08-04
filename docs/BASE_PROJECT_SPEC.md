@@ -286,7 +286,8 @@ Placement `splash_interstitial` and all 5 ad types (interstitial, app-open, rewa
 banner, native) with test ad unit IDs are declared in `WzBaseApplication.initializeAdFlow()`
 (test IDs by default; real IDs via BuildConfig in release).
 
-Status: **[spec only — implementation pending]**.
+Implementation: `SplashViewModel` (load + 5s/8s timing, `showAdRequested`/`onAdClosed`) and
+`SplashActivity` (shows the ad via `AdGateway`). Status: **implemented**.
 
 ## §6 Third-Party Integrations (Seam + real SDK)
 

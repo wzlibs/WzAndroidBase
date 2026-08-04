@@ -44,7 +44,10 @@ class AdFlowGateway
             placementId: String,
             onClose: () -> Unit,
         ) {
-            if (!shouldServe()) return
+            if (!shouldServe()) {
+                onClose()
+                return
+            }
             AdFlow.interstitial(placementId).run {
                 if (isReady) {
                     show(
@@ -55,6 +58,9 @@ class AdFlowGateway
                             }
                         },
                     )
+                } else {
+                    // Not ready (race) — treat as "nothing to show" so the caller can proceed.
+                    onClose()
                 }
             }
         }

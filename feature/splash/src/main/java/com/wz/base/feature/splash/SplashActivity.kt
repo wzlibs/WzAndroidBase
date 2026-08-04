@@ -7,6 +7,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.wz.base.ads.AdGateway
+import com.wz.base.ads.AdPlacements
 import com.wz.base.common.NavTarget
 import com.wz.base.common.Navigator
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,12 +16,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Entry activity. Shows the system splash, then routes to Onboarding/Auth/Home via [Navigator].
+ * Entry activity. Shows the system splash, loads the splash interstitial (spec §5.5),
+ * then routes to Onboarding/Home via [Navigator].
  */
 @AndroidEntryPoint
 class SplashActivity : ComponentActivity() {
     @Inject
     lateinit var navigator: Navigator
+
+    @Inject
+    lateinit var adGateway: AdGateway
 
     private val viewModel: SplashViewModel by viewModels()
 
@@ -31,10 +37,26 @@ class SplashActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.showAdRequested.collect { shouldShow ->
+                    if (shouldShow) {
+                        showInterstitialAd()
+                    }
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.startTarget.collect { target ->
                     target?.let { navigate(it) }
                 }
             }
+        }
+    }
+
+    private fun showInterstitialAd() {
+        adGateway.showInterstitial(this, AdPlacements.SPLASH_INTERSTITIAL) {
+            viewModel.onAdClosed()
         }
     }
 

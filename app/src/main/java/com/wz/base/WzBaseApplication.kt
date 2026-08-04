@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import com.adflow.admob.AdMobNetwork
 import com.adflow.core.AdFlow
+import com.adflow.core.banner.BannerSize
+import com.wz.base.ads.AdPlacements
 import com.wz.base.billing.EntitlementRepository
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.remoteconfig.RemoteConfig
@@ -17,8 +19,8 @@ import java.util.Optional
 import javax.inject.Inject
 
 /**
- * Application entry. Sets up Hilt, applies persisted theme, initializes adflow, refreshes
- * remote config, and connects billing on startup.
+ * Application entry. Sets up Hilt, applies persisted theme, initializes adflow (all placements
+ * with test ad unit IDs), refreshes remote config, and connects billing on startup.
  */
 @HiltAndroidApp
 class WzBaseApplication : Application() {
@@ -47,6 +49,23 @@ class WzBaseApplication : Application() {
     private fun initializeAdFlow() {
         AdFlow.initialize(this) {
             network = AdMobNetwork()
+
+            interstitial(AdPlacements.SPLASH_INTERSTITIAL) {
+                adUnits(AdMobTestIds.INTERSTITIAL)
+            }
+            appOpen(AdPlacements.APP_OPEN) {
+                adUnits(AdMobTestIds.APP_OPEN)
+            }
+            rewarded(AdPlacements.REWARDED) {
+                adUnits(AdMobTestIds.REWARDED)
+            }
+            banner(AdPlacements.BANNER) {
+                adUnits(AdMobTestIds.BANNER)
+                size = BannerSize.ADAPTIVE
+            }
+            native(AdPlacements.NATIVE) {
+                adUnits(AdMobTestIds.NATIVE)
+            }
         }
     }
 
@@ -61,5 +80,13 @@ class WzBaseApplication : Application() {
                 }
             AppCompatDelegate.setDefaultNightMode(nightMode)
         }
+    }
+
+    private object AdMobTestIds {
+        const val INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+        const val APP_OPEN = "ca-app-pub-3940256099942544/9257395921"
+        const val REWARDED = "ca-app-pub-3940256099942544/5224354917"
+        const val BANNER = "ca-app-pub-3940256099942544/6300978111"
+        const val NATIVE = "ca-app-pub-3940256099942544/2247696110"
     }
 }

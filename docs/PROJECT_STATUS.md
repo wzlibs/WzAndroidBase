@@ -104,7 +104,9 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 
 **Backlog (chưa làm, ngoài phạm vi base v1):** instrumented tests trên device (chưa có device local), upload mapping.txt lên Crashlytics khi có key thật, FCM/Crashlytics SDK thật (cần google-services.json). **Không hỗ trợ CI/CD** — build/release chạy thủ công local.
 
-**Next task:** Splash + interstitial ads (5s min / 8s max, show-when-ready) — rule đã ghi vào spec **§5.5** — **CHƯA triển khai code** (cần: khai placement + test ID trong `WzBaseApplication.initializeAdFlow()`, inject `AdGateway` vào `SplashViewModel`/`SplashActivity`, logic delay 5s + show trong 5–8s).
+**Next task:** (trống — hết backlog base v1; các mục backlog ở trên là tuỳ chọn khi có key/device).
+
+**Đã làm thêm (2026-08-04):** Splash + interstitial ads theo spec §5.5 — `AdPlacements` (core:ads), khai 5 placement + test ID trong `WzBaseApplication.initializeAdFlow()`, `SplashViewModel` (load + chờ tối thiểu 5s, show trong 5–8s, navigate lúc 8s nếu không có ad, đợi đóng ad rồi navigate), `SplashActivity` show qua `AdGateway`, `AdFlowGateway.showInterstitial` gọi `onClose` khi không ready (tránh kẹt). Unit test: SplashViewModelTest (7 cases, FakeAdGateway).
 
 ## Git
 
