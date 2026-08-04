@@ -3,6 +3,7 @@ package com.wz.base.ads
 import android.app.Activity
 import com.adflow.core.AdFlow
 import com.adflow.core.fullscreen.FullScreenCallback
+import com.wz.base.common.AllowAllPremiumGate
 import com.wz.base.common.ApplicationScope
 import com.wz.base.common.PremiumGate
 import com.wz.base.remoteconfig.RemoteConfig
@@ -26,10 +27,13 @@ import com.adflow.core.AdState as AdFlowState
 class AdFlowGateway
     @Inject
     constructor(
-        private val premiumGate: PremiumGate,
+        private val premiumGate: Optional<PremiumGate>,
         private val remoteConfig: Optional<RemoteConfig>,
         @ApplicationScope private val scope: CoroutineScope,
     ) : AdGateway {
+        private val effectivePremiumGate: PremiumGate
+            get() = premiumGate.orElse(AllowAllPremiumGate())
+
         override fun loadInterstitial(placementId: String) {
             if (!shouldServe()) return
             AdFlow.interstitial(placementId).load()
@@ -71,7 +75,7 @@ class AdFlowGateway
                             .getOrDefault(true)
                     }
                     ?: true
-            val premium = premiumGate.isPremiumBlocking()
+            val premium = effectivePremiumGate.isPremiumBlocking()
             return shouldServeInternal(remoteEnabled, premium)
         }
 

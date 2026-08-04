@@ -1,6 +1,5 @@
 package com.wz.base.ads
 
-import com.wz.base.common.AllowAllPremiumGate
 import com.wz.base.remoteconfig.NoOpRemoteConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -13,7 +12,7 @@ import java.util.Optional
 class AdFlowGatewayTest {
     private fun createGateway(): AdFlowGateway =
         AdFlowGateway(
-            premiumGate = AllowAllPremiumGate(),
+            premiumGate = Optional.empty(),
             remoteConfig = Optional.of(NoOpRemoteConfig()),
             scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default),
         )
