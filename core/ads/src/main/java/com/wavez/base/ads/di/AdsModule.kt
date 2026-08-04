@@ -12,7 +12,7 @@ import dagger.hilt.components.SingletonComponent
  * `java.util.Optional<PremiumGate>` and supply their own fallback (typically
  * `AllowAllPremiumGate` from `:core:common`) at the point of use.
  *
- * This is required so a future `:billing` module can contribute its own concrete
+ * This is required so `:core:billing` can contribute its own concrete
  * `PremiumGate` binding without a `[Dagger/DuplicateBindings]` conflict against a default
  * bound here (see design spec §13 — `:ads` and `:billing` must never depend on each other, and
  * the shared touch point lives in `:core:common`).

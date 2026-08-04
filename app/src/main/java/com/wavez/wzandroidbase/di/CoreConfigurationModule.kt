@@ -31,6 +31,9 @@ object CoreConfigurationModule {
     @Singleton
     fun provideDataStoreConfig(): DataStoreConfig = DataStoreConfig("wz_android_base.preferences_pb")
 
+    // TODO: "showcase_premium_monthly" is a placeholder product ID, like
+    // provideNetworkConfig()'s baseUrl above — each consuming app must replace it with its own
+    // real subscription product ID configured in the Play Console.
     @Provides
     @Singleton
     fun provideBillingProductConfig(): BillingProductConfig = BillingProductConfig(

@@ -9,6 +9,7 @@ import com.src.billing_library.model.purchase.PurchaseRecord
 import com.src.billing_library.model.purchase.PurchaseUpdate
 import com.src.billing_library.model.purchase.PurchasedItem
 import com.wavez.base.common.DispatcherProvider
+import com.wavez.base.common.Logger
 import com.wavez.base.datastore.PreferencesStore
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -202,7 +203,14 @@ class EntitlementRepositoryImplTest {
             config = config,
             preferencesStore = PreferencesStore(dataStore),
             dispatcherProvider = dispatcherProvider,
+            logger = NoOpLogger,
         )
+    }
+
+    private object NoOpLogger : Logger {
+        override fun d(tag: String, message: String) = Unit
+        override fun w(tag: String, message: String) = Unit
+        override fun e(tag: String, message: String, throwable: Throwable?) = Unit
     }
 
     private companion object {
