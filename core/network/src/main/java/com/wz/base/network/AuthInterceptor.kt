@@ -1,6 +1,8 @@
 package com.wz.base.network
 
 import com.wz.base.common.Logger
+import com.wz.base.common.RefreshAuthenticator
+import com.wz.base.common.TokenProvider
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -79,10 +81,3 @@ class AuthInterceptor
             const val HTTP_UNAUTHORIZED = 401
         }
     }
-
-/**
- * Single-flight refresh used by [AuthInterceptor]. Implemented by the app/datastore layer.
- */
-interface RefreshAuthenticator {
-    suspend fun refresh(): Boolean
-}

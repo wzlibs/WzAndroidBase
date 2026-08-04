@@ -1,12 +1,12 @@
 package com.wz.base.network.di
 
 import com.wz.base.common.Logger
+import com.wz.base.common.RefreshAuthenticator
+import com.wz.base.common.TokenProvider
 import com.wz.base.network.AuthInterceptor
 import com.wz.base.network.ErrorMapper
 import com.wz.base.network.NetworkConfig
-import com.wz.base.network.RefreshAuthenticator
 import com.wz.base.network.SafeApiCaller
-import com.wz.base.network.TokenProvider
 import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
