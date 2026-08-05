@@ -24,7 +24,7 @@ SPRINT-002
 
 ### Status
 
-IN_REVIEW
+APPROVED
 
 ### Assignee
 
@@ -274,7 +274,10 @@ Gradle + docs:
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-002/review-001.md` (Review #1, 2026-08-05 12:05).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (26 test, đếm lại
+khớp báo cáo). RI-1 (Suggestion, mismatch package/thư mục `DatabaseModule` — pre-existing, ngoài
+phạm vi Task) Accepted. RI-2 (Minor, History thiếu bước chuyển trạng thái) Fixed ngay dưới đây.
 
 ---
 
@@ -289,6 +292,12 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
 
 READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 
