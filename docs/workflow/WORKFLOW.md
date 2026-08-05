@@ -7,6 +7,9 @@ phối hàng ngày) làm việc trên cùng một repo. Mục tiêu: mỗi sự 
 nhất, không lặp lại thông tin git đã tự quản lý, không có bước nào không thay đổi quyết định hay
 kết quả triển khai của Agent.
 
+Ba command chuẩn (`/architect`, `/developer`, `/techlead` — xem §9) là điểm vào duy nhất của
+workflow, không phụ thuộc prompt tự do bên ngoài để xác định vai trò hoặc giai đoạn.
+
 ---
 
 # 2. Roles
@@ -203,3 +206,30 @@ ban đầu sau khi hết Task (xem §5.1) — chỉ làm khi người dùng yêu
   không được viết lại lịch sử.
 - Không xoá file Task hoặc mục ADR đã ở trạng thái `DONE`/`ACCEPTED`.
 - Mọi quyết định kiến trúc mới phải được ghi vào `DECISIONS.md`.
+
+---
+
+# 9. Agent Commands
+
+Ba command là điểm vào (entry point) duy nhất của workflow — không phụ thuộc prompt tự do bên
+ngoài để xác định vai trò hoặc giai đoạn bắt đầu. Mỗi command chỉ xác định: vai trò nào được kích
+hoạt, và workflow bắt đầu/kết thúc ở đâu; toàn bộ quy tắc chi tiết (bao gồm ai tạo branch nào) vẫn
+nằm nguyên trong các mục ở trên, không lặp lại ở đây.
+
+## `/architect`
+
+Kích hoạt Planning Agent (§2.1), giai đoạn lập kế hoạch: từ khi nhận yêu cầu/tính năng mới, tạo
+Feature Branch (§5.1), phân tích/chia Task, cập nhật Backlog, tới khi giao Task đầu tiên cho
+Implementation Agent (chuyển `IN_PROGRESS`, §4). Dừng ngay sau khi giao việc.
+
+## `/developer`
+
+Kích hoạt Implementation Agent (§2.2), giai đoạn triển khai: từ khi xác định Task đang
+`IN_PROGRESS`, tự tạo Task Branch (§5.2), triển khai đúng Scope, tới khi hoàn thành, ghi Log và
+chuyển Task sang `IN_REVIEW` (§4, §6). Dừng ngay sau đó.
+
+## `/techlead`
+
+Kích hoạt Planning Agent (§2.1), giai đoạn review (§7) cho Task đang `IN_REVIEW`. Chưa đạt: Task
+quay về `IN_PROGRESS`, dừng. Đạt: merge Task Branch vào Feature Branch, Task chuyển `DONE`, giao
+Task tiếp theo (chuyển `IN_PROGRESS`, §4) cho Implementation Agent, dừng.
