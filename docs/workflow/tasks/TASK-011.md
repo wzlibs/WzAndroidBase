@@ -69,7 +69,7 @@ Thứ tự khuyến nghị: (1) xác nhận build xanh trước khi xoá gì, (2
 # Log
 
 ### 2026-08-05 — Implementation Agent — Implemented
-- Commit: (sẽ cập nhật sau khi commit) (branch `task-011-cleanup`)
+- Commit: 67d013d (branch `task-011-cleanup`)
 - Build: PASS (`./gradlew clean assembleDebug`)
 - Test: PASS (78 tests / 21 classes — toàn bộ test đã migrate vẫn chạy trong `app`);
   `./gradlew check` PASS
