@@ -310,7 +310,7 @@ refactor/task-001-app-prep
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+efffc46 — chore: prepare app gradle plugins for single-module migration (TASK-001)
 
 ## Build Result
 
