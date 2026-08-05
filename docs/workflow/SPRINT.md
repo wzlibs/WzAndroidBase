@@ -23,19 +23,19 @@ Implementation Agent:
 
 ## Sprint ID
 
-SPRINT-001
+SPRINT-002
 
 ## Name
 
-Multi-module → Single-module: Phân tích & chuẩn bị `app`
+Multi-module → Single-module: Wave 1 — migrate core infra độc lập
 
 ## Goal
 
-- Xác nhận dependency graph thực tế giữa 17 module Gradle và thứ tự migrate an toàn (không gây
-  duplicate-class conflict) — đã hoàn thành, ghi tại ADR-001 (`DECISIONS.md`) và TASK-001.
-- Chuẩn bị cấu hình Gradle của `app` (thêm convention plugin còn thiếu: `wz.android.room`,
-  `wz.kotlin.serialization`) để sẵn sàng nhận source từ các module khác ở các sprint sau —
-  **không di chuyển source code trong sprint này**.
+- Migrate `core:network`, `core:database`, `core:analytics`, `core:billing` (Wave 1, chỉ `app`
+  phụ thuộc trực tiếp) vào `app`, giữ nguyên hành vi (TASK-002).
+- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-003/004/005 (cũng thuộc Wave 1, độc lập
+  với TASK-002) chưa mở READY trong Sprint này — sẽ mở tuần tự sau khi TASK-002 DONE, trừ khi
+  người dùng yêu cầu mở song song nhiều Task độc lập.
 - Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
@@ -62,7 +62,7 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-TASK-001
+TASK-002
 
 Status
 
@@ -86,7 +86,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-| 1 | TASK-001 — Phân tích dependency graph + chuẩn bị Gradle cho `app` | READY | P0 |
+| 1 | TASK-002 — Migrate core infra độc lập (`core:network`, `core:database`, `core:analytics`, `core:billing`) | READY | P1 |
 
 ---
 
@@ -125,18 +125,19 @@ None
 
 # Sprint Notes
 
-- Sprint này chủ đích **chỉ chứa TASK-001** (chuẩn bị, không migrate source) để giữ đúng nguyên
-  tắc "chỉ task đầu tiên đủ điều kiện READY" và cho phép review độc lập trước khi mở rộng phạm vi.
-- Sau khi TASK-001 DONE, Planning Agent sẽ mở SPRINT-002 gồm các task migrate "wave 1"
-  (TASK-002, TASK-003, TASK-004, TASK-005 — các module chỉ còn `app` phụ thuộc trực tiếp hoặc chỉ
-  còn `app` + 1 module cùng wave phụ thuộc), theo đúng roadmap trong `BACKLOG.md`.
-- Rủi ro kỹ thuật xuyên suốt toàn bộ đợt refactor (áp dụng từ SPRINT-002 trở đi, đã ghi chi tiết
-  trong TASK-001 và ADR-001): mọi file dùng `R.xxx`/`*Binding` không qualify sẽ cần thêm import
-  tường minh (`com.wz.base.R`, `com.wz.base.databinding.XxxBinding`) sau khi module merge vào
-  `app`, vì R-class/ViewBinding-class theo namespace riêng của từng module hiện tại sẽ không còn.
+- **SPRINT-001 (COMPLETED 2026-08-05):** TASK-001 (chuẩn bị Gradle `app`) — DONE, merge commit
+  `c39d553`, PR-001 APPROVED/MERGED. Không có Task nào khác trong SPRINT-001.
+- Sprint này (SPRINT-002) mở đúng 1 Task (TASK-002) theo nguyên tắc "chỉ một Task READY tại một
+  thời điểm" ở BACKLOG.md, dù TASK-003/004/005 cũng đã đủ điều kiện (chỉ phụ thuộc TASK-001, nay
+  đã DONE). Có thể mở thêm nếu người dùng muốn triển khai song song nhiều Task độc lập.
+- Rủi ro kỹ thuật xuyên suốt toàn bộ đợt refactor từ Sprint này trở đi (ghi chi tiết trong
+  TASK-001 và ADR-001): mọi file dùng `R.xxx`/`*Binding` không qualify sẽ cần thêm import tường
+  minh (`com.wz.base.R`, `com.wz.base.databinding.XxxBinding`) sau khi module merge vào `app`.
+  TASK-002 không bị ảnh hưởng (4 module không có resource XML).
 - Blocker cần người dùng xác nhận (không tự suy đoán theo WORKFLOW.md §3): `docs/refactor/
   REFACTOR-INSTRUCTIONS.md` trỏ tới một bộ tài liệu/quy trình migrate khác (`docs/refactor/*`)
-  chưa tồn tại đầy đủ, xung đột tiềm ẩn với `docs/workflow/`. Xem Notes trong ADR-001.
+  chưa tồn tại đầy đủ, xung đột tiềm ẩn với `docs/workflow/`. Xem Notes trong ADR-001. Vẫn chưa có
+  phản hồi — giữ nguyên `docs/workflow/` làm nguồn chân lý.
 
 ---
 

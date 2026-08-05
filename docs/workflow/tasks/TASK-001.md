@@ -24,7 +24,7 @@ SPRINT-001
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -138,7 +138,7 @@ Dependency graph thực tế giữa các module (đã xác nhận bằng cách �
 
 | Module | Phụ thuộc project() | Bị phụ thuộc bởi (ngoài `app`) |
 |---|---|---|
-| `core:common` | — | ui, network, datastore, database, remote-config, analytics, update, ads, billing (9 module) |
+| `core:common` | — | ui, network, datastore, database, remote-config, analytics, update, ads, billing, feature:splash, feature:onboarding, feature:home, feature:settings (13 module) |
 | `core:designsystem` | — | ui |
 | `core:ui` | common, designsystem | feature:splash, onboarding, home, settings |
 | `core:network` | common | — |
@@ -374,7 +374,8 @@ không chặn merge, Planning Agent tự sửa trực tiếp trong bước cập
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `c39d553` vào `master`, 2026-08-05 11:05 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-001/merge-report.md`.
 
 ---
 
@@ -387,3 +388,5 @@ READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
 
 IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `c39d553`)

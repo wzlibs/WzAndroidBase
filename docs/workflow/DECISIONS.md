@@ -160,7 +160,8 @@ ACCEPTED
   cầu ban đầu.** Ràng buộc bắt buộc "không được để class/resource trùng nhau gây conflict" +
   "không xoá module ngay sau khi chuyển" buộc phải merge theo thứ tự **top-down**: module nào
   đang có **nhiều Gradle module khác phụ thuộc vào nó nhất phải merge SAU CÙNG**, không phải đầu
-  tiên. Cụ thể: `core:common` hiện bị 10 module khác phụ thuộc (kể cả `app`) — nếu merge trước,
+  tiên. Cụ thể: `core:common` hiện bị 13 module khác phụ thuộc trực tiếp (9 `core/*` + 4
+  `feature/*`), cộng `app` là 14 — nếu merge trước,
   các module chưa migrate (vd. `core:ui`) vẫn phải giữ nguyên `project(":core:common")`, khiến
   class của `common` vừa được compile trực tiếp trong `app` vừa lọt vào classpath của `app` theo
   đường transitively qua `core:ui` → trùng class, build vỡ. Thứ tự an toàn là: migrate trước các

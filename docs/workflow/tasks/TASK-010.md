@@ -42,7 +42,8 @@ migrate (Wave 4) — sau Task này, `app` không còn `project(...)` dependency 
 
 # Background
 
-`core:common` là module nền tảng bị nhiều module khác phụ thuộc nhất (9 module). Theo wave-plan
+`core:common` là module nền tảng bị nhiều module khác phụ thuộc nhất (13 module: 9 module
+`core/*` + 4 module `feature/*`, xem bảng đầy đủ ở TASK-001). Theo wave-plan
 TASK-001, chỉ an toàn migrate sau khi TẤT CẢ các module còn lại đã chuyển vào `app` — nếu không,
 sẽ xảy ra duplicate-class giữa source `common` vừa copy vào `app` và class `common` lọt vào
 transitively qua module chưa migrate. Tại thời điểm Task này bắt đầu (sau TASK-002, TASK-006,
