@@ -23,19 +23,20 @@ Implementation Agent:
 
 ## Sprint ID
 
-SPRINT-002
+SPRINT-003
 
 ## Name
 
-Multi-module → Single-module: Wave 1 — migrate core infra độc lập
+Multi-module → Single-module: Wave 1 — migrate `feature:onboarding` + `feature:home`
 
 ## Goal
 
-- Migrate `core:network`, `core:database`, `core:analytics`, `core:billing` (Wave 1, chỉ `app`
-  phụ thuộc trực tiếp) vào `app`, giữ nguyên hành vi (TASK-002).
-- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-003/004/005 (cũng thuộc Wave 1, độc lập
-  với TASK-002) chưa mở READY trong Sprint này — sẽ mở tuần tự sau khi TASK-002 DONE, trừ khi
-  người dùng yêu cầu mở song song nhiều Task độc lập.
+- Migrate `feature:onboarding` + `feature:home` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào
+  `app`, giữ nguyên luồng onboarding/home hiện tại (TASK-003).
+- Đây là Task migrate đầu tiên va chạm thật với rủi ro R-class/ViewBinding import (mô tả ở
+  TASK-001 mục 4) — dùng làm phép thử cho pattern sẽ lặp lại ở TASK-004/005.
+- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-004/005 (cũng thuộc Wave 1, độc lập với
+  TASK-003) chưa mở READY trong Sprint này.
 - Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
@@ -62,7 +63,7 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-TASK-002
+TASK-003
 
 Status
 
@@ -86,7 +87,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-| 1 | TASK-002 — Migrate core infra độc lập (`core:network`, `core:database`, `core:analytics`, `core:billing`) | READY | P1 |
+| 1 | TASK-003 — Migrate `feature:onboarding` + `feature:home` | READY | P1 |
 
 ---
 
@@ -126,17 +127,21 @@ None
 # Sprint Notes
 
 - **SPRINT-001 (COMPLETED 2026-08-05):** TASK-001 (chuẩn bị Gradle `app`) — DONE, merge commit
-  `c39d553`, PR-001 APPROVED/MERGED. Không có Task nào khác trong SPRINT-001.
-- Sprint này (SPRINT-002) mở đúng 1 Task (TASK-002) theo nguyên tắc "chỉ một Task READY tại một
-  thời điểm" ở BACKLOG.md, dù TASK-003/004/005 cũng đã đủ điều kiện (chỉ phụ thuộc TASK-001, nay
-  đã DONE). Có thể mở thêm nếu người dùng muốn triển khai song song nhiều Task độc lập.
-- Rủi ro kỹ thuật xuyên suốt toàn bộ đợt refactor từ Sprint này trở đi (ghi chi tiết trong
-  TASK-001 và ADR-001): mọi file dùng `R.xxx`/`*Binding` không qualify sẽ cần thêm import tường
-  minh (`com.wz.base.R`, `com.wz.base.databinding.XxxBinding`) sau khi module merge vào `app`.
-  TASK-002 không bị ảnh hưởng (4 module không có resource XML).
-- **Đã giải quyết (2026-08-05):** Blocker `docs/refactor/REFACTOR-INSTRUCTIONS.md` (trỏ tới quy
-  trình `docs/refactor/*` chưa từng tồn tại) — người dùng xác nhận xoá file. `docs/workflow/` là
-  nguồn chân lý duy nhất. Xem cập nhật Notes trong ADR-001.
+  `c39d553`, PR-001 APPROVED/MERGED.
+- **SPRINT-002 (COMPLETED 2026-08-05):** TASK-002 (migrate `core:network`/`database`/`analytics`/
+  `billing`) — DONE, merge commit `cf1f423`, PR-002 APPROVED/MERGED. 26 unit test PASS, không có
+  duplicate-class/unresolved-reference. Rủi ro còn treo (không chặn tiếp tục): smoke test thủ công
+  trên device chưa thực hiện được (môi trường CLI) — xem `merge-report.md` của PR-002.
+- Sprint này (SPRINT-003) mở đúng 1 Task (TASK-003) theo nguyên tắc "chỉ một Task READY tại một
+  thời điểm" ở BACKLOG.md, dù TASK-004/005 cũng đã đủ điều kiện (chỉ phụ thuộc TASK-001, nay đã
+  DONE). Có thể mở thêm nếu người dùng muốn triển khai song song nhiều Task độc lập.
+- Rủi ro kỹ thuật áp dụng **lần đầu tiên thật sự** ở Sprint này (đã ghi chi tiết trong TASK-001
+  mục 4 và ADR-001): `OnboardingActivity`/`OnboardingPagerAdapter`/`HomeActivity` dùng `R.xxx`/
+  `*Binding` không qualify — cần thêm `import com.wz.base.R` /
+  `import com.wz.base.databinding.XxxBinding` sau khi merge vào `app`. TASK-002 (Sprint trước)
+  không đụng rủi ro này vì 4 module đó không có resource XML.
+- Blocker `docs/refactor/REFACTOR-INSTRUCTIONS.md` đã giải quyết (xoá file, xem ADR-001 Notes) —
+  không còn blocker mở nào.
 
 ---
 
