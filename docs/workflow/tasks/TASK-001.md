@@ -24,7 +24,7 @@ SPRINT-001
 
 ### Status
 
-IN_REVIEW
+APPROVED
 
 ### Assignee
 
@@ -365,7 +365,10 @@ PASS — `./gradlew check` (BUILD SUCCESSFUL, 44s); `./gradlew testDebugUnitTest
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-001/review-001.md` (Review #1, 2026-08-05 11:01).
+Build (`clean assembleDebug`) và `check` verify độc lập bởi Planning Agent: PASS. 1 Review Item
+Minor (RI-1: sai lệch số liệu dependency của `core:common` trong bảng Implementation Notes) —
+không chặn merge, Planning Agent tự sửa trực tiếp trong bước cập nhật tài liệu sau merge.
 
 ---
 
@@ -382,3 +385,5 @@ TODO → READY (2026-08-05, Planning Agent)
 READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
