@@ -209,7 +209,7 @@ refactor/task-002-migrate-core-infra
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+7245078 — refactor: migrate core network/database/analytics/billing into app (TASK-002)
 
 ## Build Result
 
