@@ -13,11 +13,9 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
 
     override fun onCreateBinding(inflater: LayoutInflater): ActivityOnboardingBinding = ActivityOnboardingBinding.inflate(inflater)
 
-    override fun initView() {
-        binding.viewPager.adapter = OnboardingPagerAdapter(this)
-    }
-
     override fun initListener() {
+        binding.viewPager.adapter = OnboardingPagerAdapter(this)
+
         binding.btnSkip.setOnClickListener { viewModel.skip() }
 
         binding.btnNext.setOnClickListener {

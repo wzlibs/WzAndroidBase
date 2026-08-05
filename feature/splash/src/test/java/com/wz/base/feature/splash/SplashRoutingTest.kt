@@ -6,8 +6,8 @@ import org.junit.Test
 
 class SplashRoutingTest {
     @Test
-    fun `routes to onboarding when not onboarded`() {
-        assertEquals(NavTarget.Onboarding, resolveStartTarget(onboardingDone = false))
+    fun `routes to language selection when not onboarded`() {
+        assertEquals(NavTarget.LanguageSelection, resolveStartTarget(onboardingDone = false))
     }
 
     @Test

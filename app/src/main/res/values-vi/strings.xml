@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wz Base</string>
+
+    <string name="language_title">Chọn ngôn ngữ</string>
+    <string name="language_next">Tiếp theo</string>
+</resources>

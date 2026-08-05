@@ -22,7 +22,7 @@ class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.A
         com.wz.base.feature.settings.databinding.ActivitySettingsBinding
             .inflate(inflater)
 
-    override fun initView() {
+    override fun initListener() {
         binding.recyclerView.adapter = adapter
         viewModel.setAppVersion(appVersionName())
         refreshRows()

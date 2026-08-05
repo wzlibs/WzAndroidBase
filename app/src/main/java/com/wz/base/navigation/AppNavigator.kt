@@ -7,6 +7,7 @@ import com.wz.base.common.Navigator
 import com.wz.base.feature.home.HomeActivity
 import com.wz.base.feature.onboarding.OnboardingActivity
 import com.wz.base.feature.settings.SettingsActivity
+import com.wz.base.language.LanguageSelectionActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,13 +25,14 @@ class AppNavigator
         override fun navigate(target: NavTarget) {
             val intent =
                 when (target) {
+                    NavTarget.LanguageSelection -> Intent(context, LanguageSelectionActivity::class.java)
                     NavTarget.Onboarding -> Intent(context, OnboardingActivity::class.java)
                     NavTarget.Home -> Intent(context, HomeActivity::class.java)
                     NavTarget.Settings -> Intent(context, SettingsActivity::class.java)
                 }
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
             if (target != NavTarget.Settings) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }
             context.startActivity(intent)
         }

@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 /**
  * Entry activity. Shows a custom splash view while the splash interstitial loads (spec §5.5),
- * then routes to Onboarding/Home via [Navigator].
+ * then routes to LanguageSelection/Home via [Navigator].
  */
 @AndroidEntryPoint
 class SplashActivity : ComponentActivity() {

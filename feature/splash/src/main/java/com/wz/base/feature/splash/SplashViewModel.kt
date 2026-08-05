@@ -92,5 +92,8 @@ class SplashViewModel
 
 /**
  * Pure routing decision — extracted for unit testing.
+ *
+ * The language selection screen is part of the first-run flow: it shows only when onboarding has
+ * not been completed, then the user continues to Onboarding and finally Home.
  */
-internal fun resolveStartTarget(onboardingDone: Boolean): NavTarget = if (!onboardingDone) NavTarget.Onboarding else NavTarget.Home
+internal fun resolveStartTarget(onboardingDone: Boolean): NavTarget = if (!onboardingDone) NavTarget.LanguageSelection else NavTarget.Home

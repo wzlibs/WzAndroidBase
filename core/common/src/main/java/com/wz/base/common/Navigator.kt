@@ -4,6 +4,9 @@ package com.wz.base.common
  * Navigation targets the app can route to. Implemented in `:app` via a [Navigator].
  */
 sealed interface NavTarget {
+    /** First-launch language selection, shown before onboarding. */
+    data object LanguageSelection : NavTarget
+
     /** First-launch onboarding. */
     data object Onboarding : NavTarget
 

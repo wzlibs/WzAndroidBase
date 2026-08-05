@@ -112,3 +112,14 @@ Ghi chú AGP 9: `CommonExtension` member bị `@HiddenInDefinition` — conventi
 
 - Remote: `origin` = `git@github.com:wzlibs/WzAndroidBase.git`, nhánh `master`.
 - Submodule `billing-library/` đã gỡ khỏi git (thay bằng dependency JitPack).
+
+## Thay đổi sau base v1
+
+### Luồng startup bổ sung màn chọn ngôn ngữ (2026-08-05)
+- Luồng mới: `Splash → (chưa onboard) → LanguageSelection → Onboarding → Home`; đã onboard → `Splash → Home`.
+- `NavTarget.LanguageSelection` (core:common) + mapping trong `AppNavigator`.
+- Màn `LanguageSelectionActivity`/`LanguageSelectionViewModel` đặt trong `:app` (`com.wz.base.language`), theo định hướng gom dần code về `:app`.
+- **Data-driven**: màn chọn ngôn ngữ render từ `LanguageCatalog.languages` (`Language(code, label)`). Người kế thừa base chỉ cần sửa list này là chạy được, không viết lại UI. UI: header title + nút Next, RecyclerView item có nhãn, chọn 1 → Next → persist `locale_tag` + navigate Onboarding.
+- Lựa chọn mặc định: item đầu list (System); áp qua `LocaleDelegate.apply` + `SettingsRepository`.
+- Routing dùng `onboarding_done` làm cổng (không thêm cờ riêng) — user cũ đã onboard không bị hỏi lại.
+- `:app` gom luôn các fragment placeholder của Home thành 1 màn đơn (không tab/BottomNav): `HomeActivity` chỉ còn toolbar + Settings.
