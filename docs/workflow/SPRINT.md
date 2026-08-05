@@ -134,10 +134,9 @@ None
   TASK-001 và ADR-001): mọi file dùng `R.xxx`/`*Binding` không qualify sẽ cần thêm import tường
   minh (`com.wz.base.R`, `com.wz.base.databinding.XxxBinding`) sau khi module merge vào `app`.
   TASK-002 không bị ảnh hưởng (4 module không có resource XML).
-- Blocker cần người dùng xác nhận (không tự suy đoán theo WORKFLOW.md §3): `docs/refactor/
-  REFACTOR-INSTRUCTIONS.md` trỏ tới một bộ tài liệu/quy trình migrate khác (`docs/refactor/*`)
-  chưa tồn tại đầy đủ, xung đột tiềm ẩn với `docs/workflow/`. Xem Notes trong ADR-001. Vẫn chưa có
-  phản hồi — giữ nguyên `docs/workflow/` làm nguồn chân lý.
+- **Đã giải quyết (2026-08-05):** Blocker `docs/refactor/REFACTOR-INSTRUCTIONS.md` (trỏ tới quy
+  trình `docs/refactor/*` chưa từng tồn tại) — người dùng xác nhận xoá file. `docs/workflow/` là
+  nguồn chân lý duy nhất. Xem cập nhật Notes trong ADR-001.
 
 ---
 

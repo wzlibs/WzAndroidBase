@@ -238,14 +238,14 @@ Chưa có (đợt refactor chưa bắt đầu triển khai; PR sẽ được li�
   (xem `docs/PROJECT_STATUS.md`). Vì vậy backlog của đợt này **không có task "migrate
   billing-library"** — chỉ có task migrate `core/billing` (module Gradle thật sự tồn tại, dùng
   `billing_library` như một thư viện ngoài, không đổi).
-- Phát hiện `docs/refactor/REFACTOR-INSTRUCTIONS.md` trỏ tới một bộ tài liệu khác
+- ~~Phát hiện `docs/refactor/REFACTOR-INSTRUCTIONS.md` trỏ tới một bộ tài liệu khác
   (`docs/refactor/00-current-architecture.md`, `01-target-architecture.md`,
   `02-migration-plan.md`, `PROGRESS.md`, `docs/refactor/tasks/`) mô tả cùng mục tiêu migrate
-  nhưng dùng quy trình/thư mục khác với `docs/workflow/`. Các file đó **chưa tồn tại** (chỉ có
-  `REFACTOR-INSTRUCTIONS.md`). Theo WORKFLOW.md §3, khi tài liệu mâu thuẫn Agent phải dừng và báo
-  cáo thay vì tự suy đoán — mục này được báo cáo lại cho người dùng quyết định giữ/xoá
-  `docs/refactor/REFACTOR-INSTRUCTIONS.md` để tránh 2 quy trình song song. `docs/workflow/` được
-  dùng làm nguồn chân lý duy nhất cho đợt refactor này theo đúng yêu cầu đã nhận.
+  nhưng dùng quy trình/thư mục khác với `docs/workflow/`. Các file đó chưa tồn tại (chỉ có
+  `REFACTOR-INSTRUCTIONS.md`).~~ **Đã giải quyết (2026-08-05):** người dùng xác nhận xoá
+  `docs/refactor/REFACTOR-INSTRUCTIONS.md` (không có tài liệu nào khác trong `docs/refactor/`
+  từng được tạo, thư mục đã trống sau khi xoá). `docs/workflow/` là nguồn chân lý duy nhất cho
+  toàn bộ đợt refactor — không còn quy trình song song nào khác trong repo.
 
 ### Điều kiện xem xét lại quyết định
 
