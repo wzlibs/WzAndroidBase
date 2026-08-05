@@ -182,7 +182,7 @@ refactor/task-004-migrate-settings
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+229f1a0 — refactor: migrate feature settings into app (TASK-004)
 
 ## Build Result
 
