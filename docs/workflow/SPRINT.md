@@ -27,17 +27,16 @@ SPRINT-001
 
 ## Name
 
-Initial Project Setup
+Multi-module → Single-module: Phân tích & chuẩn bị `app`
 
 ## Goal
 
-Mục tiêu của Sprint.
-
-Ví dụ:
-
-- Chuyển toàn bộ module common vào app.
-- Đảm bảo project vẫn build thành công.
-- Không thay đổi hành vi ứng dụng.
+- Xác nhận dependency graph thực tế giữa 17 module Gradle và thứ tự migrate an toàn (không gây
+  duplicate-class conflict) — đã hoàn thành, ghi tại ADR-001 (`DECISIONS.md`) và TASK-001.
+- Chuẩn bị cấu hình Gradle của `app` (thêm convention plugin còn thiếu: `wz.android.room`,
+  `wz.kotlin.serialization`) để sẵn sàng nhận source từ các module khác ở các sprint sau —
+  **không di chuyển source code trong sprint này**.
+- Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
 
@@ -63,11 +62,11 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-None
+TASK-001
 
 Status
 
-None
+READY
 
 Owner
 
@@ -75,7 +74,7 @@ Implementation Agent
 
 Branch
 
-None
+None (chưa tạo — tạo khi Task chuyển IN_PROGRESS)
 
 Pull Request
 
@@ -87,8 +86,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-
-Chưa có Task.
+| 1 | TASK-001 — Phân tích dependency graph + chuẩn bị Gradle cho `app` | READY | P0 |
 
 ---
 
@@ -96,7 +94,7 @@ Chưa có Task.
 
 ## Total Tasks
 
-0
+1
 
 ## Completed
 
@@ -104,7 +102,7 @@ Chưa có Task.
 
 ## Remaining
 
-0
+1
 
 ---
 
@@ -127,14 +125,18 @@ None
 
 # Sprint Notes
 
-Planning Agent có thể ghi:
-
-- Mục tiêu Sprint.
-- Các lưu ý triển khai.
-- Rủi ro.
-- Những điểm cần theo dõi.
-
-Hiện chưa có ghi chú.
+- Sprint này chủ đích **chỉ chứa TASK-001** (chuẩn bị, không migrate source) để giữ đúng nguyên
+  tắc "chỉ task đầu tiên đủ điều kiện READY" và cho phép review độc lập trước khi mở rộng phạm vi.
+- Sau khi TASK-001 DONE, Planning Agent sẽ mở SPRINT-002 gồm các task migrate "wave 1"
+  (TASK-002, TASK-003, TASK-004, TASK-005 — các module chỉ còn `app` phụ thuộc trực tiếp hoặc chỉ
+  còn `app` + 1 module cùng wave phụ thuộc), theo đúng roadmap trong `BACKLOG.md`.
+- Rủi ro kỹ thuật xuyên suốt toàn bộ đợt refactor (áp dụng từ SPRINT-002 trở đi, đã ghi chi tiết
+  trong TASK-001 và ADR-001): mọi file dùng `R.xxx`/`*Binding` không qualify sẽ cần thêm import
+  tường minh (`com.wz.base.R`, `com.wz.base.databinding.XxxBinding`) sau khi module merge vào
+  `app`, vì R-class/ViewBinding-class theo namespace riêng của từng module hiện tại sẽ không còn.
+- Blocker cần người dùng xác nhận (không tự suy đoán theo WORKFLOW.md §3): `docs/refactor/
+  REFACTOR-INSTRUCTIONS.md` trỏ tới một bộ tài liệu/quy trình migrate khác (`docs/refactor/*`)
+  chưa tồn tại đầy đủ, xung đột tiềm ẩn với `docs/workflow/`. Xem Notes trong ADR-001.
 
 ---
 
