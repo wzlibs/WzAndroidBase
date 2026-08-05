@@ -37,4 +37,6 @@
     <string name="settings_update_message">A new version (%1$s) is available.</string>
     <string name="settings_update_now">Update</string>
     <string name="settings_logout">Log out</string>
+
+    <string name="splash_logo_desc" translatable="false">App logo</string>
 </resources>

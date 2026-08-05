@@ -57,7 +57,6 @@ dependencies {
     implementation(project(":core:ads"))
     implementation(project(":core:remote-config"))
     implementation(project(":core:update"))
-    implementation(project(":feature:splash"))
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.material)
@@ -69,6 +68,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.viewpager2)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.adflow.admob)
 
     implementation(libs.retrofit.core)

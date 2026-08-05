@@ -24,7 +24,7 @@ SPRINT-005
 
 ### Status
 
-READY
+APPROVED
 
 ### Assignee
 
@@ -203,11 +203,89 @@ Revert PR-005; khôi phục `implementation(project(":feature:splash"))` và rev
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 14:00:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 14:40:00 (UTC+7)
+
+## Branch
+
+refactor/task-005-migrate-splash
+
+## Commit
+
+19e385a — refactor: migrate feature splash (launcher) into app (TASK-005)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 15s)
+
+## Test Result
+
+PASS — `./gradlew :app:testDebugUnitTest` (42 tests: 8 splash mới [6 SplashViewModel + 2
+SplashRouting], cộng 34 test trước đó); `./gradlew check` PASS; `./gradlew testDebugUnitTest
+ktlintCheck detekt` PASS.
+
+## Files Changed
+
+Source di chuyển (2 file, `git mv`):
+
+- `app/src/main/java/com/wz/base/feature/splash/{SplashActivity,SplashViewModel}.kt`
+
+Test di chuyển (3 file, `git mv`):
+
+- `app/src/test/java/com/wz/base/feature/splash/{FakeAdGateway,SplashRoutingTest,SplashViewModelTest}.kt`
+
+Resource di chuyển (2 file, `git mv`):
+
+- `app/src/main/res/drawable/ic_splash_logo.xml`
+- `app/src/main/res/layout/activity_splash.xml`
+
+Sửa import ViewBinding (1 file — theo pattern TASK-001 mục 4):
+
+- `SplashActivity.kt`: đổi `com.wz.base.feature.splash.databinding.ActivitySplashBinding` →
+  `com.wz.base.databinding.ActivitySplashBinding`. `SplashViewModel.kt` không dùng resource → không
+  đổi.
+
+Manifest + strings + Gradle:
+
+- `app/src/main/AndroidManifest.xml`: thêm `SplashActivity` làm **launcher activity**
+  (`MAIN`/`LAUNCHER` intent-filter, `exported="true"`). Sau khi verify merged manifest: **đúng 1**
+  launcher activity duy nhất.
+- `app/src/main/res/values/strings.xml`: **dedupe `app_name`** (giữ bản sẵn có của `app` = "Wz
+  Base", không thêm lại từ splash); thêm `splash_logo_desc` với `translatable="false"` (splash
+  không có `values-vi`, xử lý `MissingTranslation` theo pattern TASK-003).
+- `app/build.gradle.kts`: xoá `implementation(project(":feature:splash"))`; thêm
+  `libs.androidx.core.splashscreen` (app chưa khai). Giữ nguyên `project(":core:ads")` (chưa
+  migrate, thuộc TASK-008).
+- `docs/workflow/tasks/TASK-005.md` — Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-005/PR-005.md` — tạo mới.
+
+## Implementation Notes
+
+- Module `feature/splash` cũ còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts` không
+  đổi.
+- Đã kiểm tra merged manifest (`:app:processDebugMainManifest`): chỉ có 1 activity khai
+  `MAIN`/`LAUNCHER` — không có 2 launcher, không crash "no launcher".
+- Timing splash/ad (5-8s) không đụng — logic nằm nguyên trong `SplashViewModel` (chỉ đổi vị trí
+  file, không đổi nội dung).
+- Smoke test thủ công bắt buộc (cài app mới, mở từ launcher, kiểm tra timing/navigate) **không
+  chạy được trong CLI** — đề nghị Planning Agent/người dùng thực hiện theo mục Verification trước
+  khi merge (đây là launcher activity, rủi ro cao nhất toàn đợt).
+
 ---
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-005/review-001.md` (Review #1, 2026-08-05 12:10).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (42 test). **Smoke
+test thủ công bắt buộc đã thực hiện trực tiếp trên device thật** (`7DXK6H95X85PJ7FM`): cài mới
+(`pm clear`), mở từ launcher, xác nhận đúng 1 launcher activity, routing đúng
+(Splash → chờ ≥5s → LanguageSelection do chưa onboard), không crash, `app_name` dedupe đúng. RI-1
+(Suggestion, quy trình test cần `pm clear` do `allowBackup="true"` — không phải lỗi code) Accepted.
 
 ---
 
@@ -222,3 +300,9 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED, smoke test thực hiện trên device thật)
