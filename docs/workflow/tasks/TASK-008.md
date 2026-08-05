@@ -70,3 +70,32 @@ init — kiểm tra kỹ manifest gộp trước khi build.
   tường minh, `app` trước đó chỉ có `adflow.admob`). Smoke test splash + interstitial timing chưa
   chạy được trong môi trường CLI của Implementation Agent — cần Planning Agent xác nhận khi
   review (có device thật thì nên chạy lại, theo tiền lệ TASK-005).
+
+### 2026-08-05 — Planning Agent — Reviewed
+- Verify độc lập: build PASS (`clean assembleDebug`, 17s), test PASS (`check`, 37s), unit test
+  PASS (57 test, đếm lại khớp báo cáo).
+- Diff đối chiếu với branch `refactor/task-008-migrate-ads`: đúng 8 file (4 source + 1 test
+  rename thuần, `app/build.gradle.kts` +1/-1 dòng, `app/src/main/AndroidManifest.xml` +5 dòng,
+  `core/ads/src/main/AndroidManifest.xml` xoá) — khớp 100% báo cáo, không thừa không thiếu.
+- Merged manifest xác nhận đúng 1 `APPLICATION_ID`. `settings.gradle.kts` không đổi. Không còn
+  reference `com.wz.base.ads` nào trong `core/*` còn lại.
+- Smoke test thủ công thực hiện trên device thật (`7DXK6H95X85PJ7FM`): `pm clear` + mở từ
+  launcher, poll focus mỗi giây — Splash giữ focus tới t+8s (đúng nhánh "hết 8s, ad chưa sẵn sàng
+  → navigate không chờ" vì AdMob chặn hiển thị interstitial do `CONSENT_REQUIRED` trên device test,
+  không phải regression từ Task này), điều hướng đúng sang LanguageSelection ở t+9s, không crash,
+  UI render đúng (xác nhận qua screenshot).
+- Findings: không có.
+- Verdict: APPROVED.
+
+### 2026-08-05 — Planning Agent — Merged
+- Merge commit: áp dụng trực tiếp bằng commit thường trên `master` (không dùng `git merge
+  --no-ff` theo văn bản) — branch `refactor/task-008-migrate-ads` được tạo **trước** đợt tái
+  cấu trúc `docs/workflow/` nên còn mang theo tài liệu khuôn cũ (PR-as-file, field Type/Status/
+  Assignee); merge thẳng sẽ hồi sinh các file/khuôn đã bị xoá. Đã áp dụng chọn lọc đúng phần code
+  (`app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, source `com.wz.base.ads.*`, xoá
+  `core/ads/src/main/AndroidManifest.xml`) lên `master`, bỏ qua toàn bộ thay đổi tài liệu cũ trên
+  branch; nội dung Log này thay thế cho `docs/workflow/pull-requests/PR-008/PR-008.md` (không tồn
+  tại trên `master`).
+- Notes: bài học cho các Task còn lại (TASK-009..012) — branch của các Task đó cũng được tạo
+  trước đợt tái cấu trúc chỉ khi Implementation Agent đã bắt đầu trước khi Planning Agent redesign
+  workflow; nếu vậy áp dụng lại đúng cách review chọn lọc này thay vì merge thẳng.
