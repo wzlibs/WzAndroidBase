@@ -51,8 +51,6 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:remote-config"))
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.material)

@@ -64,4 +64,26 @@ style hoặc thiếu attribute; so sánh side-by-side với bản trước migra
 
 # Log
 
-_(chưa có mục nào)_
+### 2026-08-05 — Implementation Agent — Implemented
+- Commit: (sẽ cập nhật sau khi commit) (branch `refactor/task-009-migrate-remote-config-designsystem`)
+- Build: PASS (`./gradlew clean assembleDebug`)
+- Test: PASS (62 tests — 5 NoOpRemoteConfig mới, cộng 57 trước đó; `./gradlew check`, ktlint,
+  detekt đều PASS)
+- Notes:
+  - Di chuyển `core:remote-config` (2 main + 1 test) và toàn bộ resource `core:designsystem`
+    (7 file: colors/dimens/themes/values-night + 3 layout view_*) bằng `git mv`, giữ nguyên nội
+    dung.
+  - 4 string designsystem (`wz_loading`/`wz_empty`/`wz_error`/`wz_retry`) merge vào app
+    `values/strings.xml` với `translatable="false"` (module không có `values-vi`, tránh lint
+    `MissingTranslation` — pattern TASK-003/005).
+  - **Sửa import bắt buộc:** `LoadingDialog.kt` (đã ở app từ TASK-006) import
+    `com.wz.base.designsystem.R` → đổi thành `com.wz.base.R` vì R-class của designsystem không còn
+    tồn tại sau khi resource merge vào app (rủi ro R-class, TASK-001 §4).
+  - `app/build.gradle.kts`: xoá `project(":core:designsystem")`, `project(":core:remote-config")`.
+    `material`/`appcompat` đã có sẵn ở app; coroutines-core qua `kotlinx-coroutines-android`.
+  - Không có resource nào trùng tên với app hiện có (đã so sánh colors/dimens/strings/layout).
+  - Không còn module/core nào khác reference `com.wz.base.designsystem.R` hoặc
+    `com.wz.base.remoteconfig` (đã grep).
+  - 2 module cũ còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts` không đổi.
+  - Smoke test thủ công (theme sáng/tối toàn app) không chạy được trong CLI — cần xác nhận trên
+    device/emulator.
