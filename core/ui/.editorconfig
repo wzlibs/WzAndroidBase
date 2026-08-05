@@ -1,4 +1,0 @@
-root = true
-
-[*]
-ktlint_standard_backing-property-naming = disabled

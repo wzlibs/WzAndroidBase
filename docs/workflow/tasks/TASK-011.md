@@ -68,4 +68,58 @@ Thứ tự khuyến nghị: (1) xác nhận build xanh trước khi xoá gì, (2
 
 # Log
 
-_(chưa có mục nào)_
+### 2026-08-05 — Implementation Agent — Implemented
+- Commit: 67d013d (branch `task-011-cleanup`)
+- Build: PASS (`./gradlew clean assembleDebug`)
+- Test: PASS (78 tests / 21 classes — toàn bộ test đã migrate vẫn chạy trong `app`);
+  `./gradlew check` PASS
+- `bundleRelease`: PASS (R8/minify OK — 1m46s)
+- `grep -rn "project(\":core\|project(\":feature" --include=build.gradle.kts .`: rỗng
+- Notes:
+  - Xoá toàn bộ 15 module cũ (`core/*` 11 + `feature/*` 4) bằng `git rm -r` (chỉ còn các file
+    `build.gradle.kts` rỗng + `core/ui/.editorconfig`); xoá luôn thư mục rỗng `core/`/`feature/`.
+  - `settings.gradle.kts`: xoá 15 dòng `include(...)`, chỉ còn `include(":app")`.
+  - Version catalog (`gradle/libs.versions.toml`): xoá 10 alias library không còn reference
+    (`androidx-navigation-fragment-ktx`, `androidx-navigation-ui-ktx`, `kotlinx-serialization-json`,
+    `androidx-room-runtime`, `androidx-room-ktx`, `androidx-room-compiler`, `hilt-android`,
+    `hilt-compiler`, `hilt-android-testing`, `androidx-test-runner`), 2 version (`navigation`,
+    `kotlinxSerializationJson`) và 1 plugin alias (`kotlin-android`). Giữ `android-library` (root
+    `build.gradle.kts` còn `apply false`).
+  - **`wz.android.library` plugin đã XOÁ:** không còn consumer sau cleanup; xoá
+    `WzAndroidLibraryConventionPlugin.kt` + đăng ký `androidLibrary`. Quyết định ghi vào ADR-001
+    (cập nhật, không tạo ADR mới). `build-logic` giữ nguyên.
+  - `docs/PROJECT_STATUS.md`: ghi nhận hoàn tất migrate single-module (header trạng thái mới + lưu
+    ý module mô tả trong file là lịch sử).
+  - Build/test/bundleRelease đều xanh sau từng bước xoá (tuân theo thứ tự khuyến nghị trong Task).
+  - Smoke test thủ công toàn diện không chạy được trong CLI — cần Planning Agent/người dùng xác
+    nhận trên device/emulator.
+
+### 2026-08-05 — Planning Agent — Reviewed
+- Verify độc lập: `clean assembleDebug` PASS (14s), `testDebugUnitTest` PASS, `check` PASS (31s,
+  ktlint/detekt/lint đều xanh), `bundleRelease` PASS (1m11s, AAB 9.5 MB — không phình bất thường).
+- `grep -rn "project(\":core\|project(\":feature" --include=build.gradle.kts .`: rỗng (xác nhận
+  lại độc lập, khớp báo cáo).
+- `ls core feature`: cả hai thư mục không còn tồn tại trên đĩa.
+- Diff đối chiếu `master...task-011-cleanup` (24 file): khớp 100% báo cáo — xoá 15
+  `build.gradle.kts` module cũ + `core/ui/.editorconfig`, `build-logic/convention/build.gradle.kts`
+  bỏ đăng ký `androidLibrary`, xoá `WzAndroidLibraryConventionPlugin.kt`, `settings.gradle.kts` chỉ
+  còn `include(":app")`, `gradle/libs.versions.toml` xoá đúng 10 alias + 2 version + 1 plugin alias
+  không còn reference trong `app/build.gradle.kts` (xác nhận lại bằng `grep -n "libs\." app/build.gradle.kts`).
+  `docs/workflow/DECISIONS.md` (ADR-001) đã ghi rõ quyết định xoá `wz.android.library`, giữ
+  `build-logic`.
+- `docs/PROJECT_STATUS.md`: đã cập nhật trạng thái kiến trúc SINGLE-MODULE + lưu ý mô tả module cũ
+  trong file là lịch sử.
+- Smoke test thủ công trên device thật (`7DXK6H95X85PJ7FM`): `installDebug` + `pm clear` + launch
+  từ launcher. Splash giữ ổn định, chuyển đúng sang LanguageSelectionActivity trong vòng 1s (không
+  có quảng cáo/độ trễ splash ở lần chạy này — phù hợp vì đây không phải Task đổi logic runtime),
+  không crash. Kiểm tra `logcat -b crash` rỗng, không có log `FATAL EXCEPTION` nào của
+  `com.wz.base` trong log lỗi (chỉ có noise từ SDK quảng cáo, không liên quan).
+- Findings: không có.
+- Verdict: APPROVED.
+
+### 2026-08-05 — Planning Agent — Merged
+- Merge commit: `git merge --no-ff` vào nhánh hiện tại (branch không có xung đột với cấu trúc
+  workflow hiện hành — merge trực tiếp bình thường).
+- Notes: Hoàn tất xoá toàn bộ 15 module Gradle cũ khỏi working tree (lịch sử vẫn còn trong git).
+  Repo giờ là single-module thực sự (`settings.gradle.kts` chỉ `include(":app")`). TASK-012 (kiểm
+  tra toàn diện cuối cùng) là Task duy nhất còn lại trong Backlog.

@@ -33,18 +33,3 @@ dependencyResolutionManagement {
 rootProject.name = "WzBaseProject"
 
 include(":app")
-include(":core:common")
-include(":core:designsystem")
-include(":core:ui")
-include(":core:network")
-include(":core:datastore")
-include(":core:database")
-include(":core:ads")
-include(":core:billing")
-include(":core:remote-config")
-include(":core:analytics")
-include(":core:update")
-include(":feature:splash")
-include(":feature:onboarding")
-include(":feature:home")
-include(":feature:settings")

@@ -1,6 +1,18 @@
 # WzAndroidBase — Project Status
 
-_Cập nhật lần cuối: 2026-08-04. File này là điểm bắt đầu cho phiên làm việc tiếp theo — đọc file này trước khi làm gì khác._
+_Cập nhật lần cuối: 2026-08-05. File này là điểm bắt đầu cho phiên làm việc tiếp theo — đọc file này trước khi làm gì khác._
+
+## Trạng thái kiến trúc hiện tại: SINGLE-MODULE
+
+**2026-08-05: Đã hoàn tất đợt refactor multi-module → single-module (`app`).** Toàn bộ source của 15
+module cũ (`core/*`, `feature/*`) đã được migrate vào `app/src/main/java/com/wz/base/...` theo
+ADR-001 (`docs/workflow/DECISIONS.md`). Các module Gradle cũ đã bị xoá khỏi repo và
+`settings.gradle.kts` chỉ còn `include(":app")`. Xem chi tiết workflow/backlog ở `docs/workflow/`
+(TASK-001 → TASK-011).
+
+Lưu ý khi đọc các mục bên dưới: nội dung mô tả theo module (`:core:common`, `:feature:splash`, ...)
+là lịch sử — code thực tế giờ nằm trong `app` theo đúng package name cũ
+(`com.wz.base.common`, `com.wz.base.feature.splash`, ...).
 
 ## Nguồn chân lý duy nhất
 

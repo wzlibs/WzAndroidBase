@@ -159,15 +159,18 @@ ACCEPTED
   module chỉ còn duy nhất `app` phụ thuộc (feature/* độc lập, core infra không ai dùng), sau đó
   các module chỉ còn `app` phụ thuộc *sau khi* các dependent của nó đã migrate, và merge
   `core:common`/`core:designsystem` sau cùng. Chi tiết wave-plan đầy đủ nằm trong TASK-001.
-- Giữ lại `build-logic` và toàn bộ convention plugin hiện có (`wz.android.library`,
-  `wz.android.application`, `wz.android.hilt`, `wz.android.room`, `wz.kotlin.serialization`).
-  Các plugin này chuẩn hoá compileSdk/minSdk/compileOptions/Hilt/Room/Serialization và **vẫn hữu
-  ích cho một module đơn** — không tồn tại chỉ để phục vụ multi-module. `app` sẽ áp dụng thêm
-  `wz.android.room` và `wz.kotlin.serialization` (hiện chỉ `core:database`/`core:network` dùng).
-  Riêng plugin `wz.android.library` sẽ không còn consumer nào sau khi migrate xong (không còn
-  module `library` nào ngoài `app` là `application`) — **không xoá ngay**; đánh giá xoá đăng ký
-  plugin này (không phải xoá `build-logic`) ở task cleanup cuối cùng nếu xác nhận chắc chắn không
-  cần cho module mới nào trong tương lai gần.
+- Giữ lại `build-logic` và toàn bộ convention plugin hiện có (`wz.android.application`,
+  `wz.android.hilt`, `wz.android.room`, `wz.kotlin.serialization`). Các plugin này chuẩn hoá
+  compileSdk/minSdk/compileOptions/Hilt/Room/Serialization và **vẫn hữu ích cho một module đơn** —
+  không tồn tại chỉ để phục vụ multi-module. `app` áp dụng thêm `wz.android.room` và
+  `wz.kotlin.serialization` (trước đây chỉ `core:database`/`core:network` dùng).
+- **Plugin `wz.android.library` đã bị XOÁ (TASK-011):** sau khi toàn bộ module `library` đã migrate
+  vào `app` (chỉ còn `app` là `application`), plugin này không còn consumer nào. Đã xoá
+  `WzAndroidLibraryConventionPlugin.kt` + đăng ký `androidLibrary` trong
+  `build-logic/convention/build.gradle.kts`. `build-logic` giữ nguyên (vẫn cần cho các convention
+  plugin còn lại). Không xoá version catalog alias `android-library` (plugin AGP) vì root
+  `build.gradle.kts` còn `alias(libs.plugins.android.library) apply false` — nếu sau này cần tách
+  module library, khôi phục lại bằng cách tái tạo plugin từ lịch sử git.
 - Chỉ xoá module cũ (thư mục + entry `settings.gradle.kts` + dependency `project(...)`) trong
   task cleanup cuối cùng, sau khi toàn bộ source đã migrate và build/test toàn project xanh.
 - Không đổi `applicationId`, package public bên ngoài (`com.wz.base` namespace của `app`), UI,
