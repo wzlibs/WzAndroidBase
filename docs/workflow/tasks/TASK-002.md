@@ -24,7 +24,7 @@ SPRINT-002
 
 ### Status
 
-READY
+IN_REVIEW
 
 ### Assignee
 
@@ -195,6 +195,81 @@ module hoạt động bình thường.
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 11:20:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 11:50:00 (UTC+7)
+
+## Branch
+
+refactor/task-002-migrate-core-infra
+
+## Commit
+
+(sẽ cập nhật sau khi commit)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 22s)
+
+## Test Result
+
+PASS — `./gradlew :app:testDebugUnitTest` (26 tests: 8 network ErrorMapper + 3 SafeApiCaller, 4 database, 1 analytics, 8 billing, 2 app LanguageSelection); `./gradlew check` PASS; `./gradlew testDebugUnitTest ktlintCheck detekt` PASS.
+
+## Files Changed
+
+Main source (12 file, `git mv` từ module cũ sang `app`):
+
+- `app/src/main/java/com/wz/base/network/{ApiResponse,AuthInterceptor,ErrorMapper,NetworkConfig,SafeApiCaller}.kt`
+- `app/src/main/java/com/wz/base/network/di/NetworkModule.kt`
+- `app/src/main/java/com/wz/base/database/{AppDatabase,CacheRepository,UserProfile}.kt`
+- `app/src/main/java/com/wz/base/database/di/DatabaseModule.kt`
+- `app/src/main/java/com/wz/base/analytics/{AnalyticsTracker}.kt` + `di/AnalyticsOptionalModule.kt`
+- `app/src/main/java/com/wz/base/billing/{BillingProductConfig,EntitlementRepository,EntitlementRepositoryImpl,EntitlementState}.kt`
+- `app/src/main/java/com/wz/base/billing/di/BillingModule.kt`
+
+Test source (7 file):
+
+- `app/src/test/java/com/wz/base/network/{ErrorMapperTest,SafeApiCallerTest}.kt`
+- `app/src/test/java/com/wz/base/database/DefaultCacheRepositoryTest.kt`
+- `app/src/test/java/com/wz/base/analytics/NoOpAnalyticsTrackerTest.kt`
+- `app/src/test/java/com/wz/base/billing/{EntitlementRepositoryImplTest,FakeBillingLibrary}.kt`
+
+Gradle + docs:
+
+- `app/build.gradle.kts` — xoá 4 dòng `implementation(project(":core:{network,database,analytics,billing}"))`; thêm `retrofit-core`, `retrofit-converter-kotlinx-serialization`, `okhttp-core`, `okhttp-logging-interceptor`, `kotlinx-coroutines-android`, `billing-library` (implementation); `okhttp-mockwebserver`, `androidx-room-testing` (testImplementation).
+- `docs/workflow/tasks/TASK-002.md` — Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-002/PR-002.md` — tạo mới.
+
+## Implementation Notes
+
+- Toàn bộ file di chuyển bằng `git mv` → nội dung nguyên vẹn, package declaration giữ nguyên, git
+  nhận diện rename (R status). Không sửa bất kỳ dòng source nào.
+- Room dependency (`room-runtime`, `room-ktx`, `room-compiler`/ksp) KHÔNG thêm trực tiếp vì đã được
+  cung cấp bởi convention plugin `wz.android.room` (TASK-001 đã apply vào `app`). Xác minh:
+  `WzAndroidRoomConventionPlugin` thêm đúng 3 dependency này. Tránh duplicate version.
+- Hilt: `WzBaseApplication` import `com.wz.base.billing.EntitlementRepository` — sau migrate class
+  nằm trong `app` package tương tự, compile + hiltJavaCompileDebug PASS (xác nhận DI graph hợp lệ).
+- 4 module vẫn tồn tại trên đĩa (`build.gradle.kts` giữ nguyên, thư mục `src/` chỉ còn rỗng),
+  `settings.gradle.kts` không đổi — đúng theo Out of Scope. `app` không còn khai `project(...)`
+  tới 4 module này.
+- 4 module không có `AndroidManifest.xml`/resource → không cần merge manifest, rủi ro R-class/
+  ViewBinding (TASK-001 mục 4) không áp dụng.
+- Smoke test thủ công (cài/mở app) không thể chạy trong môi trường CLI — đề nghị Planning Agent/
+  người dùng xác nhận trên device; bằng chứng gián tiếp: build xanh + Hilt graph compile ok +
+  unit test billing PASS.
+
+## Discrepancy / Lưu ý cho Planning Agent
+
+- Task doc (mục Implementation Notes) mô tả `DatabaseModule` ở package `com.wz.base.database.di`
+  nhưng file thực tế khai `package com.wz.base.database` (đặt trong thư mục `di/`). Đây là trạng
+  thái có sẵn từ trước migrate, không phải lỗi Task này tạo ra; giữ nguyên (không đổi package) vì
+  nằm ngoài phạm vi. Không ảnh hưởng build (class `DatabaseModule` trong `com.wz.base.database`
+  không xung đột `AppModule` trong `com.wz.base.di`).
+
 ---
 
 # Review Result
@@ -214,3 +289,7 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
