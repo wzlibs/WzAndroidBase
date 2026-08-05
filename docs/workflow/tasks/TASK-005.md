@@ -24,7 +24,7 @@ SPRINT-005
 
 ### Status
 
-IN_REVIEW
+APPROVED
 
 ### Assignee
 
@@ -280,7 +280,12 @@ Manifest + strings + Gradle:
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-005/review-001.md` (Review #1, 2026-08-05 12:10).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (42 test). **Smoke
+test thủ công bắt buộc đã thực hiện trực tiếp trên device thật** (`7DXK6H95X85PJ7FM`): cài mới
+(`pm clear`), mở từ launcher, xác nhận đúng 1 launcher activity, routing đúng
+(Splash → chờ ≥5s → LanguageSelection do chưa onboard), không crash, `app_name` dedupe đúng. RI-1
+(Suggestion, quy trình test cần `pm clear` do `allowBackup="true"` — không phải lỗi code) Accepted.
 
 ---
 
@@ -299,3 +304,5 @@ TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
 READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED, smoke test thực hiện trên device thật)
