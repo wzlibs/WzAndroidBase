@@ -74,4 +74,30 @@ xác nhận billing connect không crash.
 
 # Log
 
-_(chưa có mục nào)_
+### 2026-08-05 — Implementation Agent — Implemented
+- Commit: (sẽ cập nhật sau khi commit) (branch `task-010-migrate-common`)
+- Build: PASS (`./gradlew clean assembleDebug`)
+- Test: PASS (78 tests — 16 common mới [ApiResult 6, AppError 4, BaseViewModel 4,
+  DefaultDispatcherProvider 2], cộng 62 trước đó; `./gradlew check`, ktlint, detekt đều PASS)
+- `bundleRelease`: PASS (R8/minify hoạt động đúng với toàn bộ code trong 1 module — 1m47s)
+- Notes:
+  - Di chuyển toàn bộ `core:common` (14 file main + 4 test) bằng `git mv`, giữ nguyên package
+    `com.wz.base.common` + `com.wz.base.common.di` và nội dung.
+  - Manifest: thêm `<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />`
+    vào `app/src/main/AndroidManifest.xml`; verify merged manifest có đúng 1 lần khai báo
+    permission này.
+  - `app/build.gradle.kts`: xoá `project(":core:common")` — **dòng `project(...)` cuối cùng đã hết**;
+    thêm `androidx-lifecycle-viewmodel-ktx` và `kotlinx-coroutines-core` (app trước đó chỉ có
+    `kotlinx-coroutines-android`, thiếu 2 dependency này mà module common từng khai `api`).
+  - Xác nhận trước khi migrate: các tham chiếu `project(":core:common")` còn lại chỉ nằm trong
+    `build.gradle.kts` của chính các module rỗng cũ (không còn trong `app/build.gradle.kts`) —
+    không còn module nào khác compile-time phụ thuộc common ngoài app.
+  - Không cần sửa import R/ViewBinding (common không có resource XML).
+  - Không đổi `NavTarget`/`Navigator`/`AppNavigator`, không đổi interface nào.
+  - Module `core/common` cũ còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts` không
+    đổi (dọn ở TASK-011).
+  - Smoke test thủ công toàn diện (luồng splash → ad → language → onboarding → home → settings +
+    billing connect) không chạy được trong CLI — cần Planning Agent/người dùng xác nhận trên
+    device/emulator theo mục Verification.
+  - Ghi chú ngoài phạm vi: `docs/workflow/WORKFLOW.md` có thay đổi không thuộc Task này (đổi tên
+    command sang tiếng Việt) đang nằm trong working tree — không đưa vào commit của TASK-010.
