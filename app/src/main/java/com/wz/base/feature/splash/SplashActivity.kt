@@ -11,7 +11,7 @@ import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
 import com.wz.base.common.NavTarget
 import com.wz.base.common.Navigator
-import com.wz.base.feature.splash.databinding.ActivitySplashBinding
+import com.wz.base.databinding.ActivitySplashBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
