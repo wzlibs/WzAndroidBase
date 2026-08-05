@@ -54,7 +54,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ads"))
     implementation(project(":core:remote-config"))
-    implementation(project(":core:update"))
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.material)
