@@ -75,7 +75,7 @@ xác nhận billing connect không crash.
 # Log
 
 ### 2026-08-05 — Implementation Agent — Implemented
-- Commit: (sẽ cập nhật sau khi commit) (branch `task-010-migrate-common`)
+- Commit: e74eeb0 (branch `task-010-migrate-common`)
 - Build: PASS (`./gradlew clean assembleDebug`)
 - Test: PASS (78 tests — 16 common mới [ApiResult 6, AppError 4, BaseViewModel 4,
   DefaultDispatcherProvider 2], cộng 62 trước đó; `./gradlew check`, ktlint, detekt đều PASS)
