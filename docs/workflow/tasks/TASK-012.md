@@ -18,10 +18,6 @@ chore
 
 P0
 
-### Sprint
-
-SPRINT-005
-
 ### Status
 
 TODO
@@ -42,8 +38,8 @@ Xác nhận toàn bộ ứng dụng ở trạng thái single-module hoạt độ
 # Background
 
 Task cuối cùng của toàn bộ đợt migrate — sau TASK-011 (cleanup), cần một vòng kiểm tra toàn diện
-độc lập (không chỉ build/test tự động mà cả smoke test thủ công đầy đủ) trước khi coi Sprint cuối
-hoàn thành và đóng đợt refactor.
+độc lập (không chỉ build/test tự động mà cả smoke test thủ công đầy đủ) trước khi coi toàn bộ
+Backlog của đợt refactor hoàn thành.
 
 ---
 

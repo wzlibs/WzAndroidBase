@@ -18,10 +18,6 @@ chore
 
 P0
 
-### Sprint
-
-SPRINT-005
-
 ### Status
 
 TODO

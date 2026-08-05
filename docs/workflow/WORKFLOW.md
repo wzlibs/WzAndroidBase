@@ -24,7 +24,7 @@ Planning Agent đóng vai trò:
 
 - Technical Lead
 - Software Architect
-- Sprint Planner
+- Backlog Manager
 - Code Reviewer
 
 ### Responsibilities
@@ -34,9 +34,11 @@ Planning Agent chịu trách nhiệm:
 - Phân tích yêu cầu.
 - Phân tích kiến trúc dự án.
 - Chia nhỏ công việc.
-- Quản lý Backlog.
-- Quản lý Sprint.
+- Quản lý Backlog (nguồn dữ liệu duy nhất về trạng thái toàn bộ dự án).
 - Tạo Task.
+- Chuyển trạng thái Task.
+- Chọn Task tiếp theo để chuyển sang `READY` (mặc định chỉ một Task `READY` tại một thời điểm,
+  trừ khi Planning Agent chủ động mở nhiều Task độc lập).
 - Review Pull Request.
 - Approve hoặc Request Changes.
 - Merge Pull Request.
@@ -52,7 +54,6 @@ Planning Agent phải tự commit sau khi hoàn thành một bước quản lý 
 
 - Tạo hoặc cập nhật ADR.
 - Tạo hoặc cập nhật Backlog.
-- Tạo hoặc cập nhật Sprint.
 - Tạo Task mới.
 - Cập nhật trạng thái Task.
 - Tạo tài liệu Review.
@@ -75,7 +76,8 @@ Implementation Agent đóng vai trò Software Developer.
 
 Implementation Agent chịu trách nhiệm:
 
-- Đọc Task hiện tại.
+- Chỉ đọc `BACKLOG.md` để xác định Task đang ở trạng thái `READY`.
+- Mở file `tasks/TASK-xxx.md` tương ứng để triển khai.
 - Triển khai source code.
 - Tạo branch.
 - Commit code.
@@ -102,10 +104,11 @@ Agent phải đọc tài liệu theo đúng thứ tự sau:
 1. WORKFLOW.md
 2. DECISIONS.md
 3. BACKLOG.md
-4. SPRINT.md
-5. Task hiện tại
-6. Pull Request hiện tại
-7. AGENTS.md (nếu tồn tại)
+4. Task hiện tại
+5. Pull Request hiện tại
+6. AGENTS.md (nếu tồn tại)
+
+`BACKLOG.md` là nguồn dữ liệu duy nhất (Single Source of Truth) về trạng thái của toàn bộ dự án.
 
 Nếu các tài liệu mâu thuẫn nhau, Agent phải dừng lại và báo cáo, không được tự suy đoán.
 
@@ -116,10 +119,6 @@ Nếu các tài liệu mâu thuẫn nhau, Agent phải dừng lại và báo cá
 Luồng làm việc chuẩn:
 
 Backlog
-
-↓
-
-Sprint
 
 ↓
 
@@ -290,7 +289,6 @@ Sau khi merge:
 Planning Agent phải:
 
 - Đánh dấu Task DONE.
-- Cập nhật Sprint.
 - Cập nhật Backlog.
 - Mở Task tiếp theo.
 

@@ -28,10 +28,6 @@ Một trong các loại:
 - P2
 - P3
 
-### Sprint
-
-SPRINT-XXX
-
 ### Status
 
 - TODO

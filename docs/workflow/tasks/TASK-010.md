@@ -18,10 +18,6 @@ refactor
 
 P0
 
-### Sprint
-
-SPRINT-004
-
 ### Status
 
 TODO

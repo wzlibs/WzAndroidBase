@@ -18,10 +18,6 @@ refactor
 
 P1
 
-### Sprint
-
-SPRINT-005
-
 ### Status
 
 DONE

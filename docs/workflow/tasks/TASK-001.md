@@ -18,10 +18,6 @@ chore
 
 P0
 
-### Sprint
-
-SPRINT-001
-
 ### Status
 
 DONE
@@ -61,9 +57,9 @@ Chỉ được thay đổi:
 - `app/build.gradle.kts` — thêm plugin `wz.android.room`, `wz.kotlin.serialization` (KHÔNG xoá
   bất kỳ `implementation(project(":..."))` nào trong Task này — các module vẫn được dùng nguyên
   trạng).
-- `docs/workflow/DECISIONS.md`, `docs/workflow/BACKLOG.md`, `docs/workflow/SPRINT.md`,
-  `docs/workflow/tasks/*` — chỉ nếu phát hiện sai lệch so với phân tích trong Task này (báo cáo
-  trước khi sửa, đây là tài liệu do Planning Agent sở hữu).
+- `docs/workflow/DECISIONS.md`, `docs/workflow/BACKLOG.md`, `docs/workflow/tasks/*` — chỉ nếu
+  phát hiện sai lệch so với phân tích trong Task này (báo cáo trước khi sửa, đây là tài liệu do
+  Planning Agent sở hữu).
 
 Không được đụng tới source code trong `core/*`, `feature/*`, hoặc di chuyển bất kỳ file nào.
 
