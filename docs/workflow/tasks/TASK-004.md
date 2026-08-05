@@ -24,7 +24,7 @@ SPRINT-004
 
 ### Status
 
-READY
+APPROVED
 
 ### Assignee
 
@@ -168,11 +168,85 @@ Revert PR-004; module `feature/settings` cũ vẫn nguyên trên đĩa, khôi ph
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 13:00:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 13:40:00 (UTC+7)
+
+## Branch
+
+refactor/task-004-migrate-settings
+
+## Commit
+
+229f1a0 — refactor: migrate feature settings into app (TASK-004)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 18s)
+
+## Test Result
+
+PASS — `./gradlew :app:testDebugUnitTest` (34 tests: 3 SettingsViewModel mới, cộng 31 test trước
+đó); `./gradlew check` PASS; `./gradlew testDebugUnitTest ktlintCheck detekt` PASS.
+
+## Files Changed
+
+Source di chuyển (3 file, `git mv`):
+
+- `app/src/main/java/com/wz/base/feature/settings/{SettingsActivity,SettingsAdapter,SettingsViewModel}.kt`
+
+Test di chuyển (1 file, `git mv`):
+
+- `app/src/test/java/com/wz/base/feature/settings/SettingsViewModelTest.kt`
+
+Resource di chuyển (2 file, `git mv`):
+
+- `app/src/main/res/layout/{activity_settings,item_settings_row}.xml`
+
+Sửa import R/ViewBinding (2 file — theo pattern TASK-001 mục 4):
+
+- `SettingsActivity.kt`: thêm `import com.wz.base.R`; bỏ fully-qualified
+  `com.wz.base.feature.settings.databinding.ActivitySettingsBinding` → `import
+  com.wz.base.databinding.ActivitySettingsBinding` + dùng tên ngắn gọn.
+- `SettingsAdapter.kt`: đổi `import com.wz.base.feature.settings.databinding.ItemSettingsRowBinding`
+  → `import com.wz.base.databinding.ItemSettingsRowBinding`.
+
+Manifest + strings + Gradle:
+
+- `app/src/main/AndroidManifest.xml`: thêm
+  `<activity android:name=".feature.settings.SettingsActivity" android:exported="false" />`.
+- `app/src/main/res/values/strings.xml`: merge 19 string EN của settings (không trùng với app).
+- `app/src/main/res/values-vi/strings.xml`: merge 19 string VI của settings; **giữ nguyên** 3 key
+  `app_name`/`language_title`/`language_next` của màn LanguageSelection (merge thêm vào cuối file,
+  không ghi đè).
+- `app/build.gradle.kts`: xoá `implementation(project(":feature:settings"))`; **giữ nguyên**
+  `implementation(project(":core:update"))` (chưa migrate ở Task này, thuộc TASK-007).
+- `docs/workflow/tasks/TASK-004.md` — Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-004/PR-004.md` — tạo mới.
+
+## Implementation Notes
+
+- `SettingsViewModel.kt` không có resource reference → không cần đổi import.
+- `SettingsActivity.kt` dùng `android.R.string.cancel`/`android.R.string.ok` (đã qualify) — không
+  đụng tới.
+- Module `feature/settings` cũ còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts`
+  không đổi.
+- Settings module có sẵn `values-vi/strings.xml` đầy đủ → merge sang `app` mà không gặp lint
+  `MissingTranslation` (khác TASK-003); không cần `translatable="false"`.
+- Smoke test thủ công (theme/locale/update/rate persist) không chạy được trong CLI — cần Planning
+  Agent/người dùng xác nhận trên device/emulator.
+
 ---
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-004/review-001.md` (Review #1, 2026-08-05 13:55).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (34 test, đếm lại
+khớp báo cáo). Không có Review Item nào — PR sạch, đúng toàn bộ Scope/Out of Scope.
 
 ---
 
@@ -187,3 +261,9 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)

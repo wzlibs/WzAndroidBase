@@ -58,7 +58,6 @@ dependencies {
     implementation(project(":core:remote-config"))
     implementation(project(":core:update"))
     implementation(project(":feature:splash"))
-    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.material)
