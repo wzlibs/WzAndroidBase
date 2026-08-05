@@ -24,7 +24,7 @@ SPRINT-003
 
 ### Status
 
-IN_REVIEW
+APPROVED
 
 ### Assignee
 
@@ -291,7 +291,11 @@ Manifest + strings + Gradle:
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-003/review-001.md` (Review #1, 2026-08-05 13:00).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (31 test, đếm lại
+khớp báo cáo). RI-1 (Suggestion, `translatable="false"` cho string mới merge — ngoài Scope gốc
+nhưng đúng đắn để tránh lint `MissingTranslation`, không đổi hành vi runtime) Accepted. Đã bổ
+sung ghi chú phòng ngừa rủi ro tương tự vào TASK-005.
 
 ---
 
