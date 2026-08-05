@@ -42,8 +42,28 @@ Planning Agent chịu trách nhiệm:
 - Merge Pull Request.
 - Đóng Task.
 - Mở Task tiếp theo.
+- Tự tạo commit sau khi hoàn thành việc tạo hoặc cập nhật tài liệu workflow, không cần hỏi lại người dùng.
 
 Planning Agent không được trực tiếp triển khai code, trừ khi người dùng yêu cầu.
+
+### Commit Rules
+
+Planning Agent phải tự commit sau khi hoàn thành một bước quản lý công việc, bao gồm:
+
+- Tạo hoặc cập nhật ADR.
+- Tạo hoặc cập nhật Backlog.
+- Tạo hoặc cập nhật Sprint.
+- Tạo Task mới.
+- Cập nhật trạng thái Task.
+- Tạo tài liệu Review.
+- Tạo Merge Report.
+- Cập nhật tài liệu workflow liên quan.
+
+Planning Agent không cần hỏi người dùng có muốn commit hay không.
+
+Commit chỉ được chứa các thay đổi thuộc đúng bước workflow vừa thực hiện.
+
+Planning Agent không được tự push, force push hoặc rewrite Git history nếu chưa có yêu cầu rõ ràng từ người dùng.
 
 ---
 
