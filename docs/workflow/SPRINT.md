@@ -23,22 +23,20 @@ Implementation Agent:
 
 ## Sprint ID
 
-SPRINT-005
+SPRINT-006
 
 ## Name
 
-Multi-module → Single-module: Wave 1 — migrate `feature:splash` (launcher activity)
+Multi-module → Single-module: Wave 2 — migrate `core:datastore` + `core:ui`
 
 ## Goal
 
-- Migrate `feature:splash` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào `app`, giữ nguyên hành vi
-  splash + interstitial ad timing 5-8s (TASK-005). Đây là Task cuối cùng của nhóm `feature/*`
-  Wave 1 — sau khi DONE, cả 4 `feature/*` sẽ nằm trong `app`.
-- Rủi ro cao nhất trong Sprint này: `SplashActivity` là **launcher activity**
-  (`MAIN`/`LAUNCHER` intent-filter) — bắt buộc smoke test cài app mới trước khi merge.
-- Module `feature:splash` không có `values-vi` (giống `feature:onboarding`/`feature:home` ở
-  TASK-003) — dự kiến cần `translatable="false"` cho string mới merge để tránh lint
-  `MissingTranslation`; đã ghi chú trước trong TASK-005.md (Implementation Notes).
+- Migrate `core:datastore` + `core:ui` (Wave 2 — an toàn vì cả 4 `feature/*` đã nằm trong `app`,
+  không còn module nào khác phụ thuộc 2 module này ngoài `app`) vào `app`, giữ nguyên hành vi
+  `BaseActivity`/`BaseFragment`/`BaseAdapter`/`LocaleDelegate`/`PreferencesStore`/`EncryptedStore`/
+  `AuthPreferences`/`SettingsRepository` (TASK-006).
+- Đây là Task mở đầu Wave 2 — module nền tảng UI cho toàn bộ 4 màn hình đã migrate, cần smoke
+  test kỹ hơn các Task Wave 1 (ảnh hưởng toàn app, không chỉ 1 màn hình).
 - Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
@@ -65,7 +63,7 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-TASK-005
+TASK-006
 
 Status
 
@@ -89,7 +87,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-| 1 | TASK-005 — Migrate `feature:splash` (launcher activity) | READY | P1 |
+| 1 | TASK-006 — Migrate `core:datastore` + `core:ui` | READY | P1 |
 
 ---
 
@@ -133,19 +131,22 @@ None
 - **SPRINT-002 (COMPLETED 2026-08-05):** TASK-002 (migrate `core:network`/`database`/`analytics`/
   `billing`) — DONE, merge commit `cf1f423`, PR-002 APPROVED/MERGED. 26 unit test PASS.
 - **SPRINT-003 (COMPLETED 2026-08-05):** TASK-003 (migrate `feature:onboarding` + `feature:home`)
-  — DONE, merge commit `28b12f4`, PR-003 APPROVED/MERGED. 31 unit test PASS. Va chạm thật đầu
-  tiên với rủi ro R-class/ViewBinding import — xử lý đúng. Phát hiện thêm rủi ro
-  `MissingTranslation` — xử lý bằng `translatable="false"`.
+  — DONE, merge commit `28b12f4`, PR-003 APPROVED/MERGED. 31 unit test PASS.
 - **SPRINT-004 (COMPLETED 2026-08-05):** TASK-004 (migrate `feature:settings`) — DONE, merge
-  commit `391fa6b`, PR-004 APPROVED/MERGED. 34 unit test PASS. PR sạch nhất từ đầu đợt refactor —
-  không có Review Item nào. Xác nhận `core:update` vẫn hoạt động bình thường dù consumer duy nhất
-  ngoài `app` đã migrate.
-- Rủi ro còn treo xuyên suốt (không chặn tiếp tục): smoke test thủ công trên device chưa thực
-  hiện được ở TASK-002/003/004 (môi trường CLI không có device) — xem `merge-report.md` tương
-  ứng. Khuyến nghị người dùng tự cài `app-debug.apk` xác nhận khi thuận tiện.
-- Sprint này (SPRINT-005) mở đúng 1 Task (TASK-005) — Task cuối cùng của nhóm `feature/*` Wave 1
-  và cũng là Task rủi ro cao nhất (launcher activity). Sau khi DONE, Wave 2 (TASK-006/007/008) sẽ
-  đủ điều kiện mở.
+  commit `391fa6b`, PR-004 APPROVED/MERGED. 34 unit test PASS.
+- **SPRINT-005 (COMPLETED 2026-08-05):** TASK-005 (migrate `feature:splash`, launcher activity) —
+  DONE, merge commit `a8765cd`, PR-005 APPROVED/MERGED. 42 unit test PASS. **Task rủi ro cao nhất
+  Wave 1** — smoke test thủ công bắt buộc được Planning Agent thực hiện trực tiếp trên device
+  thật kết nối (`7DXK6H95X85PJ7FM`) trong bước review: cài mới (`pm clear`), mở từ launcher, xác
+  nhận đúng 1 launcher activity, routing đúng, không crash. Phát hiện lưu ý quy trình: `allowBackup
+  ="true"` khiến `uninstall`+`install` đơn thuần không đủ để test "first launch" (Android tự khôi
+  phục data) — phải dùng `pm clear`. **Cột mốc: toàn bộ 4 `feature/*` nay đã nằm trong `app`.**
+- Rủi ro còn treo (không chặn tiếp tục): smoke test thủ công cho TASK-002/003/004 vẫn chỉ verify
+  gián tiếp (build/test xanh), chưa chạy lại trên device thật — có thể làm khi thuận tiện, không
+  bắt buộc vì các Task đó không đụng launcher/entry point.
+- Sprint này (SPRINT-006) mở đầu **Wave 2**: TASK-006 (`core:datastore`+`core:ui`). TASK-007
+  (`core:update`) và TASK-008 (`core:ads`) cũng đã đủ điều kiện (dependency DONE) nhưng chưa mở
+  READY — giữ kỷ luật một Task tại một thời điểm.
 - Không còn blocker mở nào.
 
 ---

@@ -118,8 +118,8 @@ tế, khác thứ tự tham khảo ban đầu).
 | TASK-002 | Migrate core infra độc lập: `core:network`, `core:database`, `core:analytics`, `core:billing` | P1 | SPRINT-002 | DONE | TASK-001 | [tasks/TASK-002.md](tasks/TASK-002.md) |
 | TASK-003 | Migrate `feature:onboarding` + `feature:home` | P1 | SPRINT-003 | DONE | TASK-001 | [tasks/TASK-003.md](tasks/TASK-003.md) |
 | TASK-004 | Migrate `feature:settings` | P1 | SPRINT-004 | DONE | TASK-001 | [tasks/TASK-004.md](tasks/TASK-004.md) |
-| TASK-005 | Migrate `feature:splash` (launcher activity) | P1 | SPRINT-005 | READY | TASK-001 | [tasks/TASK-005.md](tasks/TASK-005.md) |
-| TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | SPRINT-003 | TODO | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
+| TASK-005 | Migrate `feature:splash` (launcher activity) | P1 | SPRINT-005 | DONE | TASK-001 | [tasks/TASK-005.md](tasks/TASK-005.md) |
+| TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | SPRINT-006 | READY | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
 | TASK-007 | Migrate `core:update` | P1 | SPRINT-003 | TODO | TASK-004 | [tasks/TASK-007.md](tasks/TASK-007.md) |
 | TASK-008 | Migrate `core:ads` | P1 | SPRINT-003 | TODO | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
 | TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | SPRINT-004 | TODO | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |

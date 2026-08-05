@@ -24,7 +24,7 @@ SPRINT-005
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -291,7 +291,9 @@ test thủ công bắt buộc đã thực hiện trực tiếp trên device th�
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `a8765cd` vào `master`, 2026-08-05 12:15 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-005/merge-report.md`. Cột mốc: toàn bộ 4 `feature/*` (splash,
+onboarding, home, settings) nay đã nằm trong `app` — Wave 2 đủ điều kiện mở.
 
 ---
 
@@ -306,3 +308,5 @@ READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
 
 IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED, smoke test thực hiện trên device thật)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `a8765cd`)
