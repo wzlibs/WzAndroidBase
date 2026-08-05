@@ -26,7 +26,7 @@ Trách nhiệm:
 - Quản lý `BACKLOG.md` — nguồn dữ liệu duy nhất về trạng thái toàn bộ dự án.
 - Tạo Task (`tasks/TASK-xxx.md`), chuyển trạng thái Task.
 - Giao Task tiếp theo cho Implementation Agent bằng cách nêu đích danh (không cần gắn cờ trạng
-  thái trung gian — xem §5).
+  thái trung gian — xem §4).
 - Review code (xem §7), Approve hoặc yêu cầu sửa, Merge.
 - Đóng Task, mở Task tiếp theo.
 - Tự commit sau khi hoàn thành một đơn vị công việc quản lý hoàn chỉnh (không cần hỏi lại người
