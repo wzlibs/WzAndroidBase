@@ -68,4 +68,28 @@ Thứ tự khuyến nghị: (1) xác nhận build xanh trước khi xoá gì, (2
 
 # Log
 
-_(chưa có mục nào)_
+### 2026-08-05 — Implementation Agent — Implemented
+- Commit: (sẽ cập nhật sau khi commit) (branch `task-011-cleanup`)
+- Build: PASS (`./gradlew clean assembleDebug`)
+- Test: PASS (78 tests / 21 classes — toàn bộ test đã migrate vẫn chạy trong `app`);
+  `./gradlew check` PASS
+- `bundleRelease`: PASS (R8/minify OK — 1m46s)
+- `grep -rn "project(\":core\|project(\":feature" --include=build.gradle.kts .`: rỗng
+- Notes:
+  - Xoá toàn bộ 15 module cũ (`core/*` 11 + `feature/*` 4) bằng `git rm -r` (chỉ còn các file
+    `build.gradle.kts` rỗng + `core/ui/.editorconfig`); xoá luôn thư mục rỗng `core/`/`feature/`.
+  - `settings.gradle.kts`: xoá 15 dòng `include(...)`, chỉ còn `include(":app")`.
+  - Version catalog (`gradle/libs.versions.toml`): xoá 10 alias library không còn reference
+    (`androidx-navigation-fragment-ktx`, `androidx-navigation-ui-ktx`, `kotlinx-serialization-json`,
+    `androidx-room-runtime`, `androidx-room-ktx`, `androidx-room-compiler`, `hilt-android`,
+    `hilt-compiler`, `hilt-android-testing`, `androidx-test-runner`), 2 version (`navigation`,
+    `kotlinxSerializationJson`) và 1 plugin alias (`kotlin-android`). Giữ `android-library` (root
+    `build.gradle.kts` còn `apply false`).
+  - **`wz.android.library` plugin đã XOÁ:** không còn consumer sau cleanup; xoá
+    `WzAndroidLibraryConventionPlugin.kt` + đăng ký `androidLibrary`. Quyết định ghi vào ADR-001
+    (cập nhật, không tạo ADR mới). `build-logic` giữ nguyên.
+  - `docs/PROJECT_STATUS.md`: ghi nhận hoàn tất migrate single-module (header trạng thái mới + lưu
+    ý module mô tả trong file là lịch sử).
+  - Build/test/bundleRelease đều xanh sau từng bước xoá (tuân theo thứ tự khuyến nghị trong Task).
+  - Smoke test thủ công toàn diện không chạy được trong CLI — cần Planning Agent/người dùng xác
+    nhận trên device/emulator.

@@ -17,10 +17,6 @@ dependencies {
 
 gradlePlugin {
     plugins {
-        register("androidLibrary") {
-            id = "wz.android.library"
-            implementationClass = "WzAndroidLibraryConventionPlugin"
-        }
         register("androidApplication") {
             id = "wz.android.application"
             implementationClass = "WzAndroidApplicationConventionPlugin"

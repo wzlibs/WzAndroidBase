@@ -43,7 +43,7 @@ tế, khác thứ tự tham khảo ban đầu).
 | TASK-008 | Migrate `core:ads` | P1 | DONE | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
 | TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | DONE | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |
 | TASK-010 | Migrate `core:common` (module cuối cùng) | P0 | DONE | TASK-002, TASK-006, TASK-007, TASK-008, TASK-009 | [tasks/TASK-010.md](tasks/TASK-010.md) |
-| TASK-011 | Cleanup: xoá module cũ, `project(...)` deps, entry `settings.gradle.kts`, dọn build-logic/version catalog không dùng | P0 | IN_PROGRESS | TASK-010 | [tasks/TASK-011.md](tasks/TASK-011.md) |
+| TASK-011 | Cleanup: xoá module cũ, `project(...)` deps, entry `settings.gradle.kts`, dọn build-logic/version catalog không dùng | P0 | IN_REVIEW | TASK-010 | [tasks/TASK-011.md](tasks/TASK-011.md) |
 | TASK-012 | Kiểm tra toàn diện cuối cùng: build, test, lint, smoke test thủ công, cập nhật tài liệu | P0 | TODO | TASK-011 | [tasks/TASK-012.md](tasks/TASK-012.md) |
 
 Ghi chú: `billing-library` không còn là module trong repo (đã thay bằng dependency JitPack) nên
