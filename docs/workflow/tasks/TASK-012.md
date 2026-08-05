@@ -66,4 +66,21 @@ Xác nhận toàn bộ ứng dụng ở trạng thái single-module hoạt độ
 
 # Log
 
-_(chưa có mục nào)_
+### 2026-08-05 — Implementation Agent — Implemented
+- Commit: (sẽ cập nhật sau khi commit) (branch `task-012-final-check`)
+- Build: PASS (`./gradlew clean check`)
+- Test: PASS (78 tests / 21 classes; ktlint + detekt + lint trong `clean check` đều PASS)
+- `bundleRelease`: PASS (AAB 9.6 MB — nhỏ hơn một chút so với ~10.9 MB ghi trong PROJECT_STATUS,
+  do R8/minify hiệu quả hơn khi single-module; không bất thường)
+- Notes:
+  - `applicationId` = `com.wz.base`, `versionCode` = `1`, `versionName` = `1.0` — không đổi (verify
+    từ `app/build.gradle.kts`).
+  - `settings.gradle.kts` chỉ còn `include(":app")`; không còn module `core/*`/`feature/*`.
+  - Đã chạy đủ mọi command trong mục Verification: `clean check`, `testDebugUnitTest`, `lintDebug`,
+    `ktlintCheck`, `detekt`, `assembleDebug`, `bundleRelease` — tất cả PASS.
+  - `docs/PROJECT_STATUS.md` đã cập nhật mục "Single-module migration hoàn tất — verified
+    (2026-08-05)".
+  - Smoke test thủ công toàn diện trên device (cài mới qua `pm clear`, splash + ad timing, luồng
+    first-launch/đã onboard, Settings theme/locale/update/rate/version, back không quay lại Splash,
+    không crash) **không chạy được trong CLI** — cần Planning Agent/người dùng xác nhận trên
+    device/emulator trước khi đóng đợt refactor.

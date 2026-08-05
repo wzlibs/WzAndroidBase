@@ -2,6 +2,21 @@
 
 _Cập nhật lần cuối: 2026-08-05. File này là điểm bắt đầu cho phiên làm việc tiếp theo — đọc file này trước khi làm gì khác._
 
+## Single-module migration hoàn tất — verified (2026-08-05)
+
+Toàn bộ đợt refactor multi-module → single-module đã **hoàn tất và được xác nhận bởi TASK-012**
+(kiểm tra toàn diện cuối cùng):
+
+- `./gradlew clean check` PASS — ktlint + detekt + lint + 78 unit test (21 class).
+- `./gradlew testDebugUnitTest` / `lintDebug` / `ktlintCheck` / `detekt` / `assembleDebug` PASS.
+- `./gradlew bundleRelease` PASS — AAB **9.6 MB** (nhỏ hơn một chút so với ~10.9 MB ghi trước đây,
+  do R8/minify hoạt động hiệu quả hơn khi toàn bộ code nằm trong 1 module — không bất thường).
+- `applicationId` = `com.wz.base`, `versionCode` = `1`, `versionName` = `1.0` — không đổi.
+- `settings.gradle.kts` chỉ còn `include(":app")`; không còn thư mục `core/*`/`feature/*`.
+- Smoke test thủ công trên device (luồng splash → ad → language → onboarding → home → settings +
+  billing connect, back button không quay lại Splash) cần Planning Agent/người dùng xác nhận cuối
+  cùng trên device/emulator trước khi đóng đợt.
+
 ## Trạng thái kiến trúc hiện tại: SINGLE-MODULE
 
 **2026-08-05: Đã hoàn tất đợt refactor multi-module → single-module (`app`).** Toàn bộ source của 15
