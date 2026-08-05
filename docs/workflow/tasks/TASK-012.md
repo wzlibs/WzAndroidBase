@@ -67,7 +67,7 @@ Xác nhận toàn bộ ứng dụng ở trạng thái single-module hoạt độ
 # Log
 
 ### 2026-08-05 — Implementation Agent — Implemented
-- Commit: (sẽ cập nhật sau khi commit) (branch `task-012-final-check`)
+- Commit: 82d67be (branch `task-012-final-check`)
 - Build: PASS (`./gradlew clean check`)
 - Test: PASS (78 tests / 21 classes; ktlint + detekt + lint trong `clean check` đều PASS)
 - `bundleRelease`: PASS (AAB 9.6 MB — nhỏ hơn một chút so với ~10.9 MB ghi trong PROJECT_STATUS,
