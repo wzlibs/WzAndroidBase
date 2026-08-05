@@ -1,110 +1,27 @@
 # Project Backlog
 
-## Purpose
+Nguồn dữ liệu duy nhất (Single Source of Truth) về trạng thái toàn bộ dự án — mọi Task chỉ có một
+trạng thái, và trạng thái đó chỉ sống ở đây (không lặp lại trong `tasks/TASK-xxx.md`, xem
+WORKFLOW.md §3).
 
-Backlog là danh sách toàn bộ công việc của dự án — **nguồn dữ liệu duy nhất (Single Source of
-Truth)** về trạng thái của toàn bộ dự án.
-
-Backlog chỉ quản lý:
-
-- Task ID
-- Tiêu đề
-- Mức độ ưu tiên
-- Trạng thái
-- Phụ thuộc
-- Liên kết tới Task
-
-Backlog không chứa mô tả chi tiết của Task.
-
-Mỗi Task phải có một file riêng trong:
-
-docs/workflow/tasks/
+Backlog chỉ quản lý ID / Title / Priority / Status / Depends On / link tới Task. Mô tả chi tiết
+(Objective, Scope, Acceptance Criteria, Log build/test/review) nằm trong file riêng ở
+`docs/workflow/tasks/TASK-xxx.md`.
 
 ---
 
 # Rules
 
-Planning Agent chịu trách nhiệm:
+Planning Agent: tạo Task, đổi Priority, đổi Status, đóng Task, đánh dấu BLOCKED, xoá Task chưa
+triển khai nếu cần.
 
-- Tạo Task mới.
-- Thay đổi độ ưu tiên.
-- Chuyển trạng thái Task.
-- Chọn Task tiếp theo để chuyển sang `READY`.
-- Đóng Task.
-- Đánh dấu DONE.
-- Đánh dấu BLOCKED.
-- Xóa Task chưa triển khai nếu cần.
+Implementation Agent: chỉ đọc Backlog để biết Task nào đang giao cho mình (`IN_PROGRESS`); khi
+xong, tự chuyển Task đó sang `IN_REVIEW`. Không được sửa gì khác trong Backlog.
 
-Implementation Agent:
+Priority: `P0` (khẩn cấp, làm trước) · `P1` (quan trọng) · `P2` (bình thường) · `P3` (có thể sau).
 
-- Chỉ đọc Backlog để tự tìm Task đang ở trạng thái `READY`, sau đó mở file `tasks/TASK-xxx.md`
-  tương ứng để triển khai.
-- Không được thay đổi Backlog.
-
----
-
-# Priority
-
-Các mức ưu tiên:
-
-P0
-
-Khẩn cấp.
-Phải hoàn thành trước.
-
-P1
-
-Quan trọng.
-
-P2
-
-Bình thường.
-
-P3
-
-Có thể thực hiện sau.
-
----
-
-# Status
-
-Một Task chỉ có một trạng thái.
-
-TODO
-
-Đã tạo nhưng chưa sẵn sàng.
-
-READY
-
-Sẵn sàng triển khai.
-
-IN_PROGRESS
-
-Đang triển khai.
-
-IN_REVIEW
-
-Đang review.
-
-CHANGES_REQUESTED
-
-Đang sửa theo review.
-
-APPROVED
-
-Đã được approve.
-
-MERGED
-
-Đã merge.
-
-DONE
-
-Hoàn thành.
-
-BLOCKED
-
-Bị chặn.
+Status: `TODO` · `IN_PROGRESS` · `IN_REVIEW` · `DONE` · `BLOCKED` — định nghĩa và quy tắc chuyển
+trạng thái ở WORKFLOW.md §4.
 
 ---
 
@@ -123,7 +40,7 @@ tế, khác thứ tự tham khảo ban đầu).
 | TASK-005 | Migrate `feature:splash` (launcher activity) | P1 | DONE | TASK-001 | [tasks/TASK-005.md](tasks/TASK-005.md) |
 | TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | DONE | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
 | TASK-007 | Migrate `core:update` | P1 | DONE | TASK-004 | [tasks/TASK-007.md](tasks/TASK-007.md) |
-| TASK-008 | Migrate `core:ads` | P1 | READY | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
+| TASK-008 | Migrate `core:ads` | P1 | IN_REVIEW | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
 | TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | TODO | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |
 | TASK-010 | Migrate `core:common` (module cuối cùng) | P0 | TODO | TASK-002, TASK-006, TASK-007, TASK-008, TASK-009 | [tasks/TASK-010.md](tasks/TASK-010.md) |
 | TASK-011 | Cleanup: xoá module cũ, `project(...)` deps, entry `settings.gradle.kts`, dọn build-logic/version catalog không dùng | P0 | TODO | TASK-010 | [tasks/TASK-011.md](tasks/TASK-011.md) |
@@ -131,17 +48,3 @@ tế, khác thứ tự tham khảo ban đầu).
 
 Ghi chú: `billing-library` không còn là module trong repo (đã thay bằng dependency JitPack) nên
 không có task riêng — xem Notes trong ADR-001.
-
----
-
-# Notes
-
-Quy tắc:
-
-- Chỉ có một Task ở trạng thái READY trong cùng một thời điểm, trừ khi Planning Agent chủ động mở nhiều Task độc lập.
-- Một Task chỉ được chuyển sang READY khi các Task phụ thuộc đã ở trạng thái DONE.
-- Không được xóa lịch sử Task đã DONE.
-- Task phải có file tương ứng trong thư mục `tasks/`.
-
-**Tiến độ hiện tại (2026-08-05):** 7/12 Task DONE (TASK-001 → TASK-007). TASK-008 đang READY —
-Task cuối cùng của Wave 2. Sau khi DONE, Wave 3 (TASK-009) đủ điều kiện mở.

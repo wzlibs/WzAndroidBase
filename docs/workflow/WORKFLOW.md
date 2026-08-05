@@ -2,338 +2,163 @@
 
 ## 1. Purpose
 
-Tài liệu này định nghĩa quy trình phát triển phần mềm giữa nhiều AI Agent theo mô hình làm việc của một nhóm phát triển phần mềm thực tế.
-
-Quy trình này:
-
-- Không phụ thuộc vào bất kỳ AI model nào.
-- Không phụ thuộc vào IDE hoặc công cụ cụ thể.
-- Có thể áp dụng cho mọi dự án.
-- Mỗi Agent chỉ thực hiện đúng vai trò của mình.
-- Mọi thay đổi phải được lưu lại để có thể truy vết.
+Tài liệu này định nghĩa quy trình phối hợp giữa hai AI Agent (không có con người tham gia điều
+phối hàng ngày) làm việc trên cùng một repo. Mục tiêu: mỗi sự kiện chỉ có một nguồn dữ liệu duy
+nhất, không lặp lại thông tin git đã tự quản lý, không có bước nào không thay đổi quyết định hay
+kết quả triển khai của Agent.
 
 ---
 
 # 2. Roles
 
-Có hai vai trò chính trong quy trình.
-
 ## 2.1 Planning Agent
 
-Planning Agent đóng vai trò:
+Vai trò: Technical Lead / Software Architect / Backlog Manager / Code Reviewer.
 
-- Technical Lead
-- Software Architect
-- Backlog Manager
-- Code Reviewer
+Trách nhiệm:
 
-### Responsibilities
-
-Planning Agent chịu trách nhiệm:
-
-- Phân tích yêu cầu.
-- Phân tích kiến trúc dự án.
-- Chia nhỏ công việc.
-- Quản lý Backlog (nguồn dữ liệu duy nhất về trạng thái toàn bộ dự án).
-- Tạo Task.
-- Chuyển trạng thái Task.
-- Chọn Task tiếp theo để chuyển sang `READY` (mặc định chỉ một Task `READY` tại một thời điểm,
-  trừ khi Planning Agent chủ động mở nhiều Task độc lập).
-- Review Pull Request.
-- Approve hoặc Request Changes.
-- Merge Pull Request.
-- Đóng Task.
-- Mở Task tiếp theo.
-- Tự tạo commit sau khi hoàn thành việc tạo hoặc cập nhật tài liệu workflow, không cần hỏi lại người dùng.
+- Phân tích yêu cầu, phân tích kiến trúc, chia nhỏ công việc.
+- Quản lý `BACKLOG.md` — nguồn dữ liệu duy nhất về trạng thái toàn bộ dự án.
+- Tạo Task (`tasks/TASK-xxx.md`), chuyển trạng thái Task.
+- Giao Task tiếp theo cho Implementation Agent bằng cách nêu đích danh (không cần gắn cờ trạng
+  thái trung gian — xem §5).
+- Review code (xem §7), Approve hoặc yêu cầu sửa, Merge.
+- Đóng Task, mở Task tiếp theo.
+- Tự commit sau khi hoàn thành một đơn vị công việc quản lý hoàn chỉnh (không cần hỏi lại người
+  dùng), nhưng không tự push, force-push hoặc rewrite Git history nếu chưa có yêu cầu rõ ràng.
 
 Planning Agent không được trực tiếp triển khai code, trừ khi người dùng yêu cầu.
 
-### Commit Rules
-
-Planning Agent phải tự commit sau khi hoàn thành một bước quản lý công việc, bao gồm:
-
-- Tạo hoặc cập nhật ADR.
-- Tạo hoặc cập nhật Backlog.
-- Tạo Task mới.
-- Cập nhật trạng thái Task.
-- Tạo tài liệu Review.
-- Tạo Merge Report.
-- Cập nhật tài liệu workflow liên quan.
-
-Planning Agent không cần hỏi người dùng có muốn commit hay không.
-
-Commit chỉ được chứa các thay đổi thuộc đúng bước workflow vừa thực hiện.
-
-Planning Agent không được tự push, force push hoặc rewrite Git history nếu chưa có yêu cầu rõ ràng từ người dùng.
-
----
-
 ## 2.2 Implementation Agent
 
-Implementation Agent đóng vai trò Software Developer.
+Vai trò: Software Developer.
 
-### Responsibilities
+Trách nhiệm:
 
-Implementation Agent chịu trách nhiệm:
+- Đọc `BACKLOG.md` để xác định Task đang `IN_PROGRESS` được giao cho mình (Planning Agent giao
+  việc bằng cách nêu đích danh Task và chuyển trạng thái sang `IN_PROGRESS`).
+- Mở `tasks/TASK-xxx.md` tương ứng, triển khai theo Scope/Acceptance Criteria.
+- Tạo branch riêng cho Task, code, chạy build/test, commit.
+- Ghi một mục Log vào cuối `tasks/TASK-xxx.md` (xem §7) rồi chuyển trạng thái Task sang
+  `IN_REVIEW` trong `BACKLOG.md`.
 
-- Chỉ đọc `BACKLOG.md` để xác định Task đang ở trạng thái `READY`.
-- Mở file `tasks/TASK-xxx.md` tương ứng để triển khai.
-- Triển khai source code.
-- Tạo branch.
-- Commit code.
-- Tạo Pull Request.
-- Chạy build.
-- Chạy test.
-- Sửa review comment.
-- Cập nhật Pull Request.
-
-Implementation Agent không được:
-
-- Tự tạo Task.
-- Tự thay đổi Backlog.
-- Tự Approve.
-- Tự Merge.
-- Thực hiện Task khác ngoài Task được giao.
+Implementation Agent không được: tự tạo Task, tự đổi Backlog ngoài việc chuyển trạng thái Task của
+chính mình sang `IN_REVIEW`, tự Approve, tự Merge, làm Task khác ngoài Task được giao.
 
 ---
 
-# 3. Source of Truth
+# 3. Nguồn chân lý (Source of Truth)
 
-Agent phải đọc tài liệu theo đúng thứ tự sau:
+Mỗi loại thông tin chỉ có đúng một nơi lưu:
 
-1. WORKFLOW.md
-2. DECISIONS.md
-3. BACKLOG.md
-4. Task hiện tại
-5. Pull Request hiện tại
-6. AGENTS.md (nếu tồn tại)
+- **Trạng thái Task** (đang ở đâu trong vòng đời) → chỉ `BACKLOG.md`. Không Task file nào được có
+  field trạng thái riêng cạnh tranh với cột này.
+- **File nào đã đổi, khi nào, ai đổi** → git (`git log`, `git diff`, `git show`). Không chép tay
+  lại vào markdown.
+- **Quy ước kiến trúc, coding convention, secrets, version** → `AGENTS.md`.
+- **Quyết định kiến trúc** → `DECISIONS.md`.
+- **Mục tiêu/phạm vi/tiêu chí một Task cụ thể, và log build/test/review của Task đó** →
+  `tasks/TASK-xxx.md` (phần này git không thể hiện được).
 
-`BACKLOG.md` là nguồn dữ liệu duy nhất (Single Source of Truth) về trạng thái của toàn bộ dự án.
-
-Nếu các tài liệu mâu thuẫn nhau, Agent phải dừng lại và báo cáo, không được tự suy đoán.
-
----
-
-# 4. Workflow
-
-Luồng làm việc chuẩn:
-
-Backlog
-
-↓
-
-Task READY
-
-↓
-
-Implementation Agent
-
-↓
-
-Code
-
-↓
-
-Commit
-
-↓
-
-Pull Request
-
-↓
-
-Planning Agent Review
-
-↓
-
-Request Changes
-
-↓
-
-Implementation Agent Fix
-
-↓
-
-Planning Agent Review
-
-↓
-
-Approve
-
-↓
-
-Merge
-
-↓
-
-Task DONE
-
-↓
-
-Planning Agent mở Task tiếp theo
+Đọc theo thứ tự: `WORKFLOW.md` → `DECISIONS.md` → `BACKLOG.md` → `AGENTS.md` (quy ước code) →
+Task hiện tại. Nếu tài liệu mâu thuẫn nhau, Agent phải dừng lại và báo cáo, không tự suy đoán.
 
 ---
 
-# 5. Task Lifecycle
+# 4. Trạng thái Task
 
-Một Task chỉ được phép đi qua các trạng thái sau:
+5 trạng thái, không hơn:
 
-TODO
+`TODO` → `IN_PROGRESS` → `IN_REVIEW` → `DONE`, cộng `BLOCKED` (lối thoát khi cần dừng chờ quyết
+định của Planning Agent).
 
-↓
+- `TODO` → `IN_PROGRESS`: Planning Agent giao việc (nêu đích danh Task, đổi trạng thái).
+- `IN_PROGRESS` → `IN_REVIEW`: Implementation Agent hoàn thành, ghi Log, đổi trạng thái.
+- `IN_REVIEW` → `IN_PROGRESS`: Planning Agent review thấy chưa đạt, ghi lý do vào Log (không cần
+  trạng thái `CHANGES_REQUESTED` riêng — Log đã nói rõ điều đó).
+- `IN_REVIEW` → `DONE`: Planning Agent review đạt, merge, ghi Log, đổi trạng thái. (Không có trạng
+  thái `APPROVED`/`MERGED` riêng — trong thực tế 2 bước này luôn xảy ra liền mạch trong cùng một
+  lượt của Planning Agent.)
+- Bất kỳ trạng thái nào → `BLOCKED`: khi cần dừng chờ quyết định, kèm lý do trong Log.
 
-READY
+**Task nào làm tiếp theo**: task `TODO` có Priority cao nhất mà toàn bộ `Depends On` đã `DONE`
+(ngang nhau thì theo thứ tự dòng trong BACKLOG). Đây là quy tắc tính được, không cần gắn cờ
+`READY` thủ công. Planning Agent luôn có quyền nêu đích danh một Task khác để làm trước, hoặc giữ
+lại một Task đã đủ điều kiện bằng cách đơn giản là không giao nó.
 
-↓
+**Quy tắc phục hồi phiên bị gián đoạn**: nếu `BACKLOG.md` ghi `IN_REVIEW` nhưng Log của Task đã có
+mục Planning Agent với verdict `APPROVED`, kiểm tra `git log master` — nếu merge commit của Task
+đó chưa có trên `master`, nghĩa là đã duyệt nhưng merge bị gián đoạn: chỉ cần hoàn tất merge, không
+review lại.
 
-IN_PROGRESS
-
-↓
-
-IN_REVIEW
-
-↓
-
-CHANGES_REQUESTED
-
-↓
-
-IN_PROGRESS
-
-↓
-
-IN_REVIEW
-
-↓
-
-APPROVED
-
-↓
-
-MERGED
-
-↓
-
-DONE
-
-Nếu Task bị BLOCKED thì Planning Agent phải quyết định hướng xử lý trước khi tiếp tục.
+Mặc định chỉ giao (chuyển `IN_PROGRESS`) một Task tại một thời điểm, trừ khi Planning Agent chủ
+động giao song song nhiều Task độc lập.
 
 ---
 
-# 6. Branch Strategy
+# 5. Branch
 
-Mỗi Task phải có một branch riêng.
-
-Ví dụ:
-
-refactor/task-001-migrate-common
-
-feature/task-010-login
-
-fix/task-008-crash-home
-
-Không được triển khai nhiều Task độc lập trên cùng một branch.
+Mỗi Task một branch riêng, đặt tên theo mẫu `<type>/task-<id>-<slug>` (vd.
+`refactor/task-006-migrate-datastore-ui`). Không triển khai nhiều Task độc lập trên cùng một
+branch.
 
 ---
 
-# 7. Pull Request
+# 6. Task file (`tasks/TASK-xxx.md`)
 
-Mỗi Task tương ứng đúng một Pull Request.
+Một Task = một file, gồm 2 phần:
 
-Pull Request chỉ chứa tài liệu.
+**Spec** (Planning Agent viết khi tạo Task, không đổi sau đó trừ khi phát hiện sai lệch cần sửa):
+Objective, Scope, Out of Scope, Dependencies, Acceptance Criteria, Verification (lệnh chạy được),
+Risks (chỉ ghi nếu có gì đáng chú ý).
 
-Source code không được lưu trong Pull Request.
+**Log** (nối tiếp — mỗi Agent thêm một mục mới khi hoàn thành một bước, không sửa mục cũ):
 
-Pull Request dùng để lưu:
+```markdown
+### YYYY-MM-DD — Implementation Agent — Implemented
+- Commit: <hash> (branch `<tên-branch>`)
+- Build: PASS/FAIL
+- Test: PASS/FAIL (N test)
+- Notes: <sai lệch/phát hiện, nếu có>
 
-- Thông tin Task
-- Branch
-- Mục tiêu
-- Phạm vi
-- Verification
-- Review
-- Merge History
+### YYYY-MM-DD — Planning Agent — Reviewed
+- Verify độc lập: build <PASS/FAIL>, test <PASS/FAIL>
+- Findings: <không có | liệt kê>
+- Verdict: APPROVED / cần sửa (nêu rõ)
 
----
+### YYYY-MM-DD — Planning Agent — Merged
+- Merge commit: <hash>
+- Notes: <bài học/ảnh hưởng Task sau, chỉ nếu đáng chú ý>
+```
 
-# 8. Review
-
-Planning Agent review dựa trên:
-
-- Git diff
-- Source code
-- Build
-- Test
-- Acceptance Criteria
-
-Planning Agent chỉ có hai lựa chọn:
-
-- APPROVED
-- CHANGES_REQUESTED
-
-Không được merge khi chưa approve.
+Không cần field `Type`/`Assignee` (Type trùng tiền tố branch; Assignee luôn là Implementation
+Agent — không mang thông tin). Không cần field trạng thái riêng trong Task file (xem §3).
 
 ---
 
-# 9. Merge
+# 7. Code Review
 
-Pull Request chỉ được merge khi:
+Không có "Pull Request" dạng file — branch của Task chính là đơn vị review. Planning Agent:
 
-- Đã APPROVED.
-- Build thành công.
-- Test thành công (nếu có).
-- Đạt toàn bộ Acceptance Criteria.
+1. `git diff <base>...<branch>` để xem toàn bộ thay đổi.
+2. Tự chạy lại build/test độc lập (không chỉ tin báo cáo của Implementation Agent).
+3. Kiểm tra theo checklist: Build, Test, Lint, Architecture (đúng Scope/Out of Scope), Dependency
+   (Gradle không thừa/thiếu), Resource (trùng tên, merge đúng), Manifest (không trùng
+   component/permission).
+4. Ghi verdict vào Log của Task file (§6).
+5. Nếu đạt: merge (`git merge --no-ff`), chuyển Task `DONE` trong `BACKLOG.md`, ghi mục Log
+   "Merged", giao Task tiếp theo.
+6. Nếu chưa đạt: ghi rõ lý do trong Log, chuyển Task về `IN_PROGRESS`.
 
-Sau khi merge:
-
-Planning Agent phải:
-
-- Đánh dấu Task DONE.
-- Cập nhật Backlog.
-- Mở Task tiếp theo.
-
-Không được mở Task tiếp theo khi Pull Request hiện tại chưa MERGED.
+Không được merge khi chưa review đạt.
 
 ---
 
-# 10. Documentation
+# 8. Quy tắc chung
 
-Mỗi Task phải có đầy đủ tài liệu sau:
-
-Task
-
-↓
-
-Pull Request
-
-↓
-
-Review
-
-↓
-
-Merge Report
-
-Toàn bộ tài liệu này được lưu lại để phục vụ:
-
-- Truy vết lịch sử.
-- Review sau này.
-- Đào tạo Agent mới.
-- Phân tích quyết định kỹ thuật.
-- Tái sử dụng kinh nghiệm cho các Task tiếp theo.
-
----
-
-# 11. General Rules
-
-Planning Agent và Implementation Agent phải:
-
-- Chỉ làm đúng vai trò.
-- Không tự bỏ qua quy trình.
-- Không bỏ qua review.
-- Không bỏ qua merge.
-- Không bỏ qua tài liệu.
-- Không sửa lịch sử của Task đã hoàn thành.
-- Không xóa tài liệu workflow.
-
-Mọi quyết định kiến trúc mới phải được ghi vào DECISIONS.md.
+- Mỗi Agent chỉ làm đúng vai trò của mình (§2).
+- Không bỏ qua review, không bỏ qua merge.
+- Không sửa các mục Log đã ghi (chỉ được thêm mục mới) — đây là audit trail duy nhất còn giữ,
+  không được viết lại lịch sử.
+- Không xoá file Task hoặc mục ADR đã ở trạng thái `DONE`/`ACCEPTED`.
+- Mọi quyết định kiến trúc mới phải được ghi vào `DECISIONS.md`.

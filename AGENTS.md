@@ -4,9 +4,14 @@ Guidance for AI agents / new developers working in this repository.
 
 ## Before doing anything
 
-1. Read `docs/BASE_PROJECT_SPEC.md` fully — it is the single source of truth (architecture, versions, module responsibilities, flows, acceptance criteria, task handoff workflow).
-2. Read `docs/PROJECT_STATUS.md` for current phase/state and what is next.
-3. Follow the spec §10 "Task Handoff Workflow": read spec → plan per phase → TDD → verify → update status.
+This file owns coding conventions and product spec pointers. If `docs/workflow/` has an active
+backlog (`docs/workflow/BACKLOG.md`), process/task coordination is owned by
+`docs/workflow/WORKFLOW.md` + `BACKLOG.md`, not by this section — read those first for "what do I
+do next."
+
+1. Read `docs/BASE_PROJECT_SPEC.md` fully — single source of truth for product architecture,
+   versions, module responsibilities, flows, acceptance criteria.
+2. Read `docs/PROJECT_STATUS.md` for current phase/state.
 
 ## Conventions
 
@@ -37,4 +42,6 @@ Also for a full suite: `./gradlew testDebugUnitTest lintDebug ktlintCheck detekt
 
 - Branch `master` is the main line. Do not force-push.
 - Commit messages: concise, imperative, matching repo style.
-- Only commit when explicitly asked.
+- Source code: only commit when explicitly asked. `docs/workflow/*` housekeeping (Backlog/Task/
+  ADR updates): follow `docs/workflow/WORKFLOW.md`'s Commit Rules instead — Planning Agent
+  self-commits those without asking.

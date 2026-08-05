@@ -4,7 +4,7 @@
 
 Tài liệu này lưu lại các quyết định kiến trúc của dự án.
 
-Mỗi quyết định chỉ được tạo khi đã được thống nhất hoặc sau khi một Pull Request được merge.
+Mỗi quyết định chỉ được tạo khi đã được thống nhất hoặc sau khi một Task liên quan được merge.
 
 Mục tiêu:
 
@@ -77,18 +77,10 @@ Rủi ro
 
 - ...
 
-### Related Pull Requests
-
-Danh sách Pull Request tạo ra quyết định này.
-
-Ví dụ:
-
-- PR-001
-- PR-015
-
 ### Notes
 
-Thông tin bổ sung nếu có.
+Tham chiếu commit/Task cụ thể nếu cần (chỉ khi thêm thông tin git log chưa thể hiện sẵn), cùng
+thông tin bổ sung khác nếu có.
 
 ---
 
@@ -98,7 +90,6 @@ Planning Agent chịu trách nhiệm:
 
 - Tạo ADR mới khi cần.
 - Cập nhật trạng thái ADR.
-- Liên kết ADR với Pull Request tương ứng.
 
 Implementation Agent:
 
@@ -226,10 +217,6 @@ ACCEPTED
   `layout`, `menu` của các module).
 - Nếu migrate sai thứ tự (theo gợi ý ban đầu thay vì dependency graph thực tế) sẽ gây duplicate
   class error giữa module cũ và source vừa copy vào `app` — xem giải thích ở mục Decision.
-
-### Related Pull Requests
-
-Chưa có (đợt refactor chưa bắt đầu triển khai; PR sẽ được liên kết dần theo từng TASK khi merge).
 
 ### Notes
 

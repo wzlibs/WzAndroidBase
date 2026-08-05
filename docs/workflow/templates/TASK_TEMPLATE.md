@@ -1,297 +1,72 @@
-# Task
+# TASK-XXX: <Tên ngắn gọn>
 
-## Basic Information
+Priority: P0-P3 · Depends on: TASK-XXX, TASK-YYY (hoặc —)
 
-### Task ID
-
-TASK-XXX
-
-### Title
-
-...
-
-### Type
-
-Một trong các loại:
-
-- feature
-- refactor
-- fix
-- test
-- docs
-- chore
-
-### Priority
-
-- P0
-- P1
-- P2
-- P3
-
-### Status
-
-- TODO
-- READY
-- IN_PROGRESS
-- IN_REVIEW
-- CHANGES_REQUESTED
-- APPROVED
-- MERGED
-- DONE
-- BLOCKED
-
-### Assignee
-
-Implementation Agent
+Trạng thái sống ở `BACKLOG.md`, không lặp lại ở đây (xem WORKFLOW.md §3).
 
 ---
 
 # Objective
 
-Mục tiêu của Task.
-
-Task này cần đạt được điều gì.
-
----
-
-# Background
-
-Mô tả bối cảnh.
-
-Ví dụ:
-
-- Tại sao cần làm.
-- Liên quan tới quyết định kiến trúc nào.
-- Có phụ thuộc Task khác không.
+Task này cần đạt được điều gì, và tại sao (bối cảnh, liên quan ADR nào nếu có).
 
 ---
 
 # Scope
 
-Những gì được phép thay đổi.
-
-Ví dụ:
-
-- Module
-- Package
-- Folder
-- File
-
-Không được thay đổi ngoài phạm vi này nếu chưa có lý do hợp lệ.
+Những gì được phép thay đổi (module/package/file cụ thể).
 
 ---
 
 # Out of Scope
 
-Những gì không được làm.
-
-Ví dụ:
-
-- Không refactor code ngoài phạm vi.
-- Không đổi business logic.
-- Không đổi UI.
-- Không update dependency.
-- Không tối ưu không liên quan.
-
----
-
-# Dependencies
-
-Task phụ thuộc.
-
-Ví dụ:
-
-- TASK-001
-- TASK-002
-
-Nếu còn dependency chưa DONE thì Task không được chuyển READY.
+Những gì không được làm trong Task này (business logic, UI, dependency version, v.v. không liên
+quan).
 
 ---
 
 # Acceptance Criteria
 
-Điều kiện để Task được xem là hoàn thành.
-
-Ví dụ:
-
-- Build thành công.
-- Unit Test pass.
-- Không crash.
-- Không thay đổi hành vi.
-- Không còn TODO trong code.
-
-Planning Agent review dựa trên phần này.
-
----
-
-# Implementation Notes
-
-Planning Agent có thể ghi:
-
-- Kiến trúc mong muốn.
-- Hướng triển khai.
-- Những điểm cần lưu ý.
-
-Implementation Agent chỉ nên sử dụng như hướng dẫn,
-không được coi đây là yêu cầu bắt buộc nếu mâu thuẫn với Acceptance Criteria.
-
----
-
-# Checklist
-
-- [ ] Đọc toàn bộ Task.
-- [ ] Tạo branch.
-- [ ] Triển khai.
-- [ ] Build thành công.
-- [ ] Test thành công.
-- [ ] Commit code.
-- [ ] Tạo Pull Request.
-
----
-
-# Branch
-
-Ví dụ:
-
-refactor/task-001-migrate-common
-
----
-
-# Pull Request
-
-Ví dụ:
-
-pull-requests/PR-001/
+Điều kiện để coi Task hoàn thành. Planning Agent review dựa trên đúng phần này.
 
 ---
 
 # Verification
 
-Planning Agent định nghĩa các lệnh cần chạy.
-
-Ví dụ:
+Lệnh cần chạy để verify, vd:
 
 ```bash
-./gradlew assembleDebug
-
+./gradlew clean assembleDebug
 ./gradlew test
+./gradlew check
 ```
-
----
-
-# Deliverables
-
-Danh sách kết quả mong đợi.
-
-Ví dụ:
-
-- Source code.
-- Unit Test.
-- Migration script.
-- Documentation.
 
 ---
 
 # Risks
 
-Planning Agent ghi các rủi ro có thể gặp.
-
-Ví dụ:
-
-- Circular dependency.
-- Manifest conflict.
-- Resource conflict.
+Chỉ ghi nếu có rủi ro đáng chú ý (không bắt buộc phải luôn có mục này).
 
 ---
 
-# Implementation Report
+# Log
 
-Chỉ được cập nhật bởi Implementation Agent.
+Nối tiếp — mỗi Agent thêm một mục mới khi hoàn thành một bước, không sửa mục cũ (đây là audit
+trail duy nhất còn giữ). Khung cố định:
 
-Bao gồm:
+```markdown
+### YYYY-MM-DD — Implementation Agent — Implemented
+- Commit: <hash> (branch `<tên-branch>`)
+- Build: PASS/FAIL
+- Test: PASS/FAIL (N test)
+- Notes: <sai lệch/phát hiện, nếu có>
 
-- Thời gian bắt đầu.
-- Thời gian hoàn thành.
-- Branch.
-- Commit.
-- Build Result.
-- Test Result.
-- Danh sách file thay đổi.
-- Ghi chú.
+### YYYY-MM-DD — Planning Agent — Reviewed
+- Verify độc lập: build <PASS/FAIL>, test <PASS/FAIL>
+- Findings: <không có | liệt kê>
+- Verdict: APPROVED / cần sửa (nêu rõ)
 
----
-
-# Review Result
-
-Chỉ được cập nhật bởi Planning Agent.
-
-Bao gồm:
-
-- APPROVED
-  hoặc
-- CHANGES_REQUESTED
-
-Nếu Request Changes phải dẫn tới Review Document tương ứng.
-
-Ví dụ:
-
-review-001.md
-
----
-
-# Merge Result
-
-Chỉ được cập nhật sau khi Merge.
-
-Bao gồm:
-
-- Merge Commit
-- Merge Date
-- Merge By
-- Merge Report
-
----
-
-# History
-
-Lưu lại toàn bộ thay đổi trạng thái.
-
-Ví dụ:
-
-TODO
-
-↓
-
-READY
-
-↓
-
-IN_PROGRESS
-
-↓
-
-IN_REVIEW
-
-↓
-
-CHANGES_REQUESTED
-
-↓
-
-IN_PROGRESS
-
-↓
-
-IN_REVIEW
-
-↓
-
-APPROVED
-
-↓
-
-MERGED
-
-↓
-
-DONE
+### YYYY-MM-DD — Planning Agent — Merged
+- Merge commit: <hash>
+- Notes: <bài học/ảnh hưởng Task sau, chỉ nếu đáng chú ý>
+```
