@@ -2,7 +2,8 @@ package com.wz.base.feature.home
 
 import android.view.LayoutInflater
 import androidx.activity.viewModels
-import com.wz.base.feature.home.databinding.ActivityHomeBinding
+import com.wz.base.R
+import com.wz.base.databinding.ActivityHomeBinding
 import com.wz.base.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 

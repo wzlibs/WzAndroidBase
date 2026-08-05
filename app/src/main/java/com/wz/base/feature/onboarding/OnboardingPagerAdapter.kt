@@ -3,7 +3,8 @@ package com.wz.base.feature.onboarding
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.wz.base.feature.onboarding.databinding.ItemOnboardingPageBinding
+import com.wz.base.R
+import com.wz.base.databinding.ItemOnboardingPageBinding
 
 /**
  * Simple pager adapter rendering 3 static onboarding pages.

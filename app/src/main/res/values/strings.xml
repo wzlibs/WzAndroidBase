@@ -4,4 +4,17 @@
 
     <string name="language_title">Choose your language</string>
     <string name="language_next">Next</string>
+
+    <string name="onboarding_get_started" translatable="false">Get started</string>
+    <string name="onboarding_skip" translatable="false">Skip</string>
+    <string name="onboarding_next" translatable="false">Next</string>
+    <string name="onboarding_title_1" translatable="false">Welcome</string>
+    <string name="onboarding_desc_1" translatable="false">Your all-in-one base project to kick off every new Android app.</string>
+    <string name="onboarding_title_2" translatable="false">Fast &amp; Secure</string>
+    <string name="onboarding_desc_2" translatable="false">MVVM, Hilt, Retrofit, Room, DataStore — everything wired up.</string>
+    <string name="onboarding_title_3" translatable="false">Ready to Ship</string>
+    <string name="onboarding_desc_3" translatable="false">Ads, billing, analytics and more as pluggable seams.</string>
+
+    <string name="home_content" translatable="false">Home</string>
+    <string name="home_settings" translatable="false">Settings</string>
 </resources>

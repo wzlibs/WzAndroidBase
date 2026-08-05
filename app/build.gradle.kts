@@ -58,8 +58,6 @@ dependencies {
     implementation(project(":core:remote-config"))
     implementation(project(":core:update"))
     implementation(project(":feature:splash"))
-    implementation(project(":feature:onboarding"))
-    implementation(project(":feature:home"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.appcompat)
@@ -71,6 +69,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.viewpager2)
     implementation(libs.adflow.admob)
 
     implementation(libs.retrofit.core)

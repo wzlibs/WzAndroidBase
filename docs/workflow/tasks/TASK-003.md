@@ -24,7 +24,7 @@ SPRINT-003
 
 ### Status
 
-READY
+IN_REVIEW
 
 ### Assignee
 
@@ -199,6 +199,94 @@ Revert PR-003; 2 module cũ (`feature/onboarding`, `feature/home`) vẫn nguyên
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 12:00:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 12:40:00 (UTC+7)
+
+## Branch
+
+refactor/task-003-migrate-onboarding-home
+
+## Commit
+
+(sẽ cập nhật sau khi commit)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 20s)
+
+## Test Result
+
+PASS — `./gradlew :app:testDebugUnitTest` (31 tests: 4 OnboardingViewModel + 1 HomeViewModel mới, cộng 26 test trước đó); `./gradlew check` PASS; `./gradlew testDebugUnitTest ktlintCheck detekt` PASS.
+
+## Files Changed
+
+Source di chuyển (5 file, `git mv`):
+
+- `app/src/main/java/com/wz/base/feature/onboarding/{OnboardingActivity,OnboardingPagerAdapter,OnboardingViewModel}.kt`
+- `app/src/main/java/com/wz/base/feature/home/{HomeActivity,HomeViewModel}.kt`
+
+Resource di chuyển (4 file, `git mv`):
+
+- `app/src/main/res/layout/{activity_onboarding,item_onboarding_page,activity_home}.xml`
+- `app/src/main/res/menu/home_toolbar_menu.xml`
+
+Test di chuyển (2 file, `git mv`):
+
+- `app/src/test/java/com/wz/base/feature/onboarding/OnboardingViewModelTest.kt`
+- `app/src/test/java/com/wz/base/feature/home/HomeViewModelTest.kt`
+
+Sửa import (3 file — R/ViewBinding theo rủi ro TASK-001 mục 4):
+
+- `OnboardingActivity.kt`: thêm `import com.wz.base.R`, đổi binding import →
+  `com.wz.base.databinding.ActivityOnboardingBinding`
+- `OnboardingPagerAdapter.kt`: thêm `import com.wz.base.R`, đổi →
+  `com.wz.base.databinding.ItemOnboardingPageBinding`
+- `HomeActivity.kt`: thêm `import com.wz.base.R`, đổi →
+  `com.wz.base.databinding.ActivityHomeBinding`
+
+Manifest + strings + Gradle:
+
+- `app/src/main/AndroidManifest.xml`: thêm 2 activity với đường dẫn đầy đủ
+  `.feature.onboarding.OnboardingActivity`, `.feature.home.HomeActivity` (`exported="false"`).
+- `app/src/main/res/values/strings.xml`: merge 11 string của 2 module (9 onboarding + 2 home),
+  đánh dấu `translatable="false"` (lý do ở mục Notes).
+- `app/build.gradle.kts`: xoá `implementation(project(":feature:onboarding"))`,
+  `implementation(project(":feature:home"))`; thêm `libs.androidx.viewpager2`.
+- `docs/workflow/tasks/TASK-003.md` — Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-003/PR-003.md` — tạo mới.
+
+## Implementation Notes
+
+- Đây là Task đầu tiên áp dụng pattern sửa import R/ViewBinding. Phương pháp theo khuyến nghị của
+  Task: `./gradlew :app:compileDebugKotlin` → đọc lỗi "unresolved reference" → sửa import. Chỉ có
+  3 file bị ảnh hưởng (đúng danh sách dự kiến trong Task), các file còn lại không có resource
+  reference. Sau khi sửa, build xanh.
+- Manifest: vì package Activity khác namespace `com.wz.base` của manifest gộp, dùng đường dẫn đầy
+  đủ `.feature.onboarding.OnboardingActivity` / `.feature.home.HomeActivity` (đúng Scope).
+- Dependency: `app` đã có sẵn mọi dependency của 2 module trừ `viewpager2` (chỉ onboarding dùng) —
+  thêm `libs.androidx.viewpager2`. Không thêm thừa dependency nào khác.
+- `AppNavigator.kt` (trong `app`) import `com.wz.base.feature.home.HomeActivity` /
+  `com.wz.base.feature.onboarding.OnboardingActivity` — package name không đổi nên vẫn compile.
+- 2 module cũ vẫn còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts` không đổi.
+- Smoke test thủ công (luồng first-launch, toolbar Settings) không chạy được trong CLI — cần
+  Planning Agent/người dùng xác nhận trên device/emulator.
+
+## Notes — `translatable="false"` trên string mới
+
+- App dùng `resConfigs("en", "vi")`; khi merge 11 string của 2 module (vốn chỉ có bản English,
+  không có `values-vi`) vào `app`, lint báo `MissingTranslation` cho locale `vi` và làm
+  `check` FAIL.
+- Không thêm bản dịch vi vì điều đó ĐỔI hành vi hiện tại (vi user đang thấy tiếng Anh cho các
+  string này vì module cũ không có `values-vi`). Đánh `translatable="false"` giữ nguyên hành vi và
+  cho lint qua. Nếu sau này muốn dịch onboarding/home sang tiếng Việt, làm ở Task riêng.
+- Đây là phát hiện ngoài danh sách dự kiến của Task (Task chỉ dự kiến rủi ro trùng tên, không phải
+  MissingTranslation) — ghi nhận để Planning Agent cập nhật tài liệu nếu cần.
+
 ---
 
 # Review Result
@@ -218,3 +306,7 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)

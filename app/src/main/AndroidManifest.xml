@@ -12,6 +12,14 @@
             android:name=".language.LanguageSelectionActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".feature.onboarding.OnboardingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".feature.home.HomeActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
