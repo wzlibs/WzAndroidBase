@@ -118,6 +118,14 @@ TASK-008 (Wave 2).
 
 - Đây là Task rủi ro cao nhất trong Wave 1 — khuyến nghị build + cài thử **ngay sau khi merge
   manifest**, trước khi commit, để phát hiện sớm lỗi launcher.
+- **Rủi ro `MissingTranslation` (phát hiện từ TASK-003):** `feature:splash` không có
+  `values-vi/strings.xml` (chỉ có `values/strings.xml` với `app_name`, `splash_logo_desc`). Khi
+  merge vào `app` (có `resConfigs("en", "vi")`), lint sẽ báo `MissingTranslation` cho locale `vi`
+  và làm `./gradlew check` FAIL nếu không xử lý. Cách xử lý đã được TASK-003 xác nhận đúng: thêm
+  `translatable="false"` cho các string mới merge (không có bản dịch vi từ trước) — **không**
+  được tự thêm bản dịch tiếng Việt mới (sẽ đổi hành vi hiện tại: user vi đang thấy tiếng Anh cho
+  các string này). `app_name` không cần đánh dấu vì đã tồn tại sẵn ở `app` (dedupe theo TASK-001
+  mục 5, không phải string mới).
 - `FakeAdGateway` (test double) di chuyển cùng `SplashViewModelTest`/`SplashRoutingTest` — không
   đổi logic fake.
 

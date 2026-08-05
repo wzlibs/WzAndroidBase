@@ -3,7 +3,8 @@ package com.wz.base.feature.onboarding
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
-import com.wz.base.feature.onboarding.databinding.ActivityOnboardingBinding
+import com.wz.base.R
+import com.wz.base.databinding.ActivityOnboardingBinding
 import com.wz.base.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
