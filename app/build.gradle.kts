@@ -4,6 +4,8 @@ import java.util.Properties
 plugins {
     id("wz.android.application")
     id("wz.android.hilt")
+    id("wz.android.room")
+    id("wz.kotlin.serialization")
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")

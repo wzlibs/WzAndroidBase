@@ -24,7 +24,7 @@ SPRINT-001
 
 ### Status
 
-READY
+APPROVED
 
 ### Assignee
 
@@ -296,11 +296,79 @@ migration script, rollback an toàn 100% bằng `git revert`.
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 10:50:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 11:10:00 (UTC+7)
+
+## Branch
+
+refactor/task-001-app-prep
+
+## Commit
+
+efffc46 — chore: prepare app gradle plugins for single-module migration (TASK-001)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 24s)
+
+## Test Result
+
+PASS — `./gradlew check` (BUILD SUCCESSFUL, 44s); `./gradlew testDebugUnitTest ktlintCheck detekt` (BUILD SUCCESSFUL)
+
+## Files Changed
+
+- `app/build.gradle.kts` — thêm `id("wz.android.room")`, `id("wz.kotlin.serialization")` vào khối `plugins {}`.
+- `docs/workflow/tasks/TASK-001.md` — cập nhật Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-001/PR-001.md` — tạo mới.
+
+## Implementation Notes
+
+- Chỉ sửa đúng 1 file cấu hình (`app/build.gradle.kts`) như Scope; không di chuyển/xoá bất kỳ file
+  source nào ở `core/*`/`feature/*`, không sửa `settings.gradle.kts`, không đổi dependency version.
+- Đã xác minh 2 convention plugin `wz.android.room` (`WzAndroidRoomConventionPlugin`) và
+  `wz.kotlin.serialization` (`WzKotlinSerializationConventionPlugin`) được đăng ký trong
+  `build-logic/convention/build.gradle.kts` trước khi thêm vào `app`.
+- Build/test/lint/ktlint/detekt tất cả xanh sau khi thêm plugin. Không module nào khác bị ảnh hưởng
+  (diff chỉ gồm file cấu hình + tài liệu workflow).
+
+## Package Mapping & Wave-plan Verification
+
+- Bảng ánh xạ package đích (mục Implementation Notes §3) đối chiếu với source thực tế: **khớp
+  100%** với package hiện tại của từng module (`com.wz.base.common`, `.ui`, `.network`,
+  `.datastore`, `.database`, `.remoteconfig`, `.analytics`, `.update`, `.ads`, `.billing`,
+  `.feature.splash/onboarding/home/settings`), gồm cả sub-package `di/`.
+- Wave-plan (mục Implementation Notes §2) đối chiếu với dependency graph thực tế (đọc toàn bộ
+  `build.gradle.kts` của 15 module): **khớp** — thứ tự Wave 1→4 đúng nguyên tắc "module còn bị
+  module khác (ngoài `app`) phụ thuộc thì migrate sau", `core:common` là module cuối cùng.
+- **Sai lệch tài liệu cần Planning Agent cập nhật (đã báo cáo, không tự sửa vì tài liệu thuộc
+  quyền Planning Agent):** bảng dependency trong Task ghi `core:common` "Bị phụ thuộc bởi (ngoài
+  `app`): ui, network, datastore, database, remote-config, analytics, update, ads, billing (9
+  module)" — nhưng theo reverse-dependency graph thực tế, `core:common` bị **13 module** phụ thuộc
+  (9 module `core/*` kể trên **cộng thêm** cả 4 `feature/*`: splash, onboarding, home, settings).
+  Sai lệch này **không làm thay đổi wave-plan** (thứ tự vẫn đúng vì `core:common` là module bị
+  nhiều module nhất phụ thuộc → migrate cuối cùng), chỉ cần cập nhật số liệu/liệt kê trong bảng
+  cho chính xác trước khi mở TASK-002.
+
+## Notes
+
+- `docs/workflow/WORKFLOW.md` có một thay đổi ngoài Task này đang nằm trong working tree (không
+  thuộc commit của TASK-001) — để nguyên cho Planning Agent/người dùng xử lý.
+- Theo WORKFLOW.md §3, đã dừng lại đúng chỗ: không tự tạo Task mới, không tự approve/merge, không
+  tự sửa tài liệu Planning Agent sở hữu khi phát hiện sai lệch tài liệu.
+
 ---
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-001/review-001.md` (Review #1, 2026-08-05 11:01).
+Build (`clean assembleDebug`) và `check` verify độc lập bởi Planning Agent: PASS. 1 Review Item
+Minor (RI-1: sai lệch số liệu dependency của `core:common` trong bảng Implementation Notes) —
+không chặn merge, Planning Agent tự sửa trực tiếp trong bước cập nhật tài liệu sau merge.
 
 ---
 
@@ -313,3 +381,9 @@ Chỉ được cập nhật sau khi Merge.
 # History
 
 TODO → READY (2026-08-05, Planning Agent)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
