@@ -52,7 +52,6 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:designsystem"))
-    implementation(project(":core:ads"))
     implementation(project(":core:remote-config"))
 
     implementation(libs.androidx.appcompat)
@@ -69,6 +68,7 @@ dependencies {
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.adflow.admob)
+    implementation(libs.adflow.core)
 
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)
