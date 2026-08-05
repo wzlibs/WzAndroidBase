@@ -24,7 +24,7 @@ SPRINT-006
 
 ### Status
 
-IN_REVIEW
+APPROVED
 
 ### Assignee
 
@@ -251,7 +251,11 @@ Gradle + config:
 
 # Review Result
 
-Chỉ được cập nhật bởi Planning Agent.
+APPROVED — xem `docs/workflow/pull-requests/PR-006/review-001.md` (Review #1, 2026-08-05 12:40).
+Build/`check`/`:app:testDebugUnitTest` verify độc lập bởi Planning Agent: PASS (52 test). Diff xác
+nhận rename thuần 100% cho toàn bộ file `.kt` — rủi ro hành vi runtime thấp nhất có thể. Không có
+Review Item nào. Không có device kết nối trong phiên review — chấp nhận bằng chứng gián tiếp theo
+chuẩn đã áp dụng cho TASK-002/003/004.
 
 ---
 
@@ -270,3 +274,5 @@ TODO → READY (2026-08-05, Planning Agent — TASK-003/004/005 MERGED/DONE, to�
 READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
