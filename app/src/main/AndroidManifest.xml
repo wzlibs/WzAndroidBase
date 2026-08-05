@@ -20,6 +20,10 @@
             android:name=".feature.home.HomeActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".feature.settings.SettingsActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

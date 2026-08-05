@@ -3,7 +3,7 @@ package com.wz.base.feature.settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import com.wz.base.feature.settings.databinding.ItemSettingsRowBinding
+import com.wz.base.databinding.ItemSettingsRowBinding
 import com.wz.base.ui.BaseAdapter
 
 /**

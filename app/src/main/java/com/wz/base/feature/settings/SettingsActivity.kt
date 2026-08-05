@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
+import com.wz.base.R
+import com.wz.base.databinding.ActivitySettingsBinding
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.ui.BaseActivity
 import com.wz.base.ui.LocaleDelegate
@@ -14,13 +16,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class SettingsActivity : BaseActivity<com.wz.base.feature.settings.databinding.ActivitySettingsBinding>() {
+class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
     private val viewModel: SettingsViewModel by viewModels()
     private val adapter = SettingsAdapter(::onRowClick)
 
-    override fun onCreateBinding(inflater: LayoutInflater): com.wz.base.feature.settings.databinding.ActivitySettingsBinding =
-        com.wz.base.feature.settings.databinding.ActivitySettingsBinding
-            .inflate(inflater)
+    override fun onCreateBinding(inflater: LayoutInflater): ActivitySettingsBinding = ActivitySettingsBinding.inflate(inflater)
 
     override fun initListener() {
         binding.recyclerView.adapter = adapter
