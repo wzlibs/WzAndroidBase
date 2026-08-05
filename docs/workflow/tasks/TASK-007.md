@@ -150,7 +150,7 @@ refactor/task-007-migrate-update
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+aa4c538 — refactor: migrate core update into app (TASK-007)
 
 ## Build Result
 
