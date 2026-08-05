@@ -20,7 +20,7 @@ P1
 
 ### Status
 
-TODO
+READY
 
 ### Assignee
 
@@ -168,4 +168,6 @@ Chỉ được cập nhật sau khi Merge.
 
 # History
 
-TODO (2026-08-05, Planning Agent — chờ TASK-005 DONE)
+TODO (2026-08-05, Planning Agent)
+
+TODO → READY (2026-08-05, Planning Agent — TASK-005 MERGED/DONE; Task cuối cùng Wave 2)

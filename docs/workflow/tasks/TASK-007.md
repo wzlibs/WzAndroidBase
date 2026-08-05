@@ -20,7 +20,7 @@ P1
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -208,7 +208,8 @@ khớp báo cáo). Không có Review Item nào — PR tối giản, đúng toàn
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `e19a537` vào `master`, 2026-08-05 13:10 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-007/merge-report.md`.
 
 ---
 
@@ -224,3 +225,5 @@ READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
 
 IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `e19a537`)
