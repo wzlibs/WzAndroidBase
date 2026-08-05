@@ -40,8 +40,8 @@ tế, khác thứ tự tham khảo ban đầu).
 | TASK-005 | Migrate `feature:splash` (launcher activity) | P1 | DONE | TASK-001 | [tasks/TASK-005.md](tasks/TASK-005.md) |
 | TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | DONE | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
 | TASK-007 | Migrate `core:update` | P1 | DONE | TASK-004 | [tasks/TASK-007.md](tasks/TASK-007.md) |
-| TASK-008 | Migrate `core:ads` | P1 | IN_REVIEW | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
-| TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | TODO | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |
+| TASK-008 | Migrate `core:ads` | P1 | DONE | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
+| TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | IN_PROGRESS | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |
 | TASK-010 | Migrate `core:common` (module cuối cùng) | P0 | TODO | TASK-002, TASK-006, TASK-007, TASK-008, TASK-009 | [tasks/TASK-010.md](tasks/TASK-010.md) |
 | TASK-011 | Cleanup: xoá module cũ, `project(...)` deps, entry `settings.gradle.kts`, dọn build-logic/version catalog không dùng | P0 | TODO | TASK-010 | [tasks/TASK-011.md](tasks/TASK-011.md) |
 | TASK-012 | Kiểm tra toàn diện cuối cùng: build, test, lint, smoke test thủ công, cập nhật tài liệu | P0 | TODO | TASK-011 | [tasks/TASK-012.md](tasks/TASK-012.md) |
