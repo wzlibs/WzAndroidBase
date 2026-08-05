@@ -185,7 +185,7 @@ refactor/task-006-migrate-datastore-ui
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+5fea962 — refactor: migrate core datastore+ui into app (TASK-006)
 
 ## Build Result
 
