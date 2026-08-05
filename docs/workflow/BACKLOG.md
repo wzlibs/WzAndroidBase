@@ -121,8 +121,8 @@ tế, khác thứ tự tham khảo ban đầu).
 | TASK-003 | Migrate `feature:onboarding` + `feature:home` | P1 | DONE | TASK-001 | [tasks/TASK-003.md](tasks/TASK-003.md) |
 | TASK-004 | Migrate `feature:settings` | P1 | DONE | TASK-001 | [tasks/TASK-004.md](tasks/TASK-004.md) |
 | TASK-005 | Migrate `feature:splash` (launcher activity) | P1 | DONE | TASK-001 | [tasks/TASK-005.md](tasks/TASK-005.md) |
-| TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | READY | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
-| TASK-007 | Migrate `core:update` | P1 | TODO | TASK-004 | [tasks/TASK-007.md](tasks/TASK-007.md) |
+| TASK-006 | Migrate `core:datastore` + `core:ui` | P1 | DONE | TASK-003, TASK-004, TASK-005 | [tasks/TASK-006.md](tasks/TASK-006.md) |
+| TASK-007 | Migrate `core:update` | P1 | READY | TASK-004 | [tasks/TASK-007.md](tasks/TASK-007.md) |
 | TASK-008 | Migrate `core:ads` | P1 | TODO | TASK-005 | [tasks/TASK-008.md](tasks/TASK-008.md) |
 | TASK-009 | Migrate `core:remote-config` + `core:designsystem` | P1 | TODO | TASK-006, TASK-008 | [tasks/TASK-009.md](tasks/TASK-009.md) |
 | TASK-010 | Migrate `core:common` (module cuối cùng) | P0 | TODO | TASK-002, TASK-006, TASK-007, TASK-008, TASK-009 | [tasks/TASK-010.md](tasks/TASK-010.md) |
@@ -143,5 +143,6 @@ Quy tắc:
 - Không được xóa lịch sử Task đã DONE.
 - Task phải có file tương ứng trong thư mục `tasks/`.
 
-**Tiến độ hiện tại (2026-08-05):** 5/12 Task DONE (TASK-001 → TASK-005 — toàn bộ Wave 1 hoàn tất,
-cả 4 module `feature/*` đã nằm trong `app`). TASK-006 đang READY, mở đầu Wave 2.
+**Tiến độ hiện tại (2026-08-05):** 6/12 Task DONE (TASK-001 → TASK-006 — toàn bộ Wave 1 + module
+UI/datastore nền tảng của Wave 2 đã hoàn tất). TASK-007 đang READY. TASK-008 cũng đã đủ điều kiện
+(dependency DONE) nhưng chưa mở, giữ kỷ luật một Task READY tại một thời điểm.

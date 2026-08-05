@@ -20,7 +20,7 @@ P1
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -257,7 +257,9 @@ chuẩn đã áp dụng cho TASK-002/003/004.
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `67badc6` vào `master`, 2026-08-05 12:45 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-006/merge-report.md`. TASK-007 và TASK-008 nay đủ điều kiện mở
+(cả 4 `feature/*` + `core:datastore`/`core:ui` đã nằm trong `app`).
 
 ---
 
@@ -272,3 +274,5 @@ READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
 
 IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `67badc6`)
