@@ -39,4 +39,9 @@
     <string name="settings_logout">Log out</string>
 
     <string name="splash_logo_desc" translatable="false">App logo</string>
+
+    <string name="wz_loading" translatable="false">Loading…</string>
+    <string name="wz_empty" translatable="false">Nothing here yet</string>
+    <string name="wz_error" translatable="false">Something went wrong</string>
+    <string name="wz_retry" translatable="false">Retry</string>
 </resources>

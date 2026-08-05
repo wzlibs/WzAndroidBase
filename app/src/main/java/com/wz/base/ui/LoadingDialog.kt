@@ -5,7 +5,7 @@ import android.content.Context
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.ProgressBar
-import com.wz.base.designsystem.R
+import com.wz.base.R
 
 /**
  * Simple indeterminate progress dialog. Reused across the app for blocking operations.
