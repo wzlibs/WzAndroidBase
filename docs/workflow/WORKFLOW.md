@@ -17,6 +17,8 @@ Vai trò: Technical Lead / Software Architect / Backlog Manager / Code Reviewer.
 
 Trách nhiệm:
 
+- Khi nhận yêu cầu/tính năng mới: tạo và checkout Feature Branch theo §5.1 **trước khi** phân
+  tích/lập kế hoạch/chia Task.
 - Phân tích yêu cầu, phân tích kiến trúc, chia nhỏ công việc.
 - Quản lý `BACKLOG.md` — nguồn dữ liệu duy nhất về trạng thái toàn bộ dự án.
 - Tạo Task (`tasks/TASK-xxx.md`), chuyển trạng thái Task.
@@ -37,8 +39,8 @@ Trách nhiệm:
 
 - Đọc `BACKLOG.md` để xác định Task đang `IN_PROGRESS` được giao cho mình (Planning Agent giao
   việc bằng cách nêu đích danh Task và chuyển trạng thái sang `IN_PROGRESS`).
-- Mở `tasks/TASK-xxx.md` tương ứng, triển khai theo Scope/Acceptance Criteria.
-- Tạo branch riêng cho Task, code, chạy build/test, commit.
+- Mở `tasks/TASK-xxx.md` tương ứng; tạo và checkout Task Branch theo §5.2 trước khi code; triển
+  khai theo Scope/Acceptance Criteria; chạy build/test, commit.
 - Ghi một mục Log vào cuối `tasks/TASK-xxx.md` (xem §7) rồi chuyển trạng thái Task sang
   `IN_REVIEW` trong `BACKLOG.md`.
 
@@ -87,9 +89,9 @@ Task hiện tại. Nếu tài liệu mâu thuẫn nhau, Agent phải dừng lạ
 lại một Task đã đủ điều kiện bằng cách đơn giản là không giao nó.
 
 **Quy tắc phục hồi phiên bị gián đoạn**: nếu `BACKLOG.md` ghi `IN_REVIEW` nhưng Log của Task đã có
-mục Planning Agent với verdict `APPROVED`, kiểm tra `git log master` — nếu merge commit của Task
-đó chưa có trên `master`, nghĩa là đã duyệt nhưng merge bị gián đoạn: chỉ cần hoàn tất merge, không
-review lại.
+mục Planning Agent với verdict `APPROVED`, kiểm tra Feature Branch hiện tại của tính năng — nếu
+merge commit của Task đó chưa có trên Feature Branch, nghĩa là đã duyệt nhưng merge bị gián đoạn:
+chỉ cần hoàn tất merge (Task Branch → Feature Branch), không review lại.
 
 Mặc định chỉ giao (chuyển `IN_PROGRESS`) một Task tại một thời điểm, trừ khi Planning Agent chủ
 động giao song song nhiều Task độc lập.
@@ -98,9 +100,46 @@ Mặc định chỉ giao (chuyển `IN_PROGRESS`) một Task tại một thời 
 
 # 5. Branch
 
-Mỗi Task một branch riêng, đặt tên theo mẫu `<type>/task-<id>-<slug>` (vd.
-`refactor/task-006-migrate-datastore-ui`). Không triển khai nhiều Task độc lập trên cùng một
-branch.
+Workflow này không giả định hay ví dụ bất kỳ tên branch cố định nào — tên nhánh khác nhau tuỳ
+repo. "Nhánh hiện tại" luôn là kết quả động của `git branch --show-current` tại đúng thời điểm
+cần — không có thuật toán suy đoán tên nào khác.
+
+## 5.1 Feature Branch
+
+Khi nhận một yêu cầu hoặc tính năng mới từ người dùng, **trước khi** lập kế hoạch, phân tích hoặc
+chia nhỏ công việc, Planning Agent phải:
+
+1. Tự phân tích phạm vi của tính năng.
+2. Tự xác định một tên Feature Branch phù hợp với mục đích thay đổi (mô tả đúng phạm vi, không
+   ghép theo một mẫu cố định — vd. `feature-simplify-ai-workflow`, `fix-branch-naming`; không bắt
+   buộc cú pháp cụ thể, miễn rõ nghĩa và không trùng branch đang hoạt động khác).
+3. Tạo Feature Branch từ nhánh hiện tại và **checkout sang đó**.
+
+Chỉ sau khi đã đứng trên Feature Branch, Planning Agent mới bắt đầu phân tích/lập kế hoạch/chia
+Task.
+
+Feature Branch đại diện cho **toàn bộ tính năng**, không phải một Task riêng lẻ. Sau khi tất cả
+Task của tính năng đã `DONE`, Feature Branch được **giữ nguyên, không tự động merge** trở lại
+nhánh ban đầu — Planning Agent dừng lại ở đó để tiếp tục theo dõi, review, hoặc chuẩn bị bước tiếp
+theo. Chỉ merge Feature Branch đi tiếp khi người dùng yêu cầu rõ ràng.
+
+Planning Agent không đặt tên hoặc tạo Task Branch thay Implementation Agent.
+
+## 5.2 Task Branch
+
+Khi nhận một Task, **trước khi triển khai**, Implementation Agent phải:
+
+1. Tự phân tích nội dung/phạm vi của Task.
+2. Tự xác định tên Task Branch phù hợp với phạm vi công việc (không ghép theo một mẫu cố định).
+3. Tạo Task Branch từ Feature Branch hiện tại và checkout sang đó.
+
+Task Branch chỉ đại diện cho **một Task duy nhất**. Không triển khai nhiều Task trên cùng một Task
+Branch. Ghi tên branch đã chọn vào mục Log "Implemented" của Task file (§6 đã có sẵn field
+`Commit: <hash> (branch \`<tên-branch>\`)`) — đây là nơi duy nhất ghi tên branch, không cần lưu
+thêm ở đâu khác (tên branch không suy ra được từ một công thức cố định, nên chính Log là nguồn dữ
+liệu duy nhất).
+
+Implementation Agent không đặt tên hoặc tạo Feature Branch thay Planning Agent.
 
 ---
 
@@ -138,19 +177,21 @@ Agent — không mang thông tin). Không cần field trạng thái riêng trong
 
 # 7. Code Review
 
-Không có "Pull Request" dạng file — branch của Task chính là đơn vị review. Planning Agent:
+Không có "Pull Request" dạng file — Task Branch chính là đơn vị review, merge trở lại Feature
+Branch (không phải nhánh ban đầu). Planning Agent:
 
-1. `git diff <base>...<branch>` để xem toàn bộ thay đổi.
+1. `git diff <Feature Branch>...<Task Branch>` để xem toàn bộ thay đổi.
 2. Tự chạy lại build/test độc lập (không chỉ tin báo cáo của Implementation Agent).
 3. Kiểm tra theo checklist: Build, Test, Lint, Architecture (đúng Scope/Out of Scope), Dependency
    (Gradle không thừa/thiếu), Resource (trùng tên, merge đúng), Manifest (không trùng
    component/permission).
 4. Ghi verdict vào Log của Task file (§6).
-5. Nếu đạt: merge (`git merge --no-ff`), chuyển Task `DONE` trong `BACKLOG.md`, ghi mục Log
-   "Merged", giao Task tiếp theo.
+5. Nếu đạt: đứng trên Feature Branch, merge Task Branch vào (`git merge --no-ff`), chuyển Task
+   `DONE` trong `BACKLOG.md`, ghi mục Log "Merged", giao Task tiếp theo.
 6. Nếu chưa đạt: ghi rõ lý do trong Log, chuyển Task về `IN_PROGRESS`.
 
-Không được merge khi chưa review đạt.
+Không được merge Task Branch khi chưa review đạt. Không tự động merge Feature Branch trở lại nhánh
+ban đầu sau khi hết Task (xem §5.1) — chỉ làm khi người dùng yêu cầu rõ ràng.
 
 ---
 

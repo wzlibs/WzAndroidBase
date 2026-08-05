@@ -40,7 +40,8 @@ Also for a full suite: `./gradlew testDebugUnitTest lintDebug ktlintCheck detekt
 
 ## Git
 
-- Branch `master` is the main line. Do not force-push.
+- Branch model: see `docs/workflow/WORKFLOW.md` §5 (Feature Branch / Task Branch — this workflow
+  never assumes a fixed branch name). Do not force-push.
 - Commit messages: concise, imperative, matching repo style.
 - Source code: only commit when explicitly asked. `docs/workflow/*` housekeeping (Backlog/Task/
   ADR updates): follow `docs/workflow/WORKFLOW.md`'s Commit Rules instead — Planning Agent
