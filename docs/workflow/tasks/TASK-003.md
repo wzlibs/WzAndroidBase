@@ -213,7 +213,7 @@ refactor/task-003-migrate-onboarding-home
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+4b622f8 — refactor: migrate feature onboarding+home into app (TASK-003)
 
 ## Build Result
 
