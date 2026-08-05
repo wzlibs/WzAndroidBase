@@ -87,3 +87,28 @@ style hoặc thiếu attribute; so sánh side-by-side với bản trước migra
   - 2 module cũ còn trên đĩa (chỉ còn `build.gradle.kts`), `settings.gradle.kts` không đổi.
   - Smoke test thủ công (theme sáng/tối toàn app) không chạy được trong CLI — cần xác nhận trên
     device/emulator.
+
+### 2026-08-05 — Planning Agent — Reviewed
+- Verify độc lập: build PASS (`clean assembleDebug`, 14s), `check` PASS (37s), unit test PASS
+  (62 test, đếm lại khớp báo cáo).
+- Diff đối chiếu với branch: đúng 16 file (2 main + 1 test `core:remote-config` rename thuần; 7
+  resource `core:designsystem` rename thuần; `app/build.gradle.kts` -2 dòng; `values/strings.xml`
+  +4 dòng `translatable="false"`; `LoadingDialog.kt` sửa đúng 1 import
+  `com.wz.base.designsystem.R` → `com.wz.base.R`) — khớp 100% báo cáo.
+- Lint: xác nhận riêng không còn `MissingTranslation` trong report. `android:theme="@style/Theme.WzBase"`
+  trong manifest vẫn resolve đúng. Grep xác nhận không còn reference `com.wz.base.designsystem`/
+  `com.wz.base.remoteconfig` nào trong `core/*` còn lại. `settings.gradle.kts` không đổi.
+- `RemoteConfig.refresh()` vẫn được gọi đúng trong `WzBaseApplication.onCreate()` (package không
+  đổi, chỉ vị trí vật lý).
+- Smoke test thủ công trên device thật (`7DXK6H95X85PJ7FM`): `pm clear` + mở từ launcher, chờ qua
+  splash → LanguageSelection, theme dark mode render đúng (nền `wz_background`, accent tím
+  `wz_primary_container` khớp `values-night/colors.xml` vừa migrate), không crash, UI không lệch
+  màu/kích thước so với trước migrate (xác nhận qua screenshot).
+- Findings: không có.
+- Verdict: APPROVED.
+
+### 2026-08-05 — Planning Agent — Merged
+- Merge commit: `git merge --no-ff` (branch tạo sau đợt tái cấu trúc workflow nên không có rủi ro
+  hồi sinh tài liệu cũ như TASK-008 — merge trực tiếp bình thường).
+- Notes: Wave 3 hoàn tất (TASK-009 là task cuối). TASK-010 (`core:common`, module cuối cùng của
+  toàn bộ đợt migrate) nay đủ điều kiện.
