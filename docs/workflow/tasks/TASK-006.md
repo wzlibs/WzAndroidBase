@@ -24,7 +24,7 @@ SPRINT-006
 
 ### Status
 
-READY
+IN_REVIEW
 
 ### Assignee
 
@@ -171,6 +171,82 @@ nguyên trên đĩa.
 
 Chỉ được cập nhật bởi Implementation Agent.
 
+## Start Time
+
+2026-08-05 15:00:00 (UTC+7)
+
+## Completion Time
+
+2026-08-05 15:40:00 (UTC+7)
+
+## Branch
+
+refactor/task-006-migrate-datastore-ui
+
+## Commit
+
+(sẽ cập nhật sau khi commit)
+
+## Build Result
+
+PASS — `./gradlew clean assembleDebug` (BUILD SUCCESSFUL, 17s)
+
+## Test Result
+
+PASS — `./gradlew :app:testDebugUnitTest` (52 tests: 8 datastore [PreferencesStore 4 +
+SettingsRepository 4] + 2 ui [BaseAdapterTest — Robolectric], cộng 42 test trước đó);
+`./gradlew check` PASS; `./gradlew testDebugUnitTest ktlintCheck detekt` PASS.
+
+## Files Changed
+
+Source di chuyển (13 file, `git mv`):
+
+- `app/src/main/java/com/wz/base/datastore/{AuthPreferences,DataStoreConfig,EncryptedStore,PreferencesStore,SettingsRepository}.kt` + `di/DataStoreModule.kt`
+- `app/src/main/java/com/wz/base/ui/{BaseActivity,BaseAdapter,BaseFragment,LoadingDialog,LocaleDelegate,SnackbarHelper,ViewBindingUtils}.kt`
+
+Test di chuyển (3 file, `git mv`):
+
+- `app/src/test/java/com/wz/base/datastore/{PreferencesStoreTest,SettingsRepositoryTest}.kt`
+- `app/src/test/java/com/wz/base/ui/BaseAdapterTest.kt`
+
+Gradle + config:
+
+- `app/build.gradle.kts`: xoá `implementation(project(":core:datastore"))`,
+  `implementation(project(":core:ui"))`; thêm `androidx-datastore-preferences`,
+  `androidx-security-crypto`, `androidx-swiperefreshlayout`, `androidx-lifecycle-livedata-ktx`
+  (implementation); `robolectric`, `androidx-test-core` (testImplementation). Các dependency khác
+  (appcompat/fragment-ktx/activity-ktx/recyclerview/lifecycle-runtime-ktx/material/coroutines-
+  android) đã có sẵn ở `app` — không thêm trùng.
+- `app/.editorconfig` — **tạo mới**, copy cấu hình `backing-property-naming = disabled` từ
+  `core/ui/.editorconfig` (lý do ở Notes).
+- `docs/workflow/tasks/TASK-006.md` — Status → IN_REVIEW, Implementation Report, History.
+- `docs/workflow/pull-requests/PR-006/PR-006.md` — tạo mới.
+
+## Implementation Notes
+
+- Không có file nào cần sửa import R/ViewBinding: `BaseActivity`/`BaseFragment` dùng generic
+  `ViewBinding` qua reflection (không reference R trực tiếp); `LoadingDialog` import
+  `com.wz.base.designsystem.R` — vẫn resolve vì `core:designsystem` còn là module (giữ nguyên
+  `project(":core:designsystem")`).
+- `SettingsRepository` (datastore) được `feature:settings` (trong `app`) dùng — sau khi cả 2 cùng
+  nằm trong `app`, reference vẫn resolve (build xanh xác nhận).
+- Module `core/datastore`, `core/ui` cũ còn trên đĩa (chỉ còn `build.gradle.kts`),
+  `settings.gradle.kts` không đổi.
+- Không còn module nào khác (ngoài `app`) import `com.wz.base.datastore.*`/`com.wz.base.ui.*`
+  (đã grep toàn bộ `core/*` — không còn reference).
+- Smoke test thủ công toàn bộ luồng app (ảnh hưởng mọi màn hình vì đây là UI base) không chạy
+  được trong CLI — cần Planning Agent/người dùng xác nhận trên device/emulator.
+
+## Notes — `app/.editorconfig` mới
+
+- `core:ui` có file `.editorconfig` riêng (module-level) tắt rule ktlint
+  `backing-property-naming` cho pattern `_binding` (backing property private của `binding`
+  protected) dùng trong `BaseActivity`/`BaseFragment`. Khi 2 file này chuyển sang `app` (không có
+  editorconfig này), `ktlintCheck` FAIL với 2 lỗi "Backing property is only allowed...".
+- Đã copy cấu hình tương tự sang `app/.editorconfig` (tắt đúng 1 rule này). Đây là quyết định theo
+  đúng convention hiện có của codebase (core:ui đã làm như vậy), không phải thay đổi hành vi.
+- `core/ui/.editorconfig` cũ còn lại ở module rỗng — vô hại, để dành TASK-011 (cleanup) xử lý.
+
 ---
 
 # Review Result
@@ -190,3 +266,7 @@ Chỉ được cập nhật sau khi Merge.
 TODO (2026-08-05, Planning Agent)
 
 TODO → READY (2026-08-05, Planning Agent — TASK-003/004/005 MERGED/DONE, toàn bộ feature/* Wave 1 hoàn tất)
+
+READY → IN_PROGRESS (2026-08-05, Implementation Agent)
+
+IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
