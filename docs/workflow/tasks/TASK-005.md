@@ -217,7 +217,7 @@ refactor/task-005-migrate-splash
 
 ## Commit
 
-(sẽ cập nhật sau khi commit)
+19e385a — refactor: migrate feature splash (launcher) into app (TASK-005)
 
 ## Build Result
 
