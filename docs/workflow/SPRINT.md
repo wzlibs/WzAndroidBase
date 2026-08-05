@@ -23,20 +23,21 @@ Implementation Agent:
 
 ## Sprint ID
 
-SPRINT-003
+SPRINT-004
 
 ## Name
 
-Multi-module → Single-module: Wave 1 — migrate `feature:onboarding` + `feature:home`
+Multi-module → Single-module: Wave 1 — migrate `feature:settings`
 
 ## Goal
 
-- Migrate `feature:onboarding` + `feature:home` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào
-  `app`, giữ nguyên luồng onboarding/home hiện tại (TASK-003).
-- Đây là Task migrate đầu tiên va chạm thật với rủi ro R-class/ViewBinding import (mô tả ở
-  TASK-001 mục 4) — dùng làm phép thử cho pattern sẽ lặp lại ở TASK-004/005.
-- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-004/005 (cũng thuộc Wave 1, độc lập với
-  TASK-003) chưa mở READY trong Sprint này.
+- Migrate `feature:settings` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào `app`, giữ nguyên theme/
+  locale/update/rate logic hiện tại (TASK-004).
+- Module này đã có sẵn `values-vi/strings.xml` đầy đủ — không gặp rủi ro `MissingTranslation`
+  như TASK-003 (không cần `translatable="false"`), chỉ cần merge cẩn thận không ghi đè
+  `values-vi/strings.xml` hiện có của `app` (đã chứa string màn LanguageSelection).
+- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-005 (cũng thuộc Wave 1, độc lập với
+  TASK-004) chưa mở READY trong Sprint này.
 - Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
@@ -63,7 +64,7 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-TASK-003
+TASK-004
 
 Status
 
@@ -87,7 +88,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-| 1 | TASK-003 — Migrate `feature:onboarding` + `feature:home` | READY | P1 |
+| 1 | TASK-004 — Migrate `feature:settings` | READY | P1 |
 
 ---
 
@@ -129,19 +130,20 @@ None
 - **SPRINT-001 (COMPLETED 2026-08-05):** TASK-001 (chuẩn bị Gradle `app`) — DONE, merge commit
   `c39d553`, PR-001 APPROVED/MERGED.
 - **SPRINT-002 (COMPLETED 2026-08-05):** TASK-002 (migrate `core:network`/`database`/`analytics`/
-  `billing`) — DONE, merge commit `cf1f423`, PR-002 APPROVED/MERGED. 26 unit test PASS, không có
-  duplicate-class/unresolved-reference. Rủi ro còn treo (không chặn tiếp tục): smoke test thủ công
-  trên device chưa thực hiện được (môi trường CLI) — xem `merge-report.md` của PR-002.
-- Sprint này (SPRINT-003) mở đúng 1 Task (TASK-003) theo nguyên tắc "chỉ một Task READY tại một
-  thời điểm" ở BACKLOG.md, dù TASK-004/005 cũng đã đủ điều kiện (chỉ phụ thuộc TASK-001, nay đã
-  DONE). Có thể mở thêm nếu người dùng muốn triển khai song song nhiều Task độc lập.
-- Rủi ro kỹ thuật áp dụng **lần đầu tiên thật sự** ở Sprint này (đã ghi chi tiết trong TASK-001
-  mục 4 và ADR-001): `OnboardingActivity`/`OnboardingPagerAdapter`/`HomeActivity` dùng `R.xxx`/
-  `*Binding` không qualify — cần thêm `import com.wz.base.R` /
-  `import com.wz.base.databinding.XxxBinding` sau khi merge vào `app`. TASK-002 (Sprint trước)
-  không đụng rủi ro này vì 4 module đó không có resource XML.
-- Blocker `docs/refactor/REFACTOR-INSTRUCTIONS.md` đã giải quyết (xoá file, xem ADR-001 Notes) —
-  không còn blocker mở nào.
+  `billing`) — DONE, merge commit `cf1f423`, PR-002 APPROVED/MERGED. 26 unit test PASS.
+- **SPRINT-003 (COMPLETED 2026-08-05):** TASK-003 (migrate `feature:onboarding` + `feature:home`)
+  — DONE, merge commit `28b12f4`, PR-003 APPROVED/MERGED. 31 unit test PASS. Va chạm thật đầu
+  tiên với rủi ro R-class/ViewBinding import (TASK-001 mục 4) — đúng 3 file bị ảnh hưởng, xử lý
+  đúng. Phát hiện thêm rủi ro `MissingTranslation` (module merge vào `app` có `resConfigs`
+  chung) — xử lý bằng `translatable="false"`, đã ghi chú phòng ngừa trước cho TASK-005.
+- Rủi ro còn treo xuyên suốt (không chặn tiếp tục): smoke test thủ công trên device chưa thực
+  hiện được ở TASK-002/003 (môi trường CLI không có device) — xem `merge-report.md` tương ứng.
+  Khuyến nghị người dùng tự cài `app-debug.apk` xác nhận khi thuận tiện.
+- Sprint này (SPRINT-004) mở đúng 1 Task (TASK-004) theo nguyên tắc "chỉ một Task READY tại một
+  thời điểm" ở BACKLOG.md, dù TASK-005 cũng đã đủ điều kiện. Có thể mở thêm nếu người dùng muốn
+  triển khai song song nhiều Task độc lập.
+- Không còn blocker mở nào (`docs/refactor/REFACTOR-INSTRUCTIONS.md` đã giải quyết, xem ADR-001
+  Notes).
 
 ---
 

@@ -24,7 +24,7 @@ SPRINT-003
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -301,7 +301,8 @@ sung ghi chú phòng ngừa rủi ro tương tự vào TASK-005.
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `28b12f4` vào `master`, 2026-08-05 13:10 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-003/merge-report.md`.
 
 ---
 
@@ -314,3 +315,7 @@ TODO → READY (2026-08-05, Planning Agent — TASK-001 MERGED/DONE)
 READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
+
+IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `28b12f4`)
