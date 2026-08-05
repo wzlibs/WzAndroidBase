@@ -1,10 +1,12 @@
 package com.wz.base.feature.onboarding
 
+import android.content.Intent
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
 import com.wz.base.R
 import com.wz.base.databinding.ActivityOnboardingBinding
+import com.wz.base.feature.home.HomeActivity
 import com.wz.base.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -17,7 +19,10 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
     override fun initListener() {
         binding.viewPager.adapter = OnboardingPagerAdapter(this)
 
-        binding.btnSkip.setOnClickListener { viewModel.skip() }
+        binding.btnSkip.setOnClickListener {
+            viewModel.skip()
+            goToHome()
+        }
 
         binding.btnNext.setOnClickListener {
             val lastPage = ONBOARDING_PAGE_COUNT - 1
@@ -25,6 +30,7 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
                 binding.viewPager.setCurrentItem(viewModel.currentPage.value + 1, true)
             } else {
                 viewModel.getStarted()
+                goToHome()
             }
         }
 
@@ -40,6 +46,14 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
                     binding.btnSkip.visibility =
                         if (last) android.view.View.GONE else android.view.View.VISIBLE
                 }
+            },
+        )
+    }
+
+    private fun goToHome() {
+        startActivityWithAd(
+            Intent(this, HomeActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             },
         )
     }

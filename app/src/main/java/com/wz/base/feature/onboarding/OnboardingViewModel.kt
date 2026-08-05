@@ -2,8 +2,6 @@ package com.wz.base.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wz.base.common.NavTarget
-import com.wz.base.common.Navigator
 import com.wz.base.datastore.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,14 +11,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Holds onboarding page state and completes/skips the flow, persisting the flag and routing to Home.
+ * Holds onboarding page state and persists the onboarding-done flag on complete/skip. The
+ * Activity navigates to Home directly right after calling these.
  */
 @HiltViewModel
 class OnboardingViewModel
     @Inject
     constructor(
         private val settingsRepository: SettingsRepository,
-        private val navigator: Navigator,
     ) : ViewModel() {
         private val _currentPage = MutableStateFlow(0)
         val currentPage: StateFlow<Int> = _currentPage.asStateFlow()
@@ -32,14 +30,12 @@ class OnboardingViewModel
         fun getStarted() {
             viewModelScope.launch {
                 settingsRepository.setOnboardingDone(true)
-                navigator.navigate(NavTarget.Home)
             }
         }
 
         fun skip() {
             viewModelScope.launch {
                 settingsRepository.setOnboardingDone(true)
-                navigator.navigate(NavTarget.Home)
             }
         }
     }

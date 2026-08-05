@@ -6,6 +6,7 @@ package com.wz.base.ads
  */
 object AdPlacements {
     const val SPLASH_INTERSTITIAL = "splash_interstitial"
+    const val NAVIGATION_INTERSTITIAL = "navigation_interstitial"
     const val APP_OPEN = "app_open"
     const val REWARDED = "rewarded"
     const val BANNER = "banner"

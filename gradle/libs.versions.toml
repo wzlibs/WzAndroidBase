@@ -27,6 +27,7 @@ datastore = "1.2.1"
 securityCrypto = "1.1.0"
 room = "2.7.2"
 hilt = "2.60.1"
+kotlinxSerializationJson = "1.11.0"
 adflow = "v1.0.0-alpha05"
 billingLibrary = "v1.0.0"
 ktlint = "14.2.0"
@@ -70,7 +71,17 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
 
 # Room
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+
+# Hilt
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
+# Kotlinx Serialization
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 
 # Internal libraries (JitPack)
 adflow-core = { group = "com.github.wzlibs.adflow", name = "core", version.ref = "adflow" }

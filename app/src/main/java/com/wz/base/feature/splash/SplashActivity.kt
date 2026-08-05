@@ -1,5 +1,6 @@
 package com.wz.base.feature.splash
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
@@ -9,22 +10,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
-import com.wz.base.common.NavTarget
-import com.wz.base.common.Navigator
 import com.wz.base.databinding.ActivitySplashBinding
+import com.wz.base.feature.home.HomeActivity
+import com.wz.base.language.LanguageSelectionActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * Entry activity. Shows a custom splash view while the splash interstitial loads (spec §5.5),
- * then routes to LanguageSelection/Home via [Navigator].
- */
 @AndroidEntryPoint
 class SplashActivity : ComponentActivity() {
-    @Inject
-    lateinit var navigator: Navigator
-
     @Inject
     lateinit var adGateway: AdGateway
 
@@ -34,6 +28,18 @@ class SplashActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setContentView(ActivitySplashBinding.inflate(layoutInflater).root)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.requestConsent.collect { shouldRequest ->
+                    if (shouldRequest) {
+                        adGateway.requestConsentIfNeeded(this@SplashActivity) {
+                            viewModel.onConsentResolved()
+                        }
+                    }
+                }
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -47,8 +53,8 @@ class SplashActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.startTarget.collect { target ->
-                    target?.let { navigate(it) }
+                viewModel.startTarget.collect { goHome ->
+                    goHome?.let { navigate(it) }
                 }
             }
         }
@@ -60,8 +66,13 @@ class SplashActivity : ComponentActivity() {
         }
     }
 
-    private fun navigate(target: NavTarget) {
-        navigator.navigate(target)
+    private fun navigate(goHome: Boolean) {
+        val targetClass = if (goHome) HomeActivity::class.java else LanguageSelectionActivity::class.java
+        startActivity(
+            Intent(this, targetClass).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            },
+        )
         finish()
     }
 }

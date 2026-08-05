@@ -19,11 +19,11 @@ class SettingsRepository
     constructor(
         private val dataStore: DataStore<Preferences>,
     ) {
-        private val onboardingDoneKey = com.wz.base.datastore.PreferencesKeys.ONBOARDING_DONE
-        private val themeModeKey = com.wz.base.datastore.PreferencesKeys.THEME_MODE
-        private val localeTagKey = com.wz.base.datastore.PreferencesKeys.LOCALE_TAG
-        private val launchCountKey = com.wz.base.datastore.PreferencesKeys.LAUNCH_COUNT
-        private val ratePromptedKey = com.wz.base.datastore.PreferencesKeys.RATE_PROMPTED
+        private val onboardingDoneKey = PreferencesKeys.ONBOARDING_DONE
+        private val themeModeKey = PreferencesKeys.THEME_MODE
+        private val localeTagKey = PreferencesKeys.LOCALE_TAG
+        private val launchCountKey = PreferencesKeys.LAUNCH_COUNT
+        private val ratePromptedKey = PreferencesKeys.RATE_PROMPTED
 
         val onboardingDone: Flow<Boolean> =
             dataStore.data

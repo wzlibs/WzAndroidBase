@@ -1,13 +1,19 @@
 package com.wz.base.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewbinding.ViewBinding
-import com.wz.base.common.UiEvent
+import com.wz.base.ads.AdGateway
+import com.wz.base.ads.AdPlacements
+import javax.inject.Inject
 
 abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
+    @Inject
+    lateinit var adGateway: AdGateway
+
     private var _binding: VB? = null
     protected val binding: VB
         get() = checkNotNull(_binding) { "binding accessed before onCreate or after onDestroy" }
@@ -20,10 +26,10 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedState = savedInstanceState
-        initConfig(savedInstanceState)
         _binding = onCreateBinding(layoutInflater)
         setContentView(binding.root)
         setupBackPress()
+        initConfig(savedInstanceState)
         initListener()
         initObserver()
     }
@@ -35,15 +41,6 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     protected open fun initObserver() = Unit
 
     protected open fun release() = Unit
-
-    protected open fun onUiEvent(event: UiEvent) {
-        when (event) {
-            is UiEvent.ShowMessage -> SnackbarHelper.show(this, event.message)
-            is UiEvent.ShowError -> SnackbarHelper.show(this, event.message)
-            UiEvent.DismissLoading -> Unit
-            UiEvent.Back -> onBackPressedDispatcher.onBackPressed()
-        }
-    }
 
     private fun setupBackPress() {
         onBackPressedDispatcher.addCallback(
@@ -61,6 +58,18 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     }
 
     protected open fun canBack(): Boolean = true
+
+    protected fun executeWithAd(
+        placementId: String = AdPlacements.NAVIGATION_INTERSTITIAL,
+        action: () -> Unit,
+    ) {
+        adGateway.showInterstitial(this, placementId, onClose = action)
+    }
+
+    protected fun startActivityWithAd(
+        intent: Intent,
+        placementId: String = AdPlacements.NAVIGATION_INTERSTITIAL,
+    ) = executeWithAd(placementId) { startActivity(intent) }
 
     override fun onDestroy() {
         release()

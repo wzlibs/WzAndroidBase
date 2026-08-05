@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
 import com.wz.base.ads.AdState
-import com.wz.base.common.NavTarget
 import com.wz.base.datastore.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,8 +17,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
- * Splash routing + interstitial ad timing per spec §5.5:
- * - loads the splash interstitial on start,
+ * Splash routing + GDPR consent + interstitial ad timing per spec §5.5/§5.6:
+ * - requests consent if required for the device's region, then loads the splash interstitial,
  * - waits a MINIMUM of [MIN_WAIT_MS] (5s),
  * - from 5s to 8s shows the ad as soon as it is [AdState.Loaded],
  * - at 8s navigates without showing if no ad was ready,
@@ -31,14 +31,18 @@ class SplashViewModel
         private val settingsRepository: SettingsRepository,
         private val adGateway: AdGateway,
     ) : ViewModel() {
-        private val _startTarget = MutableStateFlow<NavTarget?>(null)
-        val startTarget: StateFlow<NavTarget?> = _startTarget.asStateFlow()
+        private val _startTarget = MutableStateFlow<Boolean?>(null)
+        val startTarget: StateFlow<Boolean?> = _startTarget.asStateFlow()
 
         private val _showAdRequested = MutableStateFlow(false)
         val showAdRequested: StateFlow<Boolean> = _showAdRequested.asStateFlow()
 
-        private var pendingTarget: NavTarget? = null
+        private val _requestConsent = MutableStateFlow(false)
+        val requestConsent: StateFlow<Boolean> = _requestConsent.asStateFlow()
+
+        private var pendingGoHome = false
         private var adShown = false
+        private var consentResolved: CompletableDeferred<Unit>? = null
 
         init {
             runSplash()
@@ -46,7 +50,8 @@ class SplashViewModel
 
         private fun runSplash() {
             viewModelScope.launch {
-                pendingTarget = resolveStartTarget(settingsRepository.onboardingDone.first())
+                pendingGoHome = settingsRepository.onboardingDone.first()
+                awaitConsent()
                 adGateway.loadInterstitial(AdPlacements.SPLASH_INTERSTITIAL)
 
                 // Wait the minimum splash duration regardless of ad load speed.
@@ -72,6 +77,27 @@ class SplashViewModel
         }
 
         /**
+         * Suspends until [onConsentResolved] is called by the UI. Emits [requestConsent] so the
+         * Activity can request consent (needs an `Activity`, which the ViewModel does not have).
+         */
+        private suspend fun awaitConsent() {
+            val deferred = CompletableDeferred<Unit>()
+            consentResolved = deferred
+            _requestConsent.value = true
+            deferred.await()
+        }
+
+        /**
+         * Called by the UI once GDPR/UMP consent has been requested/resolved (or was not
+         * required). Unblocks [runSplash] to proceed with loading the interstitial.
+         */
+        fun onConsentResolved() {
+            consentResolved?.complete(Unit)
+            consentResolved = null
+            _requestConsent.value = false
+        }
+
+        /**
          * Called by the UI after the interstitial is dismissed. Navigates to the start target.
          */
         fun onAdClosed() {
@@ -81,7 +107,7 @@ class SplashViewModel
         }
 
         private fun navigate() {
-            pendingTarget?.let { _startTarget.value = it }
+            _startTarget.value = pendingGoHome
         }
 
         companion object {
@@ -89,11 +115,3 @@ class SplashViewModel
             const val MAX_WAIT_MS = 8_000L
         }
     }
-
-/**
- * Pure routing decision — extracted for unit testing.
- *
- * The language selection screen is part of the first-run flow: it shows only when onboarding has
- * not been completed, then the user continues to Onboarding and finally Home.
- */
-internal fun resolveStartTarget(onboardingDone: Boolean): NavTarget = if (!onboardingDone) NavTarget.LanguageSelection else NavTarget.Home

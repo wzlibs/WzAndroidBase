@@ -2,7 +2,7 @@ package com.wz.base.ads.di
 
 import com.wz.base.ads.AdFlowGateway
 import com.wz.base.ads.AdGateway
-import com.wz.base.common.PremiumGate
+import com.wz.base.ads.AdServeGate
 import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.Module
@@ -11,14 +11,14 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Binds the ad gateway (adflow). [PremiumGate] is optional: apps with billing bind it, apps
- * without it get no premium gate (the gateway then always serves unless the kill-switch is off).
+ * Binds the ad gateway (adflow). [AdServeGate] is optional: apps that don't bind one get an
+ * always-serve gateway (see [com.wz.base.di.AppModule] for this app's own composition).
  */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AdsModule {
     @BindsOptionalOf
-    abstract fun bindOptionalPremiumGate(): PremiumGate
+    abstract fun bindOptionalAdServeGate(): AdServeGate
 
     @Binds
     @Singleton

@@ -1,9 +1,11 @@
 package com.wz.base.language
 
+import android.content.Intent
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.wz.base.databinding.ActivityLanguageSelectionBinding
+import com.wz.base.feature.onboarding.OnboardingActivity
 import com.wz.base.ui.BaseActivity
 import com.wz.base.ui.LocaleDelegate
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,6 +35,11 @@ class LanguageSelectionActivity : BaseActivity<ActivityLanguageSelectionBinding>
         binding.btnNext.setOnClickListener {
             viewModel.next(selectedCode)
             LocaleDelegate.apply(selectedCode)
+            startActivityWithAd(
+                Intent(this, OnboardingActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                },
+            )
         }
     }
 

@@ -38,6 +38,16 @@ class FakeAdGateway(
 
     override fun observeState(placementId: String): StateFlow<AdState> = state
 
+    var consentRequestCalls = 0
+
+    override fun requestConsentIfNeeded(
+        activity: Activity,
+        onComplete: () -> Unit,
+    ) {
+        consentRequestCalls++
+        onComplete()
+    }
+
     /** Simulates the user dismissing a shown ad. */
     fun dismiss() {
         onCloseCallback?.invoke()

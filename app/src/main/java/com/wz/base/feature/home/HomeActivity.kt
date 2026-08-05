@@ -1,9 +1,10 @@
 package com.wz.base.feature.home
 
+import android.content.Intent
 import android.view.LayoutInflater
-import androidx.activity.viewModels
 import com.wz.base.R
 import com.wz.base.databinding.ActivityHomeBinding
+import com.wz.base.feature.settings.SettingsActivity
 import com.wz.base.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -12,8 +13,6 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class HomeActivity : BaseActivity<ActivityHomeBinding>() {
-    private val viewModel: HomeViewModel by viewModels()
-
     override fun onCreateBinding(inflater: LayoutInflater): ActivityHomeBinding = ActivityHomeBinding.inflate(inflater)
 
     override fun initListener() {
@@ -21,7 +20,11 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>() {
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_settings -> {
-                    viewModel.openSettings()
+                    startActivityWithAd(
+                        Intent(this, SettingsActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        },
+                    )
                     true
                 }
 

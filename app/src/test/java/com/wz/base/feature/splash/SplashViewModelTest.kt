@@ -3,7 +3,6 @@ package com.wz.base.feature.splash
 import android.app.Activity
 import com.wz.base.ads.AdPlacements
 import com.wz.base.ads.AdState
-import com.wz.base.common.NavTarget
 import com.wz.base.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +40,9 @@ class SplashViewModelTest {
 
     private fun createViewModel(adGateway: FakeAdGateway): SplashViewModel = SplashViewModel(settingsRepository, adGateway)
 
+    /** Mimics SplashActivity observing requestConsent and calling the gateway. */
+    private fun simulateConsentResolved(vm: SplashViewModel) = vm.onConsentResolved()
+
     /** Mimics SplashActivity observing showAdRequested and calling the gateway. */
     private fun simulateShowRequest(
         vm: SplashViewModel,
@@ -57,15 +59,33 @@ class SplashViewModelTest {
     @Test
     fun `loads interstitial on start`() {
         val ad = FakeAdGateway()
-        createViewModel(ad)
+        val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
         dispatcher.scheduler.runCurrent()
         assertEquals(1, ad.loadCalls)
+    }
+
+    @Test
+    fun `does not load interstitial before consent resolved`() {
+        val ad = FakeAdGateway()
+        val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        assertEquals(0, ad.loadCalls)
+        assertTrue(vm.requestConsent.value)
+        vm.onConsentResolved()
+        dispatcher.scheduler.runCurrent()
+        assertEquals(1, ad.loadCalls)
+        assertFalse(vm.requestConsent.value)
     }
 
     @Test
     fun `does not show ad before minimum wait even if loaded`() {
         val ad = FakeAdGateway(initialState = AdState.Loaded)
         val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
+        dispatcher.scheduler.runCurrent()
         dispatcher.scheduler.advanceTimeBy(SplashViewModel.MIN_WAIT_MS - 1)
         dispatcher.scheduler.runCurrent()
         assertFalse(vm.showAdRequested.value)
@@ -76,6 +96,8 @@ class SplashViewModelTest {
     fun `requests ad as soon as loaded after minimum wait`() {
         val ad = FakeAdGateway()
         val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
         dispatcher.scheduler.runCurrent()
         ad.state.value = AdState.Loaded
         dispatcher.scheduler.advanceTimeBy(SplashViewModel.MIN_WAIT_MS)
@@ -88,16 +110,21 @@ class SplashViewModelTest {
     fun `navigates without showing when ad never loads by max wait`() {
         val ad = FakeAdGateway(initialState = AdState.Idle)
         val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
+        dispatcher.scheduler.runCurrent()
         dispatcher.scheduler.advanceTimeBy(SplashViewModel.MAX_WAIT_MS)
         dispatcher.scheduler.runCurrent()
         assertFalse(vm.showAdRequested.value)
-        assertEquals(NavTarget.Home, vm.startTarget.value)
+        assertEquals(true, vm.startTarget.value)
     }
 
     @Test
     fun `ad shows then navigates on close`() {
         val ad = FakeAdGateway()
         val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
         dispatcher.scheduler.runCurrent()
         ad.state.value = AdState.Loaded
         dispatcher.scheduler.advanceTimeBy(SplashViewModel.MIN_WAIT_MS)
@@ -106,13 +133,15 @@ class SplashViewModelTest {
         assertTrue(ad.shown)
         ad.dismiss()
         dispatcher.scheduler.runCurrent()
-        assertEquals(NavTarget.Home, vm.startTarget.value)
+        assertEquals(true, vm.startTarget.value)
     }
 
     @Test
     fun `does not navigate at max wait while ad is showing`() {
         val ad = FakeAdGateway()
         val vm = createViewModel(ad)
+        dispatcher.scheduler.runCurrent()
+        simulateConsentResolved(vm)
         dispatcher.scheduler.runCurrent()
         ad.state.value = AdState.Loaded
         dispatcher.scheduler.advanceTimeBy(SplashViewModel.MIN_WAIT_MS)
@@ -126,6 +155,6 @@ class SplashViewModelTest {
         // After dismissal — navigate.
         ad.dismiss()
         dispatcher.scheduler.runCurrent()
-        assertEquals(NavTarget.Home, vm.startTarget.value)
+        assertEquals(true, vm.startTarget.value)
     }
 }

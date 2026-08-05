@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.adflow.admob.AdMobNetwork
 import com.adflow.core.AdFlow
 import com.adflow.core.banner.BannerSize
+import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
 import com.wz.base.billing.EntitlementRepository
 import com.wz.base.datastore.SettingsRepository
@@ -33,12 +34,16 @@ class WzBaseApplication : Application() {
     @Inject
     lateinit var entitlementRepository: EntitlementRepository
 
+    @Inject
+    lateinit var adGateway: AdGateway
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
         applySavedTheme()
         initializeAdFlow()
+        adGateway.loadInterstitial(AdPlacements.NAVIGATION_INTERSTITIAL)
         applicationScope.launch {
             settingsRepository.recordLaunch()
             remoteConfig.orElse(null)?.refresh()
@@ -51,6 +56,9 @@ class WzBaseApplication : Application() {
             network = AdMobNetwork()
 
             interstitial(AdPlacements.SPLASH_INTERSTITIAL) {
+                adUnits(AdMobTestIds.INTERSTITIAL)
+            }
+            interstitial(AdPlacements.NAVIGATION_INTERSTITIAL) {
                 adUnits(AdMobTestIds.INTERSTITIAL)
             }
             appOpen(AdPlacements.APP_OPEN) {

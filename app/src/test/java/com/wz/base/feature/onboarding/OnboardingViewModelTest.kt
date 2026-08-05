@@ -1,7 +1,5 @@
 package com.wz.base.feature.onboarding
 
-import com.wz.base.common.NavTarget
-import com.wz.base.common.Navigator
 import com.wz.base.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,7 +18,6 @@ import org.mockito.kotlin.verify
 class OnboardingViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val settingsRepository: SettingsRepository = mock()
-    private val navigator: Navigator = mock()
 
     @Before
     fun setUp() {
@@ -32,7 +29,7 @@ class OnboardingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): OnboardingViewModel = OnboardingViewModel(settingsRepository, navigator)
+    private fun createViewModel(): OnboardingViewModel = OnboardingViewModel(settingsRepository)
 
     @Test
     fun `starts on first page`() {
@@ -47,22 +44,20 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun `getStarted persists flag and navigates to home`() =
+    fun `getStarted persists flag`() =
         runTest {
             val vm = createViewModel()
             vm.getStarted()
             dispatcher.scheduler.advanceUntilIdle()
             verify(settingsRepository).setOnboardingDone(true)
-            verify(navigator).navigate(NavTarget.Home)
         }
 
     @Test
-    fun `skip persists flag and navigates to home`() =
+    fun `skip persists flag`() =
         runTest {
             val vm = createViewModel()
             vm.skip()
             dispatcher.scheduler.advanceUntilIdle()
             verify(settingsRepository).setOnboardingDone(true)
-            verify(navigator).navigate(NavTarget.Home)
         }
 }
