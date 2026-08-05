@@ -23,21 +23,22 @@ Implementation Agent:
 
 ## Sprint ID
 
-SPRINT-004
+SPRINT-005
 
 ## Name
 
-Multi-module → Single-module: Wave 1 — migrate `feature:settings`
+Multi-module → Single-module: Wave 1 — migrate `feature:splash` (launcher activity)
 
 ## Goal
 
-- Migrate `feature:settings` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào `app`, giữ nguyên theme/
-  locale/update/rate logic hiện tại (TASK-004).
-- Module này đã có sẵn `values-vi/strings.xml` đầy đủ — không gặp rủi ro `MissingTranslation`
-  như TASK-003 (không cần `translatable="false"`), chỉ cần merge cẩn thận không ghi đè
-  `values-vi/strings.xml` hiện có của `app` (đã chứa string màn LanguageSelection).
-- Giữ kỷ luật "một Task READY tại một thời điểm": TASK-005 (cũng thuộc Wave 1, độc lập với
-  TASK-004) chưa mở READY trong Sprint này.
+- Migrate `feature:splash` (Wave 1, chỉ `app` phụ thuộc trực tiếp) vào `app`, giữ nguyên hành vi
+  splash + interstitial ad timing 5-8s (TASK-005). Đây là Task cuối cùng của nhóm `feature/*`
+  Wave 1 — sau khi DONE, cả 4 `feature/*` sẽ nằm trong `app`.
+- Rủi ro cao nhất trong Sprint này: `SplashActivity` là **launcher activity**
+  (`MAIN`/`LAUNCHER` intent-filter) — bắt buộc smoke test cài app mới trước khi merge.
+- Module `feature:splash` không có `values-vi` (giống `feature:onboarding`/`feature:home` ở
+  TASK-003) — dự kiến cần `translatable="false"` cho string mới merge để tránh lint
+  `MissingTranslation`; đã ghi chú trước trong TASK-005.md (Implementation Notes).
 - Đảm bảo project vẫn build/test thành công, không thay đổi hành vi ứng dụng.
 
 ## Status
@@ -64,7 +65,7 @@ Task hiện tại được phép triển khai.
 
 Task ID
 
-TASK-004
+TASK-005
 
 Status
 
@@ -88,7 +89,7 @@ None
 
 | Order | Task | Status | Priority |
 |------:|------|---------|----------|
-| 1 | TASK-004 — Migrate `feature:settings` | READY | P1 |
+| 1 | TASK-005 — Migrate `feature:splash` (launcher activity) | READY | P1 |
 
 ---
 
@@ -133,17 +134,19 @@ None
   `billing`) — DONE, merge commit `cf1f423`, PR-002 APPROVED/MERGED. 26 unit test PASS.
 - **SPRINT-003 (COMPLETED 2026-08-05):** TASK-003 (migrate `feature:onboarding` + `feature:home`)
   — DONE, merge commit `28b12f4`, PR-003 APPROVED/MERGED. 31 unit test PASS. Va chạm thật đầu
-  tiên với rủi ro R-class/ViewBinding import (TASK-001 mục 4) — đúng 3 file bị ảnh hưởng, xử lý
-  đúng. Phát hiện thêm rủi ro `MissingTranslation` (module merge vào `app` có `resConfigs`
-  chung) — xử lý bằng `translatable="false"`, đã ghi chú phòng ngừa trước cho TASK-005.
+  tiên với rủi ro R-class/ViewBinding import — xử lý đúng. Phát hiện thêm rủi ro
+  `MissingTranslation` — xử lý bằng `translatable="false"`.
+- **SPRINT-004 (COMPLETED 2026-08-05):** TASK-004 (migrate `feature:settings`) — DONE, merge
+  commit `391fa6b`, PR-004 APPROVED/MERGED. 34 unit test PASS. PR sạch nhất từ đầu đợt refactor —
+  không có Review Item nào. Xác nhận `core:update` vẫn hoạt động bình thường dù consumer duy nhất
+  ngoài `app` đã migrate.
 - Rủi ro còn treo xuyên suốt (không chặn tiếp tục): smoke test thủ công trên device chưa thực
-  hiện được ở TASK-002/003 (môi trường CLI không có device) — xem `merge-report.md` tương ứng.
-  Khuyến nghị người dùng tự cài `app-debug.apk` xác nhận khi thuận tiện.
-- Sprint này (SPRINT-004) mở đúng 1 Task (TASK-004) theo nguyên tắc "chỉ một Task READY tại một
-  thời điểm" ở BACKLOG.md, dù TASK-005 cũng đã đủ điều kiện. Có thể mở thêm nếu người dùng muốn
-  triển khai song song nhiều Task độc lập.
-- Không còn blocker mở nào (`docs/refactor/REFACTOR-INSTRUCTIONS.md` đã giải quyết, xem ADR-001
-  Notes).
+  hiện được ở TASK-002/003/004 (môi trường CLI không có device) — xem `merge-report.md` tương
+  ứng. Khuyến nghị người dùng tự cài `app-debug.apk` xác nhận khi thuận tiện.
+- Sprint này (SPRINT-005) mở đúng 1 Task (TASK-005) — Task cuối cùng của nhóm `feature/*` Wave 1
+  và cũng là Task rủi ro cao nhất (launcher activity). Sau khi DONE, Wave 2 (TASK-006/007/008) sẽ
+  đủ điều kiện mở.
+- Không còn blocker mở nào.
 
 ---
 

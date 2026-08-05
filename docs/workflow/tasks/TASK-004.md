@@ -24,7 +24,7 @@ SPRINT-004
 
 ### Status
 
-APPROVED
+DONE
 
 ### Assignee
 
@@ -252,7 +252,8 @@ khớp báo cáo). Không có Review Item nào — PR sạch, đúng toàn bộ 
 
 # Merge Result
 
-Chỉ được cập nhật sau khi Merge.
+MERGED — merge commit `391fa6b` vào `master`, 2026-08-05 14:00 (UTC+7). Chi tiết:
+`docs/workflow/pull-requests/PR-004/merge-report.md`.
 
 ---
 
@@ -267,3 +268,5 @@ READY → IN_PROGRESS (2026-08-05, Implementation Agent)
 IN_PROGRESS → IN_REVIEW (2026-08-05, Implementation Agent)
 
 IN_REVIEW → APPROVED (2026-08-05, Planning Agent — Review #1 APPROVED)
+
+APPROVED → MERGED → DONE (2026-08-05, Planning Agent — merge commit `391fa6b`)
