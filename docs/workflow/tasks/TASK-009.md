@@ -65,7 +65,7 @@ style hoặc thiếu attribute; so sánh side-by-side với bản trước migra
 # Log
 
 ### 2026-08-05 — Implementation Agent — Implemented
-- Commit: (sẽ cập nhật sau khi commit) (branch `refactor/task-009-migrate-remote-config-designsystem`)
+- Commit: 8533b48 (branch `refactor/task-009-migrate-remote-config-designsystem`)
 - Build: PASS (`./gradlew clean assembleDebug`)
 - Test: PASS (62 tests — 5 NoOpRemoteConfig mới, cộng 57 trước đó; `./gradlew check`, ktlint,
   detekt đều PASS)
