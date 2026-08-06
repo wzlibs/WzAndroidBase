@@ -4,10 +4,11 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.wz.base.databinding.ActivityLanguageSelectionBinding
-import com.wz.base.feature.onboarding.OnboardingActivity
+import com.wz.base.core.analytics.screen.AnalyticsScreen
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.core.ui.LocaleDelegate
+import com.wz.base.databinding.ActivityLanguageSelectionBinding
+import com.wz.base.feature.onboarding.OnboardingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -36,6 +37,7 @@ class LanguageSelectionActivity : BaseActivity<ActivityLanguageSelectionBinding>
             viewModel.next(selectedCode)
             LocaleDelegate.apply(selectedCode)
             startActivityWithAd(
+                OnboardingActivity,
                 Intent(this, OnboardingActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 },
@@ -46,5 +48,9 @@ class LanguageSelectionActivity : BaseActivity<ActivityLanguageSelectionBinding>
     private fun onLanguageClick(language: Language) {
         selectedCode = language.code
         adapter.setSelected(language.code)
+    }
+
+    companion object : AnalyticsScreen {
+        override val analyticsScreenName = "language_selection"
     }
 }

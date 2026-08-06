@@ -3,8 +3,8 @@ package com.wz.base.feature.language
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import com.wz.base.databinding.ItemLanguageBinding
 import com.wz.base.core.ui.BaseAdapter
+import com.wz.base.databinding.ItemLanguageBinding
 
 /**
  * Renders the [Language] list with label and single-selection highlight.

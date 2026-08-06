@@ -7,11 +7,12 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import com.wz.base.R
-import com.wz.base.databinding.ActivitySettingsBinding
+import com.wz.base.core.analytics.screen.AnalyticsScreen
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.core.ui.LocaleDelegate
 import com.wz.base.core.ui.SnackbarHelper
+import com.wz.base.databinding.ActivitySettingsBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -109,13 +110,20 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
     }
 
     private fun onRowClick(row: SettingRow) {
+        viewModel.onRowClicked(row.id)
         when (row.id) {
             "theme" -> showThemeDialog()
             "language" -> showLanguageDialog()
             "check_update" -> viewModel.checkForUpdates()
             "rate" -> viewModel.requestRatePrompt()
-            "terms" -> openUrl(TERMS_URL)
-            "privacy" -> openUrl(PRIVACY_URL)
+            "terms" -> {
+                viewModel.logExternalLinkOpen(row.id)
+                openUrl(TERMS_URL)
+            }
+            "privacy" -> {
+                viewModel.logExternalLinkOpen(row.id)
+                openUrl(PRIVACY_URL)
+            }
         }
     }
 
@@ -191,7 +199,9 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 
-    private companion object {
+    companion object : AnalyticsScreen {
+        override val analyticsScreenName = "settings"
+
         const val TERMS_URL = "https://example.com/terms"
         const val PRIVACY_URL = "https://example.com/privacy"
     }

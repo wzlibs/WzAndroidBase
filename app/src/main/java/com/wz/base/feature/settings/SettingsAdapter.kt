@@ -3,8 +3,8 @@ package com.wz.base.feature.settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import com.wz.base.databinding.ItemSettingsRowBinding
 import com.wz.base.core.ui.BaseAdapter
+import com.wz.base.databinding.ItemSettingsRowBinding
 
 /**
  * Settings rows: title + optional value, with a click listener per row.

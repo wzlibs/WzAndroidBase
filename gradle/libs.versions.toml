@@ -94,6 +94,7 @@ billing-library = { group = "com.github.wzlibs", name = "billing_library", versi
 # Firebase
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-config = { group = "com.google.firebase", name = "firebase-config" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 
 # Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }

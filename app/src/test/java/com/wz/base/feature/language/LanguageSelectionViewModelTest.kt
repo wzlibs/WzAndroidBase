@@ -1,5 +1,6 @@
 package com.wz.base.feature.language
 
+import com.wz.base.core.analytics.NoOpAnalyticsTracker
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,7 +29,7 @@ class LanguageSelectionViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): LanguageSelectionViewModel = LanguageSelectionViewModel(settingsRepository)
+    private fun createViewModel(): LanguageSelectionViewModel = LanguageSelectionViewModel(settingsRepository, NoOpAnalyticsTracker())
 
     @Test
     fun `next with a language persists locale`() {

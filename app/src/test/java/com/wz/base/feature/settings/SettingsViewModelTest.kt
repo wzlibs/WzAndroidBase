@@ -1,5 +1,6 @@
 package com.wz.base.feature.settings
 
+import com.wz.base.core.analytics.NoOpAnalyticsTracker
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,7 +39,7 @@ class SettingsViewModelTest {
         whenever(settingsRepository.localeTag).thenReturn(
             kotlinx.coroutines.flow.flowOf(SettingsRepository.LOCALE_SYSTEM),
         )
-        return SettingsViewModel(settingsRepository, Optional.empty())
+        return SettingsViewModel(settingsRepository, Optional.empty(), NoOpAnalyticsTracker())
     }
 
     @Test

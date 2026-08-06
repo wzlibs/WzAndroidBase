@@ -8,11 +8,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.viewbinding.ViewBinding
 import com.wz.base.core.ads.AdGateway
 import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.analytics.AppNavigator
+import com.wz.base.core.analytics.screen.AnalyticsScreen
 import javax.inject.Inject
 
 abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     @Inject
     lateinit var adGateway: AdGateway
+
+    @Inject
+    lateinit var appNavigator: AppNavigator
 
     private var _binding: VB? = null
     protected val binding: VB
@@ -67,9 +72,10 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
     }
 
     protected fun startActivityWithAd(
+        screen: AnalyticsScreen,
         intent: Intent,
         placementId: String = AdPlacements.NAVIGATION_INTERSTITIAL,
-    ) = executeWithAd(placementId) { startActivity(intent) }
+    ) = executeWithAd(placementId) { appNavigator.navigate(this, screen, intent) }
 
     override fun onDestroy() {
         release()
