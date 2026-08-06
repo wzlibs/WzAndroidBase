@@ -8,6 +8,7 @@ import com.wz.base.ads.AdState
 import com.wz.base.datastore.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,11 +16,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Splash routing + GDPR consent + interstitial ad timing per spec §5.5/§5.6:
- * - requests consent if required for the device's region, then loads the splash interstitial,
- * - waits a MINIMUM of [MIN_WAIT_MS] (5s),
+ * - requests consent if required for the device's region, then loads the splash and navigation
+ *   interstitials (ads are only requested after consent is resolved),
+ * - waits a MINIMUM of [MIN_WAIT] (5s),
  * - from 5s to 8s shows the ad as soon as it is [AdState.Loaded],
  * - at 8s navigates without showing if no ad was ready,
  * - if the ad is showing when 8s is reached, navigation waits for [onAdClosed].
@@ -53,13 +57,14 @@ class SplashViewModel
                 pendingGoHome = settingsRepository.onboardingDone.first()
                 awaitConsent()
                 adGateway.loadInterstitial(AdPlacements.SPLASH_INTERSTITIAL)
+                adGateway.loadInterstitial(AdPlacements.NAVIGATION_INTERSTITIAL)
 
                 // Wait the minimum splash duration regardless of ad load speed.
-                kotlinx.coroutines.delay(MIN_WAIT_MS)
+                delay(MIN_WAIT)
 
                 // Window 5s..8s: show the ad as soon as it is loaded.
                 val loaded =
-                    withTimeoutOrNull(MAX_WAIT_MS - MIN_WAIT_MS) {
+                    withTimeoutOrNull(MAX_WAIT - MIN_WAIT) {
                         adGateway
                             .observeState(AdPlacements.SPLASH_INTERSTITIAL)
                             .first { it == AdState.Loaded }
@@ -111,7 +116,7 @@ class SplashViewModel
         }
 
         companion object {
-            const val MIN_WAIT_MS = 5_000L
-            const val MAX_WAIT_MS = 8_000L
+            val MIN_WAIT: Duration = 5.seconds
+            val MAX_WAIT: Duration = 8.seconds
         }
     }

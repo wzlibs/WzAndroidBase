@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 @SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
 class SplashActivity : BaseActivity<ActivitySplashBinding>() {
-
     private val viewModel: SplashViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,8 +29,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
         super.onCreate(savedInstanceState)
     }
 
-    override fun onCreateBinding(inflater: LayoutInflater): ActivitySplashBinding =
-        ActivitySplashBinding.inflate(inflater)
+    override fun onCreateBinding(inflater: LayoutInflater): ActivitySplashBinding = ActivitySplashBinding.inflate(inflater)
 
     override fun initObserver() {
         lifecycleScope.launch {

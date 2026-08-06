@@ -5,7 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.adflow.admob.AdMobNetwork
 import com.adflow.core.AdFlow
 import com.adflow.core.banner.BannerSize
-import com.wz.base.ads.AdGateway
+import com.adflow.core.consent.ConsentDebugGeography
 import com.wz.base.ads.AdPlacements
 import com.wz.base.billing.EntitlementRepository
 import com.wz.base.datastore.SettingsRepository
@@ -21,7 +21,8 @@ import javax.inject.Inject
 
 /**
  * Application entry. Sets up Hilt, applies persisted theme, initializes adflow (all placements
- * with test ad unit IDs), refreshes remote config, and connects billing on startup.
+ * with test ad unit IDs), refreshes remote config, and connects billing on startup. Ads are not
+ * loaded here — they are requested only after GDPR consent is resolved in the splash flow.
  */
 @HiltAndroidApp
 class WzBaseApplication : Application() {
@@ -34,8 +35,9 @@ class WzBaseApplication : Application() {
     @Inject
     lateinit var entitlementRepository: EntitlementRepository
 
-    @Inject
-    lateinit var adGateway: AdGateway
+    private val testDeviceHashedIds: List<String> = listOf(
+        "BE15C6ACBE319CB8A882B686E6DE1832"
+    )
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -43,7 +45,6 @@ class WzBaseApplication : Application() {
         super.onCreate()
         applySavedTheme()
         initializeAdFlow()
-        adGateway.loadInterstitial(AdPlacements.NAVIGATION_INTERSTITIAL)
         applicationScope.launch {
             settingsRepository.recordLaunch()
             remoteConfig.orElse(null)?.refresh()
@@ -55,8 +56,16 @@ class WzBaseApplication : Application() {
         AdFlow.initialize(this) {
             network = AdMobNetwork()
 
+            if (BuildConfig.DEBUG) {
+                consentDebug {
+                    geography = ConsentDebugGeography.EEA
+                    testDeviceHashedIds = this@WzBaseApplication.testDeviceHashedIds
+                }
+            }
+
             interstitial(AdPlacements.SPLASH_INTERSTITIAL) {
                 adUnits(AdMobTestIds.INTERSTITIAL)
+                preload = false
             }
             interstitial(AdPlacements.NAVIGATION_INTERSTITIAL) {
                 adUnits(AdMobTestIds.INTERSTITIAL)

@@ -13,14 +13,16 @@ class FakeAdGateway(
     initialState: AdState = AdState.Idle,
 ) : AdGateway {
     val state = MutableStateFlow(initialState)
-    var loadCalls = 0
+    val loads = mutableMapOf<String, Int>()
     var showCalls = 0
     var shown = false
     private var onCloseCallback: (() -> Unit)? = null
 
     override fun loadInterstitial(placementId: String) {
-        loadCalls++
+        loads[placementId] = loads.getOrDefault(placementId, 0) + 1
     }
+
+    fun loadCalls(placementId: String): Int = loads.getOrDefault(placementId, 0)
 
     override fun showInterstitial(
         activity: Activity,
