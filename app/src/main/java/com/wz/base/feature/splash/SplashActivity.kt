@@ -10,9 +10,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.wz.base.core.ads.AdPlacements
-import com.wz.base.core.analytics.AnalyticsEventNames
-import com.wz.base.core.analytics.AnalyticsParam
-import com.wz.base.core.analytics.AnalyticsTracker
 import com.wz.base.core.analytics.screen.AnalyticsScreen
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.databinding.ActivitySplashBinding
@@ -20,7 +17,6 @@ import com.wz.base.feature.home.HomeActivity
 import com.wz.base.feature.language.LanguageSelectionActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 // Lint's CustomSplashScreen check flags any Activity named "*SplashActivity*" purely by
 // name, without checking whether installSplashScreen() (below) is already used correctly.
@@ -28,9 +24,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     private val viewModel: SplashViewModel by viewModels()
-
-    @Inject
-    lateinit var analyticsTracker: AnalyticsTracker
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -72,15 +65,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
     }
 
     private fun showInterstitialAd() {
-        analyticsTracker.logEvent(
-            AnalyticsEventNames.AD_REQUESTED,
-            mapOf(AnalyticsParam.PLACEMENT_ID to AdPlacements.SPLASH_INTERSTITIAL),
-        )
         adGateway.showInterstitial(this, AdPlacements.SPLASH_INTERSTITIAL) {
-            analyticsTracker.logEvent(
-                AnalyticsEventNames.AD_CLOSED,
-                mapOf(AnalyticsParam.PLACEMENT_ID to AdPlacements.SPLASH_INTERSTITIAL),
-            )
             viewModel.onAdClosed()
         }
     }

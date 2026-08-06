@@ -1,6 +1,5 @@
 package com.wz.base.feature.onboarding
 
-import com.wz.base.core.analytics.NoOpAnalyticsTracker
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,7 +29,7 @@ class OnboardingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): OnboardingViewModel = OnboardingViewModel(settingsRepository, NoOpAnalyticsTracker())
+    private fun createViewModel(): OnboardingViewModel = OnboardingViewModel(settingsRepository)
 
     @Test
     fun `starts on first page`() {

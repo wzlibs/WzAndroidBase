@@ -6,10 +6,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Production [AnalyticsTracker] backed by Firebase Analytics. Event dispatch is fire-and-forget —
- * the Firebase SDK silently swallows failures. The [FirebaseAnalytics] instance is provided by
- * [com.wz.base.core.analytics.di.AnalyticsModule] via `FirebaseAnalytics.getInstance(context)`.
- * See [toBundle] for the param type conversion rules.
+ * Production [AnalyticsTracker] backed by Firebase Analytics. Screen-view dispatch is
+ * fire-and-forget — the Firebase SDK silently swallows failures. The [FirebaseAnalytics] instance
+ * is provided by [com.wz.base.core.analytics.di.AnalyticsModule] via
+ * `FirebaseAnalytics.getInstance(context)`. See [toBundle] for the param type conversion rules.
  */
 @Singleton
 class FirebaseAnalyticsTracker
@@ -17,26 +17,19 @@ class FirebaseAnalyticsTracker
     constructor(
         private val firebaseAnalytics: FirebaseAnalytics,
     ) : AnalyticsTracker {
-        override fun logEvent(
-            name: String,
-            params: Map<String, Any?>,
-        ) {
-            firebaseAnalytics.logEvent(name, toBundle(params))
-        }
-
-        override fun logEvent(event: AnalyticsEvent) = logEvent(event.name, event.params)
-
         override fun setUserId(userId: String?) {
             firebaseAnalytics.setUserId(userId)
         }
 
         override fun logScreenView(screenName: String) {
             require(screenName.isNotBlank()) { "screenName must not be blank" }
-            logEvent(
+            firebaseAnalytics.logEvent(
                 FirebaseAnalytics.Event.SCREEN_VIEW,
-                mapOf(
-                    FirebaseAnalytics.Param.SCREEN_NAME to screenName,
-                    FirebaseAnalytics.Param.SCREEN_CLASS to screenName,
+                toBundle(
+                    mapOf(
+                        FirebaseAnalytics.Param.SCREEN_NAME to screenName,
+                        FirebaseAnalytics.Param.SCREEN_CLASS to screenName,
+                    ),
                 ),
             )
         }

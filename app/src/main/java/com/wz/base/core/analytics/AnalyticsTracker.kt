@@ -5,13 +5,6 @@ package com.wz.base.core.analytics
  * [NoOpAnalyticsTracker] drops all events and is used in unit tests and standalone builds.
  */
 interface AnalyticsTracker {
-    fun logEvent(
-        name: String,
-        params: Map<String, Any?> = emptyMap(),
-    )
-
-    fun logEvent(event: AnalyticsEvent) = logEvent(event.name, event.params)
-
     fun setUserId(userId: String?)
 
     /**
@@ -25,13 +18,6 @@ interface AnalyticsTracker {
  * No-op default: records nothing. Used when no real analytics is bound (tests, standalone builds).
  */
 class NoOpAnalyticsTracker : AnalyticsTracker {
-    override fun logEvent(
-        name: String,
-        params: Map<String, Any?>,
-    ) = Unit
-
-    override fun logEvent(event: AnalyticsEvent) = logEvent(event.name, event.params)
-
     override fun setUserId(userId: String?) = Unit
 
     override fun logScreenView(screenName: String) = Unit

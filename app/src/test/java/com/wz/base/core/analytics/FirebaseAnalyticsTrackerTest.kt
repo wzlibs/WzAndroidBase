@@ -43,16 +43,4 @@ class FirebaseAnalyticsTrackerTest {
 
         verify(analytics).setUserId("user-1")
     }
-
-    @Test
-    fun `logEvent with AnalyticsEvent delegates to name and params`() {
-        val analytics: FirebaseAnalytics = mock()
-        val tracker = FirebaseAnalyticsTracker(analytics)
-
-        tracker.logEvent(AnalyticsEvent("button_click", mapOf("item_id" to "settings")))
-
-        val captor: ArgumentCaptor<Bundle> = ArgumentCaptor.forClass(Bundle::class.java)
-        verify(analytics).logEvent(eq("button_click"), captor.capture())
-        assertEquals("settings", captor.value.getString("item_id"))
-    }
 }

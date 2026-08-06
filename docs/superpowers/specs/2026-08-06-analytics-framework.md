@@ -1,18 +1,14 @@
-# Analytics Framework — screen tracking, action logging, Firebase + BigQuery
+# Analytics Framework — screen tracking, Firebase + BigQuery
 
 ## Context
 
 `WzAndroidBase` already has a minimal analytics seam: `AnalyticsTracker` interface,
 `NoOpAnalyticsTracker`, and `AnalyticsOptionalModule` (`@BindsOptionalOf`) in
-`com.wz.base.core.analytics`. The seam exists but has no real implementation, no event/param
-constants, and no screen-tracking strategy.
+`com.wz.base.core.analytics`. The seam exists but has no real implementation and no
+screen-tracking strategy.
 
-The goal is to promote this seam into a production-ready Analytics Framework:
-
-- Centralised event + param constants (stable names for BigQuery queries).
-- `FirebaseAnalyticsTracker` bound as the real `AnalyticsTracker` at runtime.
-- Explicit, navigation-driven screen tracking — no class-name inference, no lifecycle callbacks.
-- Unit tests that document every non-trivial behaviour.
+The goal is to promote this seam into a production-ready **screen-tracking** framework. Only
+user-flow (screen navigation) is tracked — there is no action/event logging.
 
 The project is a **single-module** app (`:app`). All source lives under
 `app/src/main/java/com/wz/base/`. Firebase BoM `34.17.0` is already configured via
@@ -21,27 +17,27 @@ The project is a **single-module** app (`:app`). All source lives under
 ## Goal
 
 1. Add `firebase-analytics` dependency (no `-ktx` suffix; not needed from BoM v34+).
-2. Implement the full analytics API in `com.wz.base.core.analytics`.
+2. Implement screen tracking in `com.wz.base.core.analytics`.
 3. Replace the optional Hilt binding with a required `FirebaseAnalyticsTracker` binding.
 4. Introduce navigation-based screen tracking — features call it explicitly, never via `onResume`.
 5. Document BigQuery export readiness.
-6. All existing app behaviour unchanged; only analytics events are added.
+6. All existing app behaviour unchanged; only `screen_view` events are added.
 
 ## Scope / non-goals
 
 **In scope**
 
-- `AnalyticsEvent` data class, `AnalyticsParam` object, `AnalyticsEventNames` object.
 - `FirebaseAnalyticsTracker` (production) + updated `NoOpAnalyticsTracker`.
 - `AnalyticsScreen` interface + `AnalyticsNavigationLogger`.
 - `AppNavigator` helper replacing direct `startActivity` calls in feature screens.
 - Hilt module binding `FirebaseAnalyticsTracker` as `AnalyticsTracker`.
-- Action logging in each base feature (splash, language, onboarding, home, settings).
 - Unit tests.
 - BigQuery readiness doc (inline in this spec, confirmed during implementation).
 
 **Out of scope**
 
+- Action/event logging (button clicks, settings rows, onboarding steps, consent, ads, rate/update
+  prompts, external links). Only `screen_view` user-flow tracking is emitted.
 - Crashlytics, FCM, Performance Monitoring.
 - Realtime / streaming export to BigQuery.
 - Multi-module refactor.
@@ -89,83 +85,36 @@ Feature calls AppNavigator.navigate(context, screen, intent)
 
 ## Components
 
-### 1. `AnalyticsEvent`
-
-File: `core/analytics/AnalyticsEvent.kt`
-
-```kotlin
-data class AnalyticsEvent(
-    val name: String,
-    val params: Map<String, Any?> = emptyMap(),
-)
-```
-
-Immutable; represents a single analytics event before it is dispatched.
-
-### 2. `AnalyticsParam`
-
-File: `core/analytics/AnalyticsParam.kt`
-
-`object` with `const val` in `snake_case`. These names **must never be renamed** — they appear in
-BigQuery column names.
-
-```
-screen_name, screen_class, action, source, target, result, item_id, item_name,
-value, error_code, duration_ms, placement_id, page_index, language_code,
-theme_mode, locale_tag
-```
-
-### 3. `AnalyticsEventNames`
-
-File: `core/analytics/AnalyticsEventNames.kt`
-
-`object` with `const val` in `snake_case`. Same stability guarantee as `AnalyticsParam`.
-
-```
-screen_view, button_click, navigation, settings_row_click, settings_change,
-onboarding_page_view, onboarding_next, onboarding_skip, onboarding_complete,
-language_selected, update_check, rate_prompt, external_link_open,
-ad_requested, ad_closed, consent_resolved
-```
-
-### 4. `AnalyticsTracker` (updated interface)
+### 1. `AnalyticsTracker` (updated interface)
 
 File: `core/analytics/AnalyticsTracker.kt`
 
-Keep existing methods; add overload:
-
 ```kotlin
-fun logEvent(event: AnalyticsEvent)
-```
+interface AnalyticsTracker {
+    fun setUserId(userId: String?)
 
-Default implementation delegates to `logEvent(event.name, event.params)`.
+    fun logScreenView(screenName: String)
+}
+```
 
 `logScreenView(screenName: String)` contract: callers **must** pass a non-blank name.
 Implementations may `require(screenName.isNotBlank())` to fail fast.
 
-### 5. `NoOpAnalyticsTracker` (updated)
+### 2. `NoOpAnalyticsTracker` (updated)
 
-Keep all methods callable and doing nothing. Implement the new `logEvent(AnalyticsEvent)` overload
-(no-op as well). Used in unit tests and standalone builds.
+Keep all methods callable and doing nothing. Used in unit tests and standalone builds.
 
-### 6. `FirebaseAnalyticsTracker`
+### 3. `FirebaseAnalyticsTracker`
 
 File: `core/analytics/FirebaseAnalyticsTracker.kt`  
 Annotation: `@Singleton`
 
-```kotlin
-class FirebaseAnalyticsTracker @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : AnalyticsTracker { … }
-```
-
-- Obtains instance via `FirebaseAnalytics.getInstance(context)`.
-- `logEvent(name, params)` converts `params` to a `Bundle` via an `internal` mapper function, then
-  calls `firebaseAnalytics.logEvent(name, bundle)`.
-- `logEvent(event: AnalyticsEvent)` delegates to `logEvent(event.name, event.params)`.
+- The `FirebaseAnalytics` instance is provided by `AnalyticsModule` via
+  `FirebaseAnalytics.getInstance(context)` (keeps the tracker constructor injectable/testable).
 - `logScreenView(screenName)`:
   - `require(screenName.isNotBlank())`
-  - Calls `logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, mapOf(…))` with at minimum:
+  - Calls `firebaseAnalytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, toBundle(mapOf(…)))`
+    with at minimum:
     - `FirebaseAnalytics.Param.SCREEN_NAME → screenName`
     - `FirebaseAnalytics.Param.SCREEN_CLASS → screenName`
   - Does **not** call the deprecated `setCurrentScreen`.
@@ -184,7 +133,7 @@ class FirebaseAnalyticsTracker @Inject constructor(
 | `null` | skip |
 | anything else | skip, no throw |
 
-### 7. `AnalyticsModule`
+### 4. `AnalyticsModule`
 
 File: `core/analytics/di/AnalyticsModule.kt`
 
@@ -194,6 +143,12 @@ File: `core/analytics/di/AnalyticsModule.kt`
 abstract class AnalyticsModule {
     @Binds @Singleton
     abstract fun bindAnalyticsTracker(impl: FirebaseAnalyticsTracker): AnalyticsTracker
+
+    companion object {
+        @Provides @Singleton
+        fun provideFirebaseAnalytics(@ApplicationContext context: Context): FirebaseAnalytics =
+            FirebaseAnalytics.getInstance(context)
+    }
 }
 ```
 
@@ -201,7 +156,7 @@ abstract class AnalyticsModule {
 required binding for the same type causes a Hilt compile-time conflict. Once Firebase is the real
 provider, the optional indirection is unnecessary.
 
-### 8. `AnalyticsScreen`
+### 5. `AnalyticsScreen`
 
 File: `core/analytics/screen/AnalyticsScreen.kt`
 
@@ -214,7 +169,7 @@ interface AnalyticsScreen {
 Any screen (Activity, destination data class, etc.) that wants analytics tracking implements this.
 `analyticsScreenName` must be a hardcoded `const` or stable string — never derived from a class name.
 
-### 9. `AnalyticsNavigationLogger`
+### 6. `AnalyticsNavigationLogger`
 
 File: `core/analytics/screen/AnalyticsNavigationLogger.kt`
 
@@ -235,10 +190,9 @@ class AnalyticsNavigationLogger @Inject constructor(
 
 Only logs when the navigation layer confirms a new destination. Does **not** use lifecycle callbacks.
 
-### 10. `AppNavigator`
+### 7. `AppNavigator`
 
-File: `core/analytics/AppNavigator.kt` (or `core/ui/AppNavigator.kt` — keep consistent with
-existing `core/ui` helpers)
+File: `core/analytics/AppNavigator.kt`
 
 ```kotlin
 class AppNavigator @Inject constructor(
@@ -251,9 +205,11 @@ class AppNavigator @Inject constructor(
 }
 ```
 
-Features inject `AppNavigator` and use it instead of calling `startActivity` directly.
+Features inject `AppNavigator` (via `BaseActivity`) and use it instead of calling `startActivity`
+directly. Ad-gated navigation (`startActivityWithAd`) keeps showing the interstitial and only
+navigates/logs after the ad is dismissed.
 
-### 11. Screen declarations (per feature)
+### 8. Screen declarations (per feature)
 
 Each feature Activity (or a companion object) declares its `AnalyticsScreen`:
 
@@ -274,31 +230,8 @@ Stable names (hardcoded, not generated):
 | Home | `"home"` |
 | Settings | `"settings"` |
 
-### 12. Action logging in features
-
-Each feature injects `AnalyticsTracker` and logs actions using `AnalyticsEventNames` /
-`AnalyticsParam` constants. Examples:
-
-```kotlin
-// SplashViewModel
-analyticsTracker.logEvent(AnalyticsEventNames.CONSENT_RESOLVED, mapOf(
-    AnalyticsParam.RESULT to "granted",
-))
-
-// OnboardingViewModel — page view
-analyticsTracker.logEvent(AnalyticsEventNames.ONBOARDING_PAGE_VIEW, mapOf(
-    AnalyticsParam.PAGE_INDEX to pageIndex,
-    AnalyticsParam.SCREEN_NAME to OnboardingActivity.analyticsScreenName,
-))
-
-// SettingsViewModel — row click
-analyticsTracker.logEvent(AnalyticsEventNames.SETTINGS_ROW_CLICK, mapOf(
-    AnalyticsParam.ITEM_ID to rowId,
-    AnalyticsParam.SCREEN_NAME to SettingsActivity.analyticsScreenName,
-))
-```
-
-Never pass raw user data (email, phone, token) as param values.
+The initial screen (splash) is not emitted as a `screen_view` — nothing navigates to it; only
+navigation destinations are tracked.
 
 ## BigQuery readiness
 
@@ -309,11 +242,11 @@ Once linked:
 
 - Dataset: `analytics_<property_id>` in the linked GCP project.
 - Table: `events_YYYYMMDD` (daily) + `events_intraday_YYYYMMDD` (streaming, if enabled).
-- Event names map to `event_name`; params map to the `event_params` ARRAY column.
+- `screen_view` maps to the `screen_name` / `screen_class` event params.
 - First export can take up to 48 hours after linking.
 
-Backend / dashboard queries rely on the stable names in `AnalyticsEventNames` and `AnalyticsParam`.
-**Never rename** these constants after production rollout — doing so breaks historical queries.
+Backend / dashboard queries rely on the stable `analyticsScreenName` values.
+**Never rename** them after production rollout — doing so breaks historical queries.
 
 PII rules: do not log email, phone number, raw auth tokens, advertising IDs, or URLs containing
 sensitive query parameters.
@@ -332,10 +265,9 @@ File: `app/src/test/java/com/wz/base/core/analytics/`
 
 | Test class | What it covers |
 |---|---|
-| `AnalyticsEventTest` | name and params stored correctly |
 | `NoOpAnalyticsTrackerTest` | all methods callable without exception |
 | `BundleMapperTest` | String/Int/Long/Float/Double/Boolean/null/unknown types; Boolean→Long |
-| `FirebaseAnalyticsTrackerTest` | `logScreenView` creates correct bundle; blank name throws |
+| `FirebaseAnalyticsTrackerTest` | `logScreenView` creates correct bundle; blank name throws; `setUserId` delegates |
 | `AnalyticsNavigationLoggerTest` | logs on first call; deduplicates same screen; logs again on new screen |
 
 Do **not** test real Firebase network calls or Firebase SDK internals.
@@ -361,7 +293,7 @@ rg 'firebase-analytics-ktx' .
 rg 'setCurrentScreen' app/src/main/java app/src/test/java
 rg 'onResume\(|onStart\(' app/src/main/java/com/wz/base/core/analytics
 rg 'simpleName|javaClass|::class\.java\.name' app/src/main/java/com/wz/base/core/analytics
-rg 'FirebaseAnalyticsTracker|AnalyticsNavigationLogger|AnalyticsEventNames|AnalyticsParam' \
+rg 'FirebaseAnalyticsTracker|AnalyticsNavigationLogger|logScreenView' \
     app/src/main/java app/src/test/java
 ```
 
@@ -377,7 +309,7 @@ rg 'FirebaseAnalyticsTracker|AnalyticsNavigationLogger|AnalyticsEventNames|Analy
 - [ ] Every `screen_view` originates from `AppNavigator → AnalyticsNavigationLogger`.
 - [ ] All feature screens implement `AnalyticsScreen` with a hardcoded `analyticsScreenName`.
 - [ ] Missing `analyticsScreenName` is a compile-time error (interface not implemented).
-- [ ] `AnalyticsEventNames` and `AnalyticsParam` are the only source of event/param strings.
+- [ ] No action/event logging exists outside `screen_view` (user-flow only).
 - [ ] No PII is logged in any analytics call.
 - [ ] All unit tests pass (`testDebugUnitTest`).
 - [ ] `lintDebug`, `ktlintCheck`, `detekt` pass without new errors.

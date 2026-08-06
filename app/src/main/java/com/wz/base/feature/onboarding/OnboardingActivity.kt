@@ -28,7 +28,6 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>() {
         binding.btnNext.setOnClickListener {
             val lastPage = ONBOARDING_PAGE_COUNT - 1
             if (viewModel.currentPage.value < lastPage) {
-                viewModel.onNextClicked()
                 binding.viewPager.setCurrentItem(viewModel.currentPage.value + 1, true)
             } else {
                 viewModel.getStarted()

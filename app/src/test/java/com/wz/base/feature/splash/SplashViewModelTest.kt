@@ -3,7 +3,6 @@ package com.wz.base.feature.splash
 import android.app.Activity
 import com.wz.base.core.ads.AdPlacements
 import com.wz.base.core.ads.AdState
-import com.wz.base.core.analytics.NoOpAnalyticsTracker
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,8 +39,7 @@ class SplashViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(adGateway: FakeAdGateway): SplashViewModel =
-        SplashViewModel(settingsRepository, adGateway, NoOpAnalyticsTracker())
+    private fun createViewModel(adGateway: FakeAdGateway): SplashViewModel = SplashViewModel(settingsRepository, adGateway)
 
     /** Mimics SplashActivity observing requestConsent and calling the gateway. */
     private fun simulateConsentResolved(vm: SplashViewModel) = vm.onConsentResolved()

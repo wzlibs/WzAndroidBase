@@ -4,10 +4,8 @@ import org.junit.Test
 
 class NoOpAnalyticsTrackerTest {
     @Test
-    fun `logEvent is callable`() {
+    fun `methods are callable without throwing`() {
         val tracker = NoOpAnalyticsTracker()
-        tracker.logEvent("event", mapOf("k" to "v"))
-        tracker.logEvent(AnalyticsEvent("event", mapOf("k" to "v")))
         tracker.setUserId("user-1")
         tracker.logScreenView("Home")
     }

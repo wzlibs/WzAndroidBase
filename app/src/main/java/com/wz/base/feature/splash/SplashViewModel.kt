@@ -5,9 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.wz.base.core.ads.AdGateway
 import com.wz.base.core.ads.AdPlacements
 import com.wz.base.core.ads.AdState
-import com.wz.base.core.analytics.AnalyticsEventNames
-import com.wz.base.core.analytics.AnalyticsParam
-import com.wz.base.core.analytics.AnalyticsTracker
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -37,7 +34,6 @@ class SplashViewModel
     constructor(
         private val settingsRepository: SettingsRepository,
         private val adGateway: AdGateway,
-        private val analyticsTracker: AnalyticsTracker,
     ) : ViewModel() {
         private val _startTarget = MutableStateFlow<Boolean?>(null)
         val startTarget: StateFlow<Boolean?> = _startTarget.asStateFlow()
@@ -101,10 +97,6 @@ class SplashViewModel
          * required). Unblocks [runSplash] to proceed with loading the interstitial.
          */
         fun onConsentResolved() {
-            analyticsTracker.logEvent(
-                AnalyticsEventNames.CONSENT_RESOLVED,
-                mapOf(AnalyticsParam.RESULT to "granted"),
-            )
             consentResolved?.complete(Unit)
             consentResolved = null
             _requestConsent.value = false

@@ -110,20 +110,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
     }
 
     private fun onRowClick(row: SettingRow) {
-        viewModel.onRowClicked(row.id)
         when (row.id) {
             "theme" -> showThemeDialog()
             "language" -> showLanguageDialog()
             "check_update" -> viewModel.checkForUpdates()
             "rate" -> viewModel.requestRatePrompt()
-            "terms" -> {
-                viewModel.logExternalLinkOpen(row.id)
-                openUrl(TERMS_URL)
-            }
-            "privacy" -> {
-                viewModel.logExternalLinkOpen(row.id)
-                openUrl(PRIVACY_URL)
-            }
+            "terms" -> openUrl(TERMS_URL)
+            "privacy" -> openUrl(PRIVACY_URL)
         }
     }
 
