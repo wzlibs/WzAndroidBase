@@ -58,7 +58,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.startTarget.collect { goHome ->
-                    goHome?.let { navigate(it) }
+                    goHome?.let { goToStartTarget(it) }
                 }
             }
         }
@@ -70,11 +70,10 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>() {
         }
     }
 
-    private fun navigate(goHome: Boolean) {
+    private fun goToStartTarget(goHome: Boolean) {
         val targetClass = if (goHome) HomeActivity::class.java else LanguageSelectionActivity::class.java
         val targetScreen: AnalyticsScreen = if (goHome) HomeActivity else LanguageSelectionActivity
-        appNavigator.navigate(
-            this,
+        navigate(
             targetScreen,
             Intent(this, targetClass).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

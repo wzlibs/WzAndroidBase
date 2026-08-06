@@ -71,7 +71,20 @@ abstract class BaseActivity<VB : ViewBinding> : AppCompatActivity() {
         adGateway.showInterstitial(this, placementId, onClose = action)
     }
 
-    protected fun startActivityWithAd(
+    /**
+     * Navigates to [screen] without an interstitial and logs the screen-view via [AppNavigator].
+     * Use this for app-screen navigation when no ad is wanted — **always** logs.
+     */
+    protected fun navigate(
+        screen: AnalyticsScreen,
+        intent: Intent,
+    ) = appNavigator.navigate(this, screen, intent)
+
+    /**
+     * Shows the navigation interstitial first, then navigates + logs the screen-view. Same logging
+     * guarantee as [navigate]; the ad only delays the transition.
+     */
+    protected fun navigateWithAd(
         screen: AnalyticsScreen,
         intent: Intent,
         placementId: String = AdPlacements.NAVIGATION_INTERSTITIAL,

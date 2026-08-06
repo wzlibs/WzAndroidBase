@@ -205,9 +205,12 @@ class AppNavigator @Inject constructor(
 }
 ```
 
-Features inject `AppNavigator` (via `BaseActivity`) and use it instead of calling `startActivity`
-directly. Ad-gated navigation (`startActivityWithAd`) keeps showing the interstitial and only
-navigates/logs after the ad is dismissed.
+Features use `BaseActivity` navigation helpers — `navigate(screen, intent)` (plain) and
+`navigateWithAd(screen, intent, placementId)` (ad-gated) — instead of calling `startActivity`
+directly. Both require an `AnalyticsScreen` and **always** log the destination via `AppNavigator`,
+so a non-ad navigation never misses the screen-view. `startActivity` is reserved for external links
+(e.g. `SettingsActivity.openUrl`), which are not app screens and emit no `screen_view`. Ad-gated
+navigation keeps showing the interstitial and only navigates/logs after the ad is dismissed.
 
 ### 8. Screen declarations (per feature)
 
@@ -307,6 +310,8 @@ rg 'FirebaseAnalyticsTracker|AnalyticsNavigationLogger|logScreenView' \
 - [ ] No class-name-to-screen-name inference exists anywhere.
 - [ ] No `screen_view` is logged from `onResume`, `onStart`, or any lifecycle callback.
 - [ ] Every `screen_view` originates from `AppNavigator → AnalyticsNavigationLogger`.
+- [ ] All app-screen navigation goes through `BaseActivity.navigate` / `navigateWithAd`
+      (both log); `startActivity` is used only for external links, never for app screens.
 - [ ] All feature screens implement `AnalyticsScreen` with a hardcoded `analyticsScreenName`.
 - [ ] Missing `analyticsScreenName` is a compile-time error (interface not implemented).
 - [ ] No action/event logging exists outside `screen_view` (user-flow only).

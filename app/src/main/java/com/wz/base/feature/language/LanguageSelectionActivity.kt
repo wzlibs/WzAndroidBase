@@ -36,7 +36,7 @@ class LanguageSelectionActivity : BaseActivity<ActivityLanguageSelectionBinding>
         binding.btnNext.setOnClickListener {
             viewModel.next(selectedCode)
             LocaleDelegate.apply(selectedCode)
-            startActivityWithAd(
+            navigateWithAd(
                 OnboardingActivity,
                 Intent(this, OnboardingActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

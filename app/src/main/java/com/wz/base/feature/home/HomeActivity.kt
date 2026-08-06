@@ -21,7 +21,7 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>() {
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_settings -> {
-                    startActivityWithAd(
+                    navigateWithAd(
                         SettingsActivity,
                         Intent(this, SettingsActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
