@@ -1,8 +1,8 @@
 package com.wz.base.feature.splash
 
 import android.app.Activity
-import com.wz.base.ads.AdGateway
-import com.wz.base.ads.AdState
+import com.wz.base.core.ads.AdGateway
+import com.wz.base.core.ads.AdState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

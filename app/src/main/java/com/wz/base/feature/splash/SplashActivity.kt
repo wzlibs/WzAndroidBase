@@ -9,11 +9,11 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.wz.base.ads.AdPlacements
+import com.wz.base.core.ads.AdPlacements
 import com.wz.base.databinding.ActivitySplashBinding
 import com.wz.base.feature.home.HomeActivity
-import com.wz.base.language.LanguageSelectionActivity
-import com.wz.base.ui.BaseActivity
+import com.wz.base.feature.language.LanguageSelectionActivity
+import com.wz.base.core.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 

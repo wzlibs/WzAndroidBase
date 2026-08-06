@@ -1,6 +1,6 @@
 package com.wz.base.feature.settings
 
-import com.wz.base.datastore.SettingsRepository
+import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

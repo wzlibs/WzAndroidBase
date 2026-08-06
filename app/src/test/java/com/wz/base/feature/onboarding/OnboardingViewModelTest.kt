@@ -1,6 +1,6 @@
 package com.wz.base.feature.onboarding
 
-import com.wz.base.datastore.SettingsRepository
+import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

@@ -7,7 +7,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.wz.base.R
 import com.wz.base.databinding.ActivityOnboardingBinding
 import com.wz.base.feature.home.HomeActivity
-import com.wz.base.ui.BaseActivity
+import com.wz.base.core.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

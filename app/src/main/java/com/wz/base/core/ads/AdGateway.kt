@@ -1,0 +1,21 @@
+package com.wz.base.core.ads
+
+import android.app.Activity
+import kotlinx.coroutines.flow.StateFlow
+
+interface AdGateway {
+    fun loadInterstitial(placementId: String)
+
+    fun showInterstitial(
+        activity: Activity,
+        placementId: String,
+        onClose: () -> Unit,
+    )
+
+    fun observeState(placementId: String): StateFlow<AdState>
+
+    fun requestConsentIfNeeded(
+        activity: Activity,
+        onComplete: () -> Unit = {},
+    )
+}

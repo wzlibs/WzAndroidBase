@@ -8,10 +8,10 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import com.wz.base.R
 import com.wz.base.databinding.ActivitySettingsBinding
-import com.wz.base.datastore.SettingsRepository
-import com.wz.base.ui.BaseActivity
-import com.wz.base.ui.LocaleDelegate
-import com.wz.base.ui.SnackbarHelper
+import com.wz.base.core.data.local.datastore.SettingsRepository
+import com.wz.base.core.ui.BaseActivity
+import com.wz.base.core.ui.LocaleDelegate
+import com.wz.base.core.ui.SnackbarHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -50,15 +50,15 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
     }
 
-    private fun showUpdateDialog(status: com.wz.base.update.UpdateStatus) {
+    private fun showUpdateDialog(status: com.wz.base.core.update.UpdateStatus) {
         when (status) {
-            com.wz.base.update.UpdateStatus.UpToDate ->
+            com.wz.base.core.update.UpdateStatus.UpToDate ->
                 SnackbarHelper.show(
                     this,
                     getString(R.string.settings_up_to_date),
                 )
 
-            is com.wz.base.update.UpdateStatus.Available ->
+            is com.wz.base.core.update.UpdateStatus.Available ->
                 androidx.appcompat.app.AlertDialog
                     .Builder(this)
                     .setTitle(R.string.settings_update_available)
@@ -69,7 +69,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                     }.setNegativeButton(android.R.string.cancel, null)
                     .show()
 
-            is com.wz.base.update.UpdateStatus.Required ->
+            is com.wz.base.core.update.UpdateStatus.Required ->
                 androidx.appcompat.app.AlertDialog
                     .Builder(this)
                     .setTitle(R.string.settings_update_required)

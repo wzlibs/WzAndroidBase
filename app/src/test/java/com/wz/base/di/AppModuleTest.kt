@@ -1,8 +1,8 @@
 package com.wz.base.di
 
-import com.wz.base.ads.AdServeGate
-import com.wz.base.common.PremiumGate
-import com.wz.base.remoteconfig.RemoteConfig
+import com.wz.base.core.ads.AdServeGate
+import com.wz.base.core.common.PremiumGate
+import com.wz.base.core.remoteconfig.RemoteConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertFalse

@@ -1,9 +1,9 @@
 package com.wz.base.feature.splash
 
 import android.app.Activity
-import com.wz.base.ads.AdPlacements
-import com.wz.base.ads.AdState
-import com.wz.base.datastore.SettingsRepository
+import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.ads.AdState
+import com.wz.base.core.data.local.datastore.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf

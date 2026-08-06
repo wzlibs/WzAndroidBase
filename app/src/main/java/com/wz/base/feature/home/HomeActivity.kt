@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import com.wz.base.R
 import com.wz.base.databinding.ActivityHomeBinding
 import com.wz.base.feature.settings.SettingsActivity
-import com.wz.base.ui.BaseActivity
+import com.wz.base.core.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

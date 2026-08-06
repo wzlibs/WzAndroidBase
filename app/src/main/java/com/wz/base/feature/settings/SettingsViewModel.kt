@@ -1,9 +1,9 @@
 package com.wz.base.feature.settings
 
 import androidx.lifecycle.viewModelScope
-import com.wz.base.datastore.SettingsRepository
-import com.wz.base.update.UpdateChecker
-import com.wz.base.update.UpdateStatus
+import com.wz.base.core.data.local.datastore.SettingsRepository
+import com.wz.base.core.update.UpdateChecker
+import com.wz.base.core.update.UpdateStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

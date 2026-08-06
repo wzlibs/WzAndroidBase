@@ -2,10 +2,10 @@ package com.wz.base.feature.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wz.base.ads.AdGateway
-import com.wz.base.ads.AdPlacements
-import com.wz.base.ads.AdState
-import com.wz.base.datastore.SettingsRepository
+import com.wz.base.core.ads.AdGateway
+import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.ads.AdState
+import com.wz.base.core.data.local.datastore.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
