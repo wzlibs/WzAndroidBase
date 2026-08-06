@@ -46,12 +46,12 @@ class AppModuleTest {
     }
 
     private fun gate(
-        premium: Boolean,
+        premium: Boolean?,
         remoteEnabled: Boolean,
     ): AdServeGate =
         AppModule.provideAdServeGate(
-            premiumGate = Optional.of(FakePremiumGate(premium)),
-            remoteConfig = Optional.of(FakeRemoteConfig(remoteEnabled)),
+            premiumGate = premium?.let { Optional.of(FakePremiumGate(it)) } ?: Optional.empty(),
+            remoteConfig = FakeRemoteConfig(remoteEnabled),
         )
 
     @Test
@@ -75,12 +75,7 @@ class AppModuleTest {
     }
 
     @Test
-    fun `serves when neither bound`() {
-        val defaultGate =
-            AppModule.provideAdServeGate(
-                premiumGate = Optional.empty(),
-                remoteConfig = Optional.empty(),
-            )
-        assertTrue(defaultGate.isAdsEnabled())
+    fun `serves when premium not bound and remote enabled`() {
+        assertTrue(gate(premium = null, remoteEnabled = true).isAdsEnabled())
     }
 }

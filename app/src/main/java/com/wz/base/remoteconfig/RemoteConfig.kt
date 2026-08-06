@@ -3,8 +3,8 @@ package com.wz.base.remoteconfig
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Remote configuration seam. The app provides a real implementation (e.g. Firebase Remote
- * Config); when absent, [NoOpRemoteConfig] returns defaults so the base runs standalone.
+ * Remote configuration seam backed by Firebase Remote Config. Fetched values are cached in
+ * [RemoteConfigStore] (SharedPreferences) so reads return the cache; [refresh] pulls fresh values.
  */
 interface RemoteConfig {
     suspend fun getBoolean(
@@ -31,34 +31,7 @@ interface RemoteConfig {
     ): Flow<Boolean>
 
     /**
-     * Fetches and activates remote values. Errors are swallowed (keep defaults).
+     * Fetches and activates remote values. Errors are swallowed (keep cached/defaults).
      */
     suspend fun refresh()
-}
-
-/**
- * No-op default: returns defaults, never changes. Used when no real config provider is bound.
- */
-class NoOpRemoteConfig : RemoteConfig {
-    override suspend fun getBoolean(
-        key: String,
-        default: Boolean,
-    ): Boolean = default
-
-    override suspend fun getString(
-        key: String,
-        default: String,
-    ): String = default
-
-    override suspend fun getLong(
-        key: String,
-        default: Long,
-    ): Long = default
-
-    override fun observeBoolean(
-        key: String,
-        default: Boolean,
-    ): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(default)
-
-    override suspend fun refresh() = Unit
 }

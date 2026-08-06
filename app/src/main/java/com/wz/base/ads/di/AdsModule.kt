@@ -3,11 +3,14 @@ package com.wz.base.ads.di
 import com.wz.base.ads.AdFlowGateway
 import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdServeGate
+import com.wz.base.ads.ShowIntervalApplier
+import com.wz.base.remoteconfig.RemoteConfigApplier
 import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 /**
@@ -23,4 +26,8 @@ abstract class AdsModule {
     @Binds
     @Singleton
     abstract fun bindAdGateway(impl: AdFlowGateway): AdGateway
+
+    @Binds
+    @IntoSet
+    abstract fun bindShowIntervalApplier(impl: ShowIntervalApplier): RemoteConfigApplier
 }

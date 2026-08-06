@@ -26,22 +26,21 @@ abstract class AppModule {
     companion object {
         /**
          * This app's composition of [AdServeGate]: ads are blocked when the user has a premium
-         * entitlement, or the remote "ads_enabled" kill-switch is off. Neither [PremiumGate] nor
-         * [RemoteConfig] need to be bound — defaults (not premium, enabled) apply automatically.
+         * entitlement, or the remote "ads_enabled" kill-switch is off. [PremiumGate] is optional
+         * (apps without billing default to not premium); [RemoteConfig] is always bound.
          * The `ads` package itself never references either — only this composition does.
          */
         @Provides
         @Singleton
         fun provideAdServeGate(
             premiumGate: Optional<PremiumGate>,
-            remoteConfig: Optional<RemoteConfig>,
+            remoteConfig: RemoteConfig,
         ): AdServeGate =
             AdServeGate {
                 val premium = premiumGate.map { it.isPremiumBlocking() }.orElse(false)
                 val remoteEnabled =
-                    remoteConfig
-                        .map { runCatching { runBlocking { it.getBoolean(ADS_ENABLED_KEY, true) } }.getOrDefault(true) }
-                        .orElse(true)
+                    runCatching { runBlocking { remoteConfig.getBoolean(ADS_ENABLED_KEY, true) } }
+                        .getOrDefault(true)
                 remoteEnabled && !premium
             }
 

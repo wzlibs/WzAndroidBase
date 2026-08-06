@@ -10,19 +10,21 @@ import com.wz.base.ads.AdPlacements
 import com.wz.base.billing.EntitlementRepository
 import com.wz.base.datastore.SettingsRepository
 import com.wz.base.remoteconfig.RemoteConfig
+import com.wz.base.remoteconfig.RemoteConfigApplierDispatcher
+import com.wz.base.remoteconfig.RemoteConfigStore
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.util.Optional
 import javax.inject.Inject
 
 /**
  * Application entry. Sets up Hilt, applies persisted theme, initializes adflow (all placements
- * with test ad unit IDs), refreshes remote config, and connects billing on startup. Ads are not
- * loaded here — they are requested only after GDPR consent is resolved in the splash flow.
+ * with test ad unit IDs), applies cached remote config, refreshes remote config and re-applies it,
+ * and connects billing on startup. Ads are not loaded here — they are requested only after GDPR
+ * consent is resolved in the splash flow.
  */
 @HiltAndroidApp
 class WzBaseApplication : Application() {
@@ -30,14 +32,21 @@ class WzBaseApplication : Application() {
     lateinit var settingsRepository: SettingsRepository
 
     @Inject
-    lateinit var remoteConfig: Optional<RemoteConfig>
-
-    @Inject
     lateinit var entitlementRepository: EntitlementRepository
 
-    private val testDeviceHashedIds: List<String> = listOf(
-        "BE15C6ACBE319CB8A882B686E6DE1832"
-    )
+    @Inject
+    lateinit var remoteConfig: RemoteConfig
+
+    @Inject
+    lateinit var remoteConfigStore: RemoteConfigStore
+
+    @Inject
+    lateinit var applierDispatcher: RemoteConfigApplierDispatcher
+
+    private val testDeviceHashedIds: List<String> =
+        listOf(
+            "BE15C6ACBE319CB8A882B686E6DE1832",
+        )
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -45,9 +54,15 @@ class WzBaseApplication : Application() {
         super.onCreate()
         applySavedTheme()
         initializeAdFlow()
+
+        // Apply cached Remote Config values (SharedPreferences) immediately on startup.
+        applierDispatcher.applyAll(remoteConfigStore)
+
         applicationScope.launch {
             settingsRepository.recordLaunch()
-            remoteConfig.orElse(null)?.refresh()
+            remoteConfig.refresh()
+            // Re-apply once fresh Remote Config values have been fetched and cached.
+            applierDispatcher.applyAll(remoteConfigStore)
             entitlementRepository.connect(emptyList())
         }
     }
