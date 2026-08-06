@@ -1,34 +1,39 @@
 package com.wz.base.feature.splash
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.wz.base.ads.AdGateway
 import com.wz.base.ads.AdPlacements
 import com.wz.base.databinding.ActivitySplashBinding
 import com.wz.base.feature.home.HomeActivity
 import com.wz.base.language.LanguageSelectionActivity
+import com.wz.base.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
+// Lint's CustomSplashScreen check flags any Activity named "*SplashActivity*" purely by
+// name, without checking whether installSplashScreen() (below) is already used correctly.
+@SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
-class SplashActivity : ComponentActivity() {
-    @Inject
-    lateinit var adGateway: AdGateway
+class SplashActivity : BaseActivity<ActivitySplashBinding>() {
 
     private val viewModel: SplashViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        setContentView(ActivitySplashBinding.inflate(layoutInflater).root)
+    }
 
+    override fun onCreateBinding(inflater: LayoutInflater): ActivitySplashBinding =
+        ActivitySplashBinding.inflate(inflater)
+
+    override fun initObserver() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.requestConsent.collect { shouldRequest ->
