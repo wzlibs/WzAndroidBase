@@ -12,4 +12,5 @@
 
     <dimen name="wz_button_height">48dp</dimen>
     <dimen name="wz_input_height">56dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
 </resources>

@@ -5,6 +5,7 @@ import com.src.billing_library.BillingLibrary
 import com.src.billing_library.model.BillingQueryResult
 import com.src.billing_library.model.connection.BillingConnectionResult
 import com.src.billing_library.model.product.BillingProduct
+import com.src.billing_library.model.product.BillingProductDetail
 import com.src.billing_library.model.purchase.PurchaseRecord
 import com.src.billing_library.model.purchase.PurchaseUpdate
 import com.src.billing_library.model.purchase.PurchasedItem
@@ -15,6 +16,7 @@ import com.src.billing_library.model.purchase.PurchasedItem
 class FakeBillingLibrary(
     private val connectResult: BillingConnectionResult = BillingConnectionResult.Connected,
     private val purchaseRecords: List<PurchaseRecord> = emptyList(),
+    private val productDetails: List<BillingProductDetail> = emptyList(),
 ) : BillingLibrary {
     var lastListener: ((PurchaseUpdate) -> Unit)? = null
     val purchaseCalls = mutableListOf<String>()
@@ -31,7 +33,7 @@ class FakeBillingLibrary(
 
     override suspend fun queryProductDetailsAndPurchases(products: List<BillingProduct>): BillingQueryResult =
         BillingQueryResult(
-            productDetails = emptyList(),
+            productDetails = productDetails,
             purchaseRecords = purchaseRecords,
         )
 

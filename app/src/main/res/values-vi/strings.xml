@@ -24,4 +24,22 @@
     <string name="settings_update_message">Đã có phiên bản mới (%1$s).</string>
     <string name="settings_update_now">Cập nhật</string>
     <string name="settings_logout">Đăng xuất</string>
+    <string name="settings_premium">Premium</string>
+
+    <string name="premium_title">Nâng cấp Premium</string>
+    <string name="premium_subtitle_free">Mở khóa Premium — tắt quảng cáo và ủng hộ phát triển.</string>
+    <string name="premium_subtitle_premium">Bạn đang dùng Premium. Cảm ơn bạn!</string>
+    <string name="premium_type_subscription">Thuê bao</string>
+    <string name="premium_type_one_time">Một lần</string>
+    <string name="premium_type_consumable">Tiêu hao</string>
+    <string name="premium_buy">Mua</string>
+    <string name="premium_owned">Đã sở hữu</string>
+    <string name="premium_restore">Khôi phục giao dịch</string>
+    <string name="premium_price_unavailable">Không có giá</string>
+    <string name="premium_no_products">Không có gói nào.</string>
+    <string name="premium_purchase_success">Cảm ơn bạn đã mua!</string>
+    <string name="premium_purchase_canceled">Đã hủy giao dịch.</string>
+    <string name="premium_purchase_error">Giao dịch thất bại. Vui lòng thử lại.</string>
+    <string name="premium_restore_success">Đã khôi phục giao dịch.</string>
+    <string name="premium_restore_empty">Không có giao dịch để khôi phục.</string>
 </resources>

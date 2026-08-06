@@ -13,6 +13,7 @@ import com.wz.base.core.ui.BaseActivity
 import com.wz.base.core.ui.LocaleDelegate
 import com.wz.base.core.ui.SnackbarHelper
 import com.wz.base.databinding.ActivitySettingsBinding
+import com.wz.base.feature.premium.PremiumActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -98,6 +99,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             }
         adapter.submitList(
             listOf(
+                SettingRow("premium", R.string.settings_premium),
                 SettingRow("theme", R.string.settings_theme, themeLabel),
                 SettingRow("language", R.string.settings_language, localeLabel),
                 SettingRow("check_update", R.string.settings_check_update),
@@ -111,6 +113,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
     private fun onRowClick(row: SettingRow) {
         when (row.id) {
+            "premium" -> navigate(PremiumActivity, Intent(this, PremiumActivity::class.java))
             "theme" -> showThemeDialog()
             "language" -> showLanguageDialog()
             "check_update" -> viewModel.checkForUpdates()

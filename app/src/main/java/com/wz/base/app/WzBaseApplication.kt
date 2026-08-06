@@ -8,6 +8,7 @@ import com.adflow.core.banner.BannerSize
 import com.adflow.core.consent.ConsentDebugGeography
 import com.wz.base.BuildConfig
 import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.billing.BillingProductConfig
 import com.wz.base.core.billing.EntitlementRepository
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import com.wz.base.core.remoteconfig.RemoteConfig
@@ -34,6 +35,9 @@ class WzBaseApplication : Application() {
 
     @Inject
     lateinit var entitlementRepository: EntitlementRepository
+
+    @Inject
+    lateinit var billingProductConfig: BillingProductConfig
 
     @Inject
     lateinit var remoteConfig: RemoteConfig
@@ -64,7 +68,7 @@ class WzBaseApplication : Application() {
             remoteConfig.refresh()
             // Re-apply once fresh Remote Config values have been fetched and cached.
             applierDispatcher.applyAll(remoteConfigStore)
-            entitlementRepository.connect(emptyList())
+            entitlementRepository.connect(billingProductConfig.products)
         }
     }
 
