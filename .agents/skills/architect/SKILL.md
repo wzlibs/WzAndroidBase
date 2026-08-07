@@ -3,7 +3,8 @@ name: architect
 description: Chuyển một SDD đã có thành kế hoạch triển khai và một tập hợp task file có thứ tự cho một codebase cụ thể. Dùng khi đã có SDD (hoặc vừa được cập nhật) và bước tiếp theo là xác định cách triển khai trước khi viết code.
 metadata:
   role: architect
-  produces: .agents/workflow/*/plan.md, .agents/workflow/*/tasks/*.md
+  consumes: docs/sdd/*.md, .agents/workflow/current-feature (nếu SDD không được truyền rõ)
+  produces: .agents/workflow/*/plan.md, .agents/workflow/*/tasks/*.md, .agents/workflow/current-feature
 ---
 
 # Architect
@@ -17,14 +18,24 @@ không bao giờ lưu `status` của task.
 
 ## Input
 
-- Một file SDD trong `docs/sdd/`.
+- (tuỳ chọn) đường dẫn SDD hoặc feature-slug được người dùng chỉ định rõ ràng.
+- Nếu không được chỉ định: `.agents/workflow/current-feature` và toàn bộ `docs/sdd/*.md`
+  để tự phát hiện — xem bước 1 bên dưới.
 - Codebase hiện tại — đọc đủ để biết hành vi này khớp vào đâu, đã có gì sẵn, và cần theo
   mẫu thiết kế nào.
 
 ## Việc cần làm
 
-1. **Chọn feature slug** cho phần công việc này (ngắn gọn, kebab-case, khớp với domain
-   của SDD hoặc phần cụ thể đang lập kế hoạch).
+1. **Xác định SDD cần xử lý.**
+   - Nếu người dùng chỉ định rõ đường dẫn SDD hoặc feature-slug, dùng ngay giá trị đó.
+   - Ngược lại, đọc `.agents/workflow/current-feature`; nếu slug đó ứng với một SDD tồn
+     tại tại `docs/sdd/<slug>.md`, dùng nó.
+   - Nếu không có con trỏ hợp lệ, quét `docs/sdd/*.md`, tìm SDD nào **chưa có**
+     `.agents/workflow/<slug>/plan.md`. Đúng 1 kết quả → dùng ngay. Nhiều hơn 1 → hỏi
+     người dùng chọn 1. Không có kết quả nào → báo không có SDD nào cần lập plan và dừng
+     lại.
+   - Feature slug dùng cho các bước sau chính là slug của SDD vừa xác định (ngắn gọn,
+     kebab-case, khớp tên file SDD hoặc phần cụ thể đang lập kế hoạch).
 2. **Đọc toàn bộ SDD.** Mọi quy tắc nghiệp vụ và kịch bản trong đó nên truy vết được tới ít
    nhất một task.
 3. **Thiết kế cách tiếp cận kỹ thuật.** Quyết định phần nào của codebase bị ảnh hưởng và
@@ -42,14 +53,17 @@ không bao giờ lưu `status` của task.
    `.agents/templates/task-template.md`, điền mục tiêu, phạm vi thay đổi, tiêu chí hoàn
    thành, ghi chú kỹ thuật, và `sdd_ref` (trỏ tới mục liên quan trong SDD). Để trống
    Developer Notes và Review Feedback — hai mục này được các vai trò khác điền sau.
-7. **Đặt `status` ban đầu.** Task đầu tiên trong danh sách có thứ tự nhận `status: ready`
-   (giả sử `depends_on` rỗng). Mọi task khác nhận `status: draft`. Vì workflow chỉ chạy
-   một task tại một thời điểm theo thứ tự cố định, bạn không cần thiết kế cơ chế chuyển
-   trạng thái động; chỉ cần đảm bảo thứ tự và dependency đúng.
+7. **Đặt `status` ban đầu.** Mọi task nhận `status: pending`. "Sẵn sàng cho developer" là
+   điều kiện tính từ `depends_on` (xem "Máy trạng thái của task" trong
+   `.agents/docs/workflow.md`), nên chỉ cần đảm bảo thứ tự và `depends_on` đúng.
+8. **Cập nhật con trỏ feature đang hoạt động.** Ghi feature-slug này vào
+   `.agents/workflow/current-feature` (ghi đè nếu khác giá trị hiện tại), để skill
+   `developer` chạy tiếp theo tự tìm thấy task mà không cần được truyền đường dẫn.
 
 ## Output
 
 - Một `plan.md` trong `.agents/workflow/<feature-slug>/`.
 - Một task file cho mỗi task trong `.agents/workflow/<feature-slug>/tasks/`.
+- `.agents/workflow/current-feature`, ghi đè bằng feature-slug vừa dùng.
 
 Skill này không sửa SDD và không viết source code.

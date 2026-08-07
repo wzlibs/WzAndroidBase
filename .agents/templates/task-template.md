@@ -11,7 +11,7 @@ Xoá khối comment này sau khi viết xong task.
 ---
 id: "01"
 title: <Tiêu đề task ngắn gọn>
-status: draft
+status: pending
 depends_on: []
 sdd_ref: docs/sdd/<feature-slug>.md#<section-lien-quan>
 ---

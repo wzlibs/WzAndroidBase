@@ -36,12 +36,17 @@ task.
 Field `status` trong YAML frontmatter của task file là **nơi duy nhất** lưu trạng thái của
 task. Không file nào khác, kể cả `plan.md`, được lưu bản sao của trạng thái này.
 
-```
-draft --------------------------------------> ready
-  (architect đã mô tả xong task)
+Enum `status` có 5 giá trị: `pending | in_progress | in_review | changes_requested | done`.
 
-ready ---------------------------------------> in_progress
-  (developer bắt đầu làm)
+Một task **sẵn sàng cho developer** khi `status == pending` (hoặc `status ==
+changes_requested`) **và** mọi id trong `depends_on` đều trỏ tới task có `status == done`.
+Đây là điều kiện được tính từ `depends_on` mỗi lần cần biết, không phải một giá trị status
+riêng.
+
+```
+pending ---------------------------------------> in_progress
+  (developer bắt đầu làm — khi status==pending/changes_requested
+   và mọi depends_on đã done, xem điều kiện ở trên)
 
 in_progress ----------------------------------> in_review
   (developer nộp để review)
@@ -53,6 +58,10 @@ in_review -----(reviewer approve)------------> done
   (reviewer kiểm chứng, commit, và đặt done trong cùng một hành động —
    không có trạng thái "approved" riêng)
 ```
+
+Architect khởi tạo mọi task, kể cả task đầu tiên trong plan, với `status: pending`. Task
+nào có `depends_on` rỗng thì ngay lập tức thoả điều kiện "sẵn sàng" ở trên; task nào có
+`depends_on` thì tự động thoả điều kiện đó ngay khi task phụ thuộc chuyển sang `done`.
 
 `plan.md` chỉ liệt kê các thông tin **tĩnh** mà architect quyết định một lần: id, title,
 thứ tự và `depends_on` của task. File này không bị sửa sau khi viết xong, trừ khi chính
@@ -70,6 +79,44 @@ ngoài phạm vi của vai trò đó.
 | architect | `plan.md` và các file trong `tasks/` của feature đang lập kế hoạch |
 | developer | source code + đúng 1 task file đang triển khai |
 | reviewer | đúng 1 task file đang review + `git commit` (chỉ những thay đổi thuộc task đó) |
+
+## Handoff tự động giữa các role
+
+Người dùng không nên phải tự tay truyền đường dẫn SDD/plan/task giữa các bước. Cơ chế dưới
+đây cho phép mỗi skill tự phát hiện artifact cần xử lý khi không được truyền tham số rõ
+ràng — mà không cần một skill điều phối trung tâm nào.
+
+**Con trỏ `current-feature`**: `.agents/workflow/current-feature` là một file text thuần,
+đúng 1 dòng, chứa feature-slug đang được thao tác gần nhất (vd. `premium-sync`). Nó giống
+`HEAD` của git: chỉ trỏ tới *feature nào*, không lưu trạng thái task — không vi phạm
+nguyên tắc "task file là nguồn sự thật duy nhất cho status" ở trên.
+
+- **Ghi**: bất kỳ skill nào hành động trên một feature — dù tự phát hiện hay được truyền
+  tham số rõ ràng — đều ghi đè file này bằng đúng slug đó ở cuối lượt chạy, nếu khác giá
+  trị hiện tại.
+- **Đọc**: `architect`, `developer`, `reviewer` đọc file này khi không được truyền rõ
+  SDD/feature-slug/task path. `analyst` không cần đọc nó (luôn tự xác định domain từ yêu
+  cầu người dùng), nhưng luôn ghi con trỏ sau khi tạo/cập nhật SDD.
+- **Override tường minh**: người dùng luôn có thể truyền thẳng đường dẫn SDD, feature-slug,
+  hoặc đường dẫn task file; khi đó skill dùng ngay giá trị đó, bỏ qua bước tự phát hiện, và
+  vẫn cập nhật con trỏ theo giá trị đó ở cuối lượt chạy.
+
+**Luật tự phát hiện theo từng skill:**
+
+- *architect* (không được truyền SDD rõ ràng): đọc `current-feature`; nếu slug đó có
+  `docs/sdd/<slug>.md` tồn tại, dùng nó. Nếu con trỏ không có/không hợp lệ, quét
+  `docs/sdd/*.md`, lọc ra SDD nào **chưa có** `.agents/workflow/<slug>/plan.md`. Đúng 1 kết
+  quả → dùng ngay, không hỏi. Nhiều hơn 1 → hỏi người dùng chọn 1. Không có kết quả nào →
+  báo không có SDD nào cần lập plan, dừng lại.
+- *developer* / *reviewer* (không được truyền task rõ ràng): đọc `current-feature` để biết
+  quét thư mục `.agents/workflow/<slug>/tasks/` nào, rồi áp dụng đúng điều kiện đã có sẵn ở
+  mục "Dispatcher Contract" bên dưới (developer: `pending`/`changes_requested` với mọi
+  `depends_on` đã `done`; reviewer: `in_review`). Nếu con trỏ không có, hoặc không tìm thấy
+  task phù hợp trong feature đó, báo rõ cho người dùng thay vì tự ý tìm sang feature khác.
+
+**Giới hạn đã biết**: cơ chế này giả định tại một thời điểm chỉ có một feature đang được
+triển khai chủ động — khớp nguyên tắc "một task tại một thời điểm" ở trên. Muốn làm song
+song nhiều feature, luôn truyền slug/đường dẫn rõ ràng thay vì dựa vào con trỏ.
 
 ## Ngữ cảnh dài hạn nằm trong file, không nằm trong hội thoại
 
@@ -96,7 +143,7 @@ mà Dispatcher đó nên tuân theo.
 - **Tìm task**: glob `**/.agents/workflow/*/tasks/*.md` từ project root.
 - **Field bắt buộc** trong frontmatter của mọi task file: `id`, `title`, `status`,
   `depends_on`, `sdd_ref`.
-- **Một task sẵn sàng cho skill developer** khi `status == ready` hoặc
+- **Một task sẵn sàng cho skill developer** khi `status == pending` hoặc
   `status == changes_requested`, và mọi id trong `depends_on` trỏ tới task có
   `status == done`.
 - **Một task sẵn sàng cho skill reviewer** khi `status == in_review`.
@@ -104,9 +151,14 @@ mà Dispatcher đó nên tuân theo.
   `status == done`.
 - Dispatcher chỉ nên gọi đúng một vai trò tại một thời điểm, trên đúng một task tại một thời
   điểm, và không được bắt đầu một task khi dependency của nó chưa `done`.
+- `current-feature` (mục "Handoff tự động giữa các role" ở trên) chỉ là tiện ích cho việc
+  gọi skill thủ công/tương tác. Một Dispatcher xử lý nhiều feature song song trong tương
+  lai nên luôn truyền feature-slug tường minh cho từng lệnh gọi thay vì dựa vào con trỏ này.
 
 ## Quy tắc cứng
 
 - Mỗi lần chỉ một task. Không tạo branch riêng cho task, không merge branch, không Sprint.
 - Không bao giờ commit thay đổi nằm ngoài phạm vi của task đang được review.
 - Không bao giờ nhân bản trạng thái task ra bất kỳ đâu ngoài frontmatter của task file.
+- Con trỏ `current-feature` chỉ được ghi đè bằng feature-slug; không bao giờ dùng nó để
+  suy luận hay lưu trạng thái của task.

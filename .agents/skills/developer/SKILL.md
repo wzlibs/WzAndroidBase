@@ -1,10 +1,10 @@
 ---
 name: developer
-description: Triển khai đúng một task đang sẵn sàng từ plan triển khai, trực tiếp trên branch hiện tại, rồi bàn giao để review. Dùng khi `status` của task file là `ready` hoặc `changes_requested` và đã đến lúc viết code cho task đó.
+description: Triển khai đúng một task đang sẵn sàng từ plan triển khai, trực tiếp trên branch hiện tại, rồi bàn giao để review. Dùng khi một task có `status: pending` với mọi dependency đã `done`, hoặc `status: changes_requested`, và đã đến lúc viết code cho task đó.
 metadata:
   role: developer
-  consumes: .agents/workflow/*/tasks/*.md (status ready | changes_requested)
-  produces: source code changes, updated task file (status in_review)
+  consumes: .agents/workflow/*/tasks/*.md (status pending với depends_on đã done, hoặc changes_requested), .agents/workflow/current-feature (nếu task không được truyền rõ)
+  produces: source code changes, updated task file (status in_review), .agents/workflow/current-feature
 ---
 
 # Developer
@@ -18,25 +18,37 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
 
 ## Input
 
-- Một task file có `status: ready` hoặc `status: changes_requested`. Nếu có nhiều task
-  `ready`, chọn task đứng đầu tiên theo thứ tự trong `plan.md`; nếu không có task nào
-  `ready`, dừng lại — không đoán hay bắt đầu một task đang `draft`.
+- (tuỳ chọn) đường dẫn task file hoặc feature-slug được người dùng chỉ định rõ ràng.
+- Nếu không được chỉ định: xem bước 1 bên dưới để tự phát hiện task cần xử lý.
 
 ## Việc cần làm
 
-1. **Đọc toàn bộ task file**, kể cả `sdd_ref` — mở mục SDD được tham chiếu để hiểu hành vi
+1. **Xác định task cần xử lý.**
+   - Nếu người dùng chỉ định rõ đường dẫn task file, dùng ngay file đó.
+   - Ngược lại, đọc `.agents/workflow/current-feature` để biết feature đang hoạt động
+     (nếu người dùng chỉ định rõ feature-slug thay vì task file cụ thể, dùng slug đó thay
+     cho con trỏ), rồi quét `.agents/workflow/<slug>/tasks/*.md` tìm task có
+     `status: pending` hoặc `status: changes_requested` mà mọi id trong `depends_on` đều có
+     `status: done` (xem "Máy trạng thái của task" trong `.agents/docs/workflow.md`). Nếu
+     nhiều task cùng đạt điều kiện, chọn task đứng trước theo thứ tự trong `plan.md`.
+   - Nếu không có con trỏ hợp lệ, hoặc không tìm thấy task nào phù hợp trong feature đó
+     (kể cả khi có task `pending` nhưng `depends_on` của nó chưa `done`), báo rõ cho người
+     dùng thay vì đoán hay tự chuyển sang feature khác.
+   - Nếu feature-slug dùng ở bước này khác với giá trị hiện tại trong
+     `.agents/workflow/current-feature`, ghi đè con trỏ bằng slug này trước khi tiếp tục.
+2. **Đọc toàn bộ task file**, kể cả `sdd_ref` — mở mục SDD được tham chiếu để hiểu hành vi
    nghiệp vụ bạn đang triển khai, không chỉ checklist kỹ thuật.
-2. **Đọc `plan.md`** để nắm phạm vi kỹ thuật và cách tiếp cận mà architect đã định, rồi
+3. **Đọc `plan.md`** để nắm phạm vi kỹ thuật và cách tiếp cận mà architect đã định, rồi
    kiểm tra codebase để tìm mẫu sẵn có cần tuân theo thay vì tạo mẫu mới.
-3. **Nếu `status: changes_requested`**, đọc mục Review Feedback của task trước — đó là
+4. **Nếu `status: changes_requested`**, đọc mục Review Feedback của task trước — đó là
    ghi nhận đầy đủ của reviewer về những gì cần sửa, được viết riêng cho tình huống này
    (bạn có thể đang bắt đầu "lạnh" ở một phiên mới).
-4. **Triển khai task trực tiếp trên branch hiện tại.** Không tạo branch riêng cho task.
+5. **Triển khai task trực tiếp trên branch hiện tại.** Không tạo branch riêng cho task.
    Không sửa file ngoài phạm vi thay đổi đã khai báo của task — nếu phát hiện task cần
    sửa thứ gì đó ngoài phạm vi, ghi chú vào Developer Notes thay vì âm thầm mở rộng phạm vi.
-5. **Tự kiểm tra công việc của mình** trước khi bàn giao: chạy test, linter, hoặc bước
+6. **Tự kiểm tra công việc của mình** trước khi bàn giao: chạy test, linter, hoặc bước
    build phù hợp với những gì đã thay đổi.
-6. **Cập nhật task file:**
+7. **Cập nhật task file:**
    - Đặt `status: in_progress` khi bắt đầu, `status: in_review` khi xong.
    - Điền (hoặc append, nếu đây là lượt thứ hai) mục **Developer Notes**: bạn đã thay đổi
      gì, vì sao, và cách kiểm chứng. Viết như thể reviewer chưa từng thấy task này —
@@ -47,5 +59,7 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
 - Thay đổi source code trên working tree của branch hiện tại (chưa commit; reviewer sẽ
   commit sau khi approve).
 - Task file, cập nhật thành `status: in_review` với Developer Notes đã điền.
+- Có thể kèm `.agents/workflow/current-feature` được ghi đè, nếu bước 1 xác định feature
+  khác với giá trị hiện tại của con trỏ.
 
 Không commit. Không sửa `plan.md` hay bất kỳ task file nào khác. Không sửa SDD.

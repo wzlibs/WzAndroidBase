@@ -3,7 +3,7 @@ name: analyst
 description: Chuyển yêu cầu tính năng hoặc thay đổi từ người dùng thành một SDD (Specification/Design Document) dễ đọc cho cả người không rành kỹ thuật; tạo mới hoặc cập nhật SDD hiện có. Dùng khi người dùng mô tả tính năng mới, thay đổi quy tắc nghiệp vụ, hoặc bất kỳ yêu cầu nào cần được ghi lại như hành vi sản phẩm dài hạn trước khi lập kế hoạch triển khai.
 metadata:
   role: analyst
-  produces: docs/sdd/*.md
+  produces: docs/sdd/*.md, .agents/workflow/current-feature
 ---
 
 # Analyst
@@ -39,6 +39,11 @@ và cách lưu ngữ cảnh trong file.
    chính (Given/When/Then), Câu hỏi còn mở / Giới hạn đã biết, Change Log.
 5. **Ghi nhận thay đổi.** Nếu đang cập nhật SDD hiện có, thêm một dòng vào Change Log mô
    tả điều gì thay đổi về hành vi nghiệp vụ; không bao giờ ghi lịch sử triển khai.
+6. **Cập nhật con trỏ feature đang hoạt động.** Ghi feature-slug vừa dùng vào
+   `.agents/workflow/current-feature` (tạo file nếu chưa có, ghi đè nếu đã có giá trị
+   khác). Đây là cách skill `architect` chạy tiếp theo tự biết cần xử lý SDD nào mà không
+   cần người dùng truyền lại đường dẫn — xem mục "Handoff tự động giữa các role" trong
+   `.agents/docs/workflow.md`.
 
 ## Ràng buộc cứng
 
@@ -49,6 +54,7 @@ lai, không thuộc SDD; hãy bỏ hẳn khỏi SDD.
 
 ## Output
 
-Đúng một file: `docs/sdd/<feature-slug>.md`, tạo mới hoặc cập nhật, theo đúng cấu trúc mục
-của template. Không thay đổi gì khác; skill này không sửa plan file, task file hay
-source code.
+- `docs/sdd/<feature-slug>.md`, tạo mới hoặc cập nhật, theo đúng cấu trúc mục của template.
+- `.agents/workflow/current-feature`, ghi đè bằng feature-slug vừa dùng.
+
+Không thay đổi gì khác; skill này không sửa plan file, task file hay source code.
