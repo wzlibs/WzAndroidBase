@@ -1,7 +1,7 @@
 ---
 id: "02"
 title: "Bind PremiumGate thật để ads tôn trọng trạng thái premium"
-status: draft
+status: done
 depends_on:
   - "01"
 sdd_ref: docs/sdd/premium-sync.md#2-phạm-vi
@@ -45,9 +45,37 @@ Không sửa logic `AdFlowGateway` hay `AdServeGate`; ads đã tự tôn trọng
 
 ## Developer Notes
 
-<!-- Để trống bởi architect. Được developer điền khi nộp để review: tóm tắt những gì đã
-thay đổi và cách kiểm chứng, để reviewer (hoặc một developer khác ở phiên sau) có đầy đủ
-ngữ cảnh mà không cần lịch sử hội thoại. -->
+### Đã thay đổi
+
+- `app/src/main/java/com/wz/base/core/billing/di/BillingModule.kt`:
+  - Thêm `@Provides @Singleton @PremiumProductIds Set<String>` (`providePremiumProductIds`) trong
+    `BillingLibraryModule`, trả về `PremiumProducts.PREMIUM_PRODUCT_IDS` — điểm cấu hình duy nhất
+    cho "gói nào là premium".
+  - Thêm `@Binds @Singleton abstract fun bindPremiumGate(impl: BillingPremiumGate): PremiumGate`
+    trong `BillingModule` — binding thật cho `PremiumGate`, khiến `Optional<PremiumGate>` trong
+    `AppModule.provideAdServeGate` nhận instance thật và ads bị chặn khi premium.
+- `app/src/test/java/com/wz/base/di/AppModuleTest.kt`: thêm 2 test dùng gate **thật**
+  `BillingPremiumGate` (qua `BillingRepositoryImpl` + `FakeBillingLibrary`): không sở hữu gói
+  premium → ads được phép; sở hữu gói premium → ads bị chặn. Giữ nguyên 5 test hiện có (overload
+  `gate(PremiumGate, Boolean)` riêng cho gate thật, không đổi helper cũ).
+
+### Cách kiểm chứng
+
+- `./gradlew :app:testDebugUnitTest --tests "com.wz.base.di.AppModuleTest" --tests "com.wz.base.core.billing.BillingPremiumGateTest"`
+  → AppModuleTest 7/7 pass (5 cũ + 2 mới), BillingPremiumGateTest 6/6 pass.
+- `./gradlew :app:ktlintMainSourceSetCheck` → không có vi phạm ở 2 file thuộc phạm vi task
+  (BillingModule.kt, AppModuleTest.kt không xuất hiện trong report).
+
+### Lưu ý ngoài phạm vi (không sửa vì nằm ngoài phạm vi task)
+
+- Toàn bộ `./gradlew testDebugUnitTest` vẫn đỏ do các failure có sẵn (không do task này):
+  - `BillingRepositoryImplTest` → 2 test fail (`canceled purchase emits cancel event`,
+    `purchase update flips owned flag...`) vì `UncompletedCoroutinesError` — đã ghi nhận ở task 01.
+  - `PremiumViewModelTest` → 3 test fail (message restore/purchase, `expected:[...] but was:[]`).
+    Đã xác nhận bằng `git stash` (bỏ thay đổi task 02) rằng chúng fail cả trên working tree không
+    có thay đổi của task này — failure có sẵn, không liên quan tới task 02.
+  - `ktlintMainSourceSetCheck` fail do vi phạm có sẵn trong `BillingRepository.kt`, `HomeActivity.kt`,
+    `PremiumActivity.kt` (đều không thuộc phạm vi task).
 
 ## Review Feedback
 
