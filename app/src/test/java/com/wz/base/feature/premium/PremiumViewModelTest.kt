@@ -5,9 +5,7 @@ import com.src.billing_library.model.product.BillingProduct
 import com.src.billing_library.model.product.BillingProductType
 import com.src.billing_library.model.purchase.PurchaseRecord
 import com.src.billing_library.model.purchase.PurchasedItem
-import com.wz.base.core.billing.BillingProductConfig
-import com.wz.base.core.billing.EntitlementRepository
-import com.wz.base.core.billing.EntitlementState
+import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.billing.PurchaseEvent
 import com.wz.base.core.billing.StoreProduct
 import kotlinx.coroutines.Dispatchers
@@ -36,8 +34,8 @@ import org.mockito.kotlin.wheneverBlocking
 @OptIn(ExperimentalCoroutinesApi::class)
 class PremiumViewModelTest {
     private val dispatcher = StandardTestDispatcher()
-    private val repository: EntitlementRepository = mock()
-    private val config = BillingProductConfig(products = listOf(SUBS), premiumProductIds = setOf(SUBS.productId))
+    private val repository: BillingRepository = mock()
+    private val productsConfig = listOf(SUBS)
 
     @Before
     fun setUp() {
@@ -50,26 +48,24 @@ class PremiumViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): PremiumViewModel = PremiumViewModel(repository, config)
+    private fun createViewModel(): PremiumViewModel = PremiumViewModel(repository, productsConfig)
 
     @Test
     fun `connect is called with configured products on init`() =
         runTest(dispatcher) {
             createViewModel()
             advanceUntilIdle()
-            verifyBlocking(repository) { connect(config.products) }
+            verifyBlocking(repository) { connect(productsConfig) }
         }
 
     @Test
-    fun `exposes products and state from repository`() {
+    fun `exposes products from repository`() {
         val product = StoreProduct(SUBS, detail = null, owned = false)
         whenever(repository.products).thenReturn(MutableStateFlow(listOf(product)))
-        whenever(repository.state).thenReturn(MutableStateFlow(EntitlementState.Premium))
 
         val vm = createViewModel()
 
         assertEquals(listOf(product), vm.products.value)
-        assertEquals(EntitlementState.Premium, vm.state.value)
     }
 
     @Test

@@ -18,16 +18,17 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AppModule {
-    /** [PremiumGate] is optional: apps with billing bind it (see `BillingModule`); apps without
-     * billing get no premium gate — [provideAdServeGate] then only follows the remote kill-switch. */
+    /** [PremiumGate] is optional: apps that implement premium entitlement bind their own gate
+     * (e.g. derived from billing ownership); apps without one get no premium gate —
+     * [provideAdServeGate] then only follows the remote kill-switch. */
     @BindsOptionalOf
     abstract fun bindOptionalPremiumGate(): PremiumGate
 
     companion object {
         /**
-         * This app's composition of [AdServeGate]: ads are blocked when the user has a premium
-         * entitlement, or the remote "ads_enabled" kill-switch is off. [PremiumGate] is optional
-         * (apps without billing default to not premium); [RemoteConfig] is always bound.
+         * This app's composition of [AdServeGate]: ads are blocked when the remote "ads_enabled"
+         * kill-switch is off, or when a bound [PremiumGate] reports premium. [PremiumGate] is optional
+         * (apps without a gate default to not premium); [RemoteConfig] is always bound.
          * The `ads` package itself never references either — only this composition does.
          */
         @Provides

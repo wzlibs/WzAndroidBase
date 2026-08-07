@@ -9,38 +9,23 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class EntitlementRepositoryImplTest {
+class BillingRepositoryImplTest {
     private val premiumProduct = BillingProduct("premium", BillingProductType.SUBS)
-    private val config = BillingProductConfig(premiumProductIds = setOf("premium"))
 
-    private fun createRepo(fake: FakeBillingLibrary): EntitlementRepositoryImpl = EntitlementRepositoryImpl(fake, config)
+    private fun createRepo(fake: FakeBillingLibrary): BillingRepositoryImpl = BillingRepositoryImpl(fake)
 
     @Test
-    fun `starts unknown`() {
+    fun `products start empty`() {
         val repo = createRepo(FakeBillingLibrary())
-        assertEquals(EntitlementState.Unknown, repo.state.value)
+        assertTrue(repo.products.value.isEmpty())
     }
 
     @Test
-    fun `becomes free when no premium purchases`() =
-        runTest {
-            val fake =
-                FakeBillingLibrary(
-                    purchaseRecords = listOf(purchasedRecord("other")),
-                )
-            val repo = createRepo(fake)
-            repo.connect(listOf(premiumProduct))
-            assertEquals(EntitlementState.Free, repo.state.value)
-            assertFalse(repo.isPremiumBlocking())
-        }
-
-    @Test
-    fun `becomes premium when premium product purchased`() =
+    fun `marks owned products from purchase records`() =
         runTest {
             val fake =
                 FakeBillingLibrary(
@@ -48,17 +33,7 @@ class EntitlementRepositoryImplTest {
                 )
             val repo = createRepo(fake)
             repo.connect(listOf(premiumProduct))
-            assertEquals(EntitlementState.Premium, repo.state.value)
-            assertTrue(repo.isPremiumBlocking())
-        }
-
-    @Test
-    fun `stays unknown when connection fails`() =
-        runTest {
-            val fake = FakeBillingLibrary(connectResult = BillingConnectionResult.Failed)
-            val repo = createRepo(fake)
-            repo.connect(listOf(premiumProduct))
-            assertEquals(EntitlementState.Unknown, repo.state.value)
+            assertTrue(repo.products.value.single().owned)
         }
 
     @Test
@@ -81,12 +56,12 @@ class EntitlementRepositoryImplTest {
         }
 
     @Test
-    fun `succeeded purchase update flips to premium`() =
+    fun `succeeded purchase update flips owned flag`() =
         runTest {
             val fake = FakeBillingLibrary()
             val repo = createRepo(fake)
             repo.connect(listOf(premiumProduct))
-            assertEquals(EntitlementState.Free, repo.state.value)
+            assertTrue(repo.products.value.single { it.product.productId == "premium" }.owned.not())
 
             fake.lastListener?.invoke(
                 PurchaseUpdate.Succeeded(
@@ -96,7 +71,7 @@ class EntitlementRepositoryImplTest {
                     ),
                 ),
             )
-            assertEquals(EntitlementState.Premium, repo.state.value)
+            assertTrue(repo.products.value.single { it.product.productId == "premium" }.owned)
         }
 
     @Test
@@ -107,8 +82,9 @@ class EntitlementRepositoryImplTest {
                     purchaseRecords = listOf(purchasedRecord("premium")),
                 )
             val repo = createRepo(fake)
+            repo.connect(listOf(premiumProduct))
             repo.restorePurchases()
-            assertEquals(EntitlementState.Premium, repo.state.value)
+            assertTrue(repo.products.value.single().owned)
         }
 
     @Test
@@ -124,7 +100,7 @@ class EntitlementRepositoryImplTest {
                         ),
                     purchaseRecords = listOf(purchasedRecord("lifetime")),
                 )
-            val repo = EntitlementRepositoryImpl(fake, configWith(products))
+            val repo = BillingRepositoryImpl(fake)
             repo.connect(products)
 
             assertEquals(
@@ -164,22 +140,15 @@ class EntitlementRepositoryImplTest {
         }
 
     @Test
-    fun `consumable purchase does not grant premium`() =
+    fun `consumable purchase is marked owned`() =
         runTest {
             val consumable = BillingProduct("coins", BillingProductType.CONSUMABLE)
             val fake = FakeBillingLibrary(purchaseRecords = listOf(purchasedRecord("coins")))
             val repo = createRepo(fake)
             repo.connect(listOf(consumable))
 
-            assertEquals(EntitlementState.Free, repo.state.value)
             assertTrue(repo.products.value.single { it.product.productId == "coins" }.owned)
         }
-
-    private fun configWith(products: List<BillingProduct>): BillingProductConfig =
-        BillingProductConfig(
-            products = products,
-            premiumProductIds = setOf("premium"),
-        )
 
     private companion object {
         val oneTimeProduct = BillingProduct("lifetime", BillingProductType.NON_CONSUMABLE)

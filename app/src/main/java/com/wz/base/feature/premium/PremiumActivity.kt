@@ -1,6 +1,7 @@
 package com.wz.base.feature.premium
 
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
@@ -10,7 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.core.view.isVisible
 import com.wz.base.R
 import com.wz.base.core.analytics.screen.AnalyticsScreen
-import com.wz.base.core.billing.EntitlementState
 import com.wz.base.core.billing.StoreProduct
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.core.ui.SnackbarHelper
@@ -31,10 +31,13 @@ class PremiumActivity : BaseActivity<ActivityPremiumBinding>() {
 
     override fun onCreateBinding(inflater: LayoutInflater): ActivityPremiumBinding = ActivityPremiumBinding.inflate(inflater)
 
-    override fun initListener() {
+    override fun initConfig(savedInstanceState: Bundle?) {
         binding.rvProducts.layoutManager = LinearLayoutManager(this)
         binding.rvProducts.adapter = adapter
         binding.viewEmpty.tvEmptyMessage.setText(R.string.premium_no_products)
+    }
+
+    override fun initListener() {
         binding.btnRestore.setOnClickListener { viewModel.restore() }
     }
 
@@ -45,20 +48,6 @@ class PremiumActivity : BaseActivity<ActivityPremiumBinding>() {
                     adapter.submitList(products)
                     binding.viewEmpty.root.isVisible = products.isEmpty()
                     binding.rvProducts.isVisible = products.isNotEmpty()
-                }
-            }
-        }
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    binding.tvSubtitle.setText(
-                        if (state == EntitlementState.Premium) {
-                            R.string.premium_subtitle_premium
-                        } else {
-                            R.string.premium_subtitle_free
-                        },
-                    )
                 }
             }
         }

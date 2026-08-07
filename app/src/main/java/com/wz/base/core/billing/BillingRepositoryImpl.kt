@@ -8,34 +8,25 @@ import com.src.billing_library.model.product.BillingProductDetail
 import com.src.billing_library.model.purchase.PurchaseRecord
 import com.src.billing_library.model.purchase.PurchaseUpdate
 import com.src.billing_library.model.purchase.PurchasedItem
-import com.wz.base.core.common.PremiumGate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Default [EntitlementRepository] backed by [BillingLibrary]. Also implements [PremiumGate]
- * so ads can react to premium state. Premium is defined by any purchased record whose product
- * id is in [BillingProductConfig.premiumProductIds]. Exposes the product catalog (details +
+ * Default [BillingRepository] backed by [BillingLibrary]. Exposes the product catalog (details +
  * ownership) so a store screen can render prices and buy buttons.
  */
 @Singleton
-class EntitlementRepositoryImpl
+class BillingRepositoryImpl
     @Inject
     constructor(
         private val billingLibrary: BillingLibrary,
-        private val config: BillingProductConfig,
-    ) : EntitlementRepository,
-        PremiumGate {
-        private val _state = MutableStateFlow<EntitlementState>(EntitlementState.Unknown)
-        override val state: StateFlow<EntitlementState> = _state.asStateFlow()
-
+    ) : BillingRepository {
         private val _products = MutableStateFlow<List<StoreProduct>>(emptyList())
         override val products: StateFlow<List<StoreProduct>> = _products.asStateFlow()
 
@@ -55,8 +46,6 @@ class EntitlementRepositoryImpl
                 val query = billingLibrary.queryProductDetailsAndPurchases(products)
                 query.productDetails.forEach { detailsById[it.productId] = it }
                 applyPurchases(query.purchaseRecords)
-            } else {
-                _state.value = EntitlementState.Unknown
             }
         }
 
@@ -81,10 +70,6 @@ class EntitlementRepositoryImpl
             }
         }
 
-        override fun isPremiumBlocking(): Boolean = _state.value == EntitlementState.Premium
-
-        override fun observePremium(): Flow<Boolean> = _state.asStateFlow().map { it == EntitlementState.Premium }
-
         private fun onPurchaseUpdate(update: PurchaseUpdate) {
             when (update) {
                 is PurchaseUpdate.Succeeded -> {
@@ -92,7 +77,7 @@ class EntitlementRepositoryImpl
                     _purchaseEvents.tryEmit(PurchaseEvent.Succeeded(update.purchases.map { it.record.productId }))
                 }
 
-                PurchaseUpdate.AlreadyOwned -> _state.value = EntitlementState.Premium
+                PurchaseUpdate.AlreadyOwned -> Unit
                 PurchaseUpdate.UserCanceled -> _purchaseEvents.tryEmit(PurchaseEvent.UserCanceled)
                 PurchaseUpdate.Error -> _purchaseEvents.tryEmit(PurchaseEvent.Error)
             }
@@ -111,10 +96,5 @@ class EntitlementRepositoryImpl
                         owned = product.productId in purchasedIds,
                     )
                 }
-            val premium =
-                records.any { record ->
-                    record.isPurchased && config.premiumProductIds.contains(record.productId)
-                }
-            _state.value = if (premium) EntitlementState.Premium else EntitlementState.Free
         }
     }

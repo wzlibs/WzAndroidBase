@@ -3,10 +3,9 @@ package com.wz.base.core.billing.di
 import android.content.Context
 import com.src.billing_library.BillingLibrary
 import com.src.billing_library.GooglePlayBillingLibrary
-import com.wz.base.core.billing.BillingProductConfig
-import com.wz.base.core.billing.EntitlementRepository
-import com.wz.base.core.billing.EntitlementRepositoryImpl
-import com.wz.base.core.common.PremiumGate
+import com.src.billing_library.model.product.BillingProduct
+import com.wz.base.core.billing.BillingRepository
+import com.wz.base.core.billing.BillingRepositoryImpl
 import com.wz.base.feature.premium.PremiumProducts
 import dagger.Binds
 import dagger.Module
@@ -28,7 +27,7 @@ object BillingLibraryModule {
     /** Products the purchase screen sells. Edit [PremiumProducts] to configure the app. */
     @Provides
     @Singleton
-    fun provideBillingProductConfig(): BillingProductConfig = PremiumProducts.CONFIG
+    fun provideBillingProducts(): List<BillingProduct> = PremiumProducts.PRODUCTS
 }
 
 @Module
@@ -36,9 +35,5 @@ object BillingLibraryModule {
 abstract class BillingModule {
     @Binds
     @Singleton
-    abstract fun bindEntitlementRepository(impl: EntitlementRepositoryImpl): EntitlementRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindPremiumGate(impl: EntitlementRepositoryImpl): PremiumGate
+    abstract fun bindBillingRepository(impl: BillingRepositoryImpl): BillingRepository
 }

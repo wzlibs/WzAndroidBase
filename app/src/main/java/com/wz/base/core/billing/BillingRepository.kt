@@ -9,14 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Billing repository seam. Wraps `billing_library` (never BillingClient directly).
- * Exposes the current entitlement, the purchasable product catalog, and purchase operations.
+ * Exposes the purchasable product catalog and purchase operations.
  */
-interface EntitlementRepository {
-    /**
-     * Current entitlement state. Starts [EntitlementState.Unknown] until the first query completes.
-     */
-    val state: StateFlow<EntitlementState>
-
+interface BillingRepository {
     /**
      * The configured product catalog with live price/ownership info, in config order. [StoreProduct.detail]
      * is null until the billing query returns details for that product id.
