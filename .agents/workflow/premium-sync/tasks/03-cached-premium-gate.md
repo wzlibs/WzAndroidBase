@@ -1,7 +1,7 @@
 ---
 id: "03"
 title: "CachedPremiumGate: ghép nguồn Google Play + cache"
-status: pending
+status: done
 depends_on:
   - "01"
   - "02"
@@ -58,9 +58,38 @@ Không sửa `AppModule.provideAdServeGate` (task 04), không sửa màn hình (
 
 ## Developer Notes
 
-<!-- Để trống bởi architect. Được developer điền khi nộp để review: tóm tắt những gì đã
-thay đổi và cách kiểm chứng, để reviewer (hoặc một developer khác ở phiên sau) có đầy đủ
-ngữ cảnh mà không cần lịch sử hội thoại. -->
+### Đã thay đổi
+
+- **Mới: `app/src/main/java/com/wz/base/core/billing/CachedPremiumGate.kt`** — `CachedPremiumGate :
+  PremiumGate` với constructor `(BillingPremiumProvider, PremiumCacheStore, @param:ApplicationScope
+  CoroutineScope)`. Internal `MutableStateFlow<Boolean>` khởi tạo từ `runBlocking { cache.read() ?:
+  false }` (giá trị đã lưu áp dụng ngay khi vào app; `false` khi cache chưa từng lưu — theo đúng
+  hướng plan: đọc cache tại DI bằng `runBlocking`). Trong `init`, `scope.launch` collect
+  `provider.premium.filterNotNull().distinctUntilChanged()`: mỗi giá trị khác `null` cập nhật
+  StateFlow + `cache.write(value)` (kết quả mới ghi đè cache); giá trị `null` bị lọc đi — giữ
+  nguyên trạng thái và không ghi cache. `isPremiumBlocking()` = `premium.value`;
+  `observePremium()` = `premium` (chính là StateFlow nội bộ).
+- **Mới: `app/src/test/java/com/wz/base/core/billing/CachedPremiumGateTest.kt`** — 5 test (dùng
+  fake cache + fake `BillingRepository` — `BillingPremiumProvider` là class concrete final nên không
+  fake trực tiếp được; dựa vào `products` StateFlow để điều khiển giá trị `premium`): cache `true`
+  → khởi tạo premium, không ghi cache; cache `null` → khởi tạo `false`; provider phát `true` → gate
+  chuyển `true` + cache ghi `true`; provider phát `null` → giữ nguyên trạng thái + không ghi cache;
+  provider phát `false` sau cache `true` → gate chuyển `false` + cache ghi đè `false`.
+
+### Đã kiểm chứng
+
+- `./gradlew testDebugUnitTest --tests "com.wz.base.core.billing.CachedPremiumGateTest"` → xanh
+  (5/5 pass).
+- `./gradlew testDebugUnitTest` toàn bộ → vẫn đúng 5 test fail **có sẵn từ trước** (2
+  `BillingRepositoryImplTest` + 3 `PremiumViewModelTest`), không thêm fail mới.
+- `./gradlew ktlintCheck` → 2 file mới của task sạch lỗi (lỗi ktlint còn lại nằm trong
+  `BillingRepositoryImplTest.kt` — có sẵn từ trước). `./gradlew detekt` → pass.
+
+### Lưu ý ngoài phạm vi (chưa làm, thuộc task 04)
+
+- Chưa bind `PremiumGate` → `CachedPremiumGate` trong `BillingModule`; constructor chưa có
+  `@Inject` (theo đúng ghi chú kỹ thuật: để task 04 lo DI).
+- Chưa sửa `AppModule.provideAdServeGate`.
 
 ## Review Feedback
 
