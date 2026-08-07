@@ -1,7 +1,7 @@
 ---
 id: "03"
 title: "CachedPremiumGate: ghép nguồn Google Play + cache"
-status: draft
+status: pending
 depends_on:
   - "01"
   - "02"

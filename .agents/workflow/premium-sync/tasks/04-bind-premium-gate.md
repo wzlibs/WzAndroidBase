@@ -1,7 +1,7 @@
 ---
 id: "04"
 title: "Bind PremiumGate thật để ads tôn trọng premium"
-status: draft
+status: pending
 depends_on:
   - "03"
 sdd_ref: docs/sdd/premium-sync.md#2-phạm-vi

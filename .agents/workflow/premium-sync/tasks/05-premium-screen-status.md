@@ -1,7 +1,7 @@
 ---
 id: "05"
 title: "Màn hình các gói hiển thị trạng thái premium"
-status: draft
+status: pending
 depends_on:
   - "04"
 sdd_ref: docs/sdd/premium-sync.md#4-cách-hoạt-động
