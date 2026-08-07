@@ -8,6 +8,7 @@ import com.src.billing_library.model.purchase.PurchasedItem
 import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.billing.PurchaseEvent
 import com.wz.base.core.billing.StoreProduct
+import com.wz.base.core.common.PremiumGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,12 +36,14 @@ import org.mockito.kotlin.wheneverBlocking
 class PremiumViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository: BillingRepository = mock()
+    private val premiumGate: PremiumGate = mock()
     private val productsConfig = listOf(SUBS)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         whenever(repository.purchaseEvents).thenReturn(emptyFlow())
+        whenever(premiumGate.observePremium()).thenReturn(emptyFlow())
     }
 
     @After
@@ -48,7 +51,7 @@ class PremiumViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): PremiumViewModel = PremiumViewModel(repository, productsConfig)
+    private fun createViewModel(): PremiumViewModel = PremiumViewModel(repository, productsConfig, premiumGate)
 
     @Test
     fun `connect is called with configured products on init`() =
@@ -118,6 +121,35 @@ class PremiumViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(PremiumMessage.PurchaseCanceled), messages)
+        }
+
+    @Test
+    fun `isPremium seeds from isPremiumBlocking`() =
+        runTest(dispatcher) {
+            whenever(premiumGate.isPremiumBlocking()).thenReturn(true)
+
+            val vm = createViewModel()
+
+            assertEquals(true, vm.isPremium.value)
+        }
+
+    @Test
+    fun `isPremium updates when gate emits true then false`() =
+        runTest(dispatcher) {
+            val premium = MutableStateFlow(false)
+            whenever(premiumGate.isPremiumBlocking()).thenReturn(false)
+            whenever(premiumGate.observePremium()).thenReturn(premium)
+
+            val vm = createViewModel()
+            assertEquals(false, vm.isPremium.value)
+
+            premium.value = true
+            advanceUntilIdle()
+            assertEquals(true, vm.isPremium.value)
+
+            premium.value = false
+            advanceUntilIdle()
+            assertEquals(false, vm.isPremium.value)
         }
 
     private companion object {

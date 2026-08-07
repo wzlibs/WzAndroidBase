@@ -1,7 +1,7 @@
 ---
 id: "03"
 title: "Màn hình các gói hiển thị trạng thái premium"
-status: draft
+status: done
 depends_on:
   - "02"
 sdd_ref: docs/sdd/premium-sync.md#4-cách-hoạt-động
@@ -44,9 +44,39 @@ Không sửa `PremiumAdapter` trừ khi cần thiết (cờ owned trên từng i
 
 ## Developer Notes
 
-<!-- Để trống bởi architect. Được developer điền khi nộp để review: tóm tắt những gì đã
-thay đổi và cách kiểm chứng, để reviewer (hoặc một developer khác ở phiên sau) có đầy đủ
-ngữ cảnh mà không cần lịch sử hội thoại. -->
+### Đã thay đổi
+
+- `app/src/main/java/com/wz/base/feature/premium/PremiumViewModel.kt`: inject `PremiumGate` (binding
+  thật từ task 02) và expose `isPremium: StateFlow<Boolean>` =
+  `premiumGate.observePremium().stateIn(viewModelScope, SharingStarted.Eagerly, premiumGate.isPremiumBlocking())`
+  — khởi tạo từ `isPremiumBlocking()` hiện tại, luôn đọc từ gate (Google Play là nguồn sự thật).
+- `app/src/main/java/com/wz/base/feature/premium/PremiumActivity.kt`: trong `initObserver`, collect
+  `viewModel.isPremium` và set `binding.tvSubtitle.setText` giữa `premium_subtitle_premium` /
+  `premium_subtitle_free`.
+- `app/src/test/java/com/wz/base/feature/premium/PremiumViewModelTest.kt`: thêm param `premiumGate`
+  (mock, `observePremium()` mặc định trả `emptyFlow()`) vào `createViewModel`; thêm 2 test:
+  `isPremium seeds from isPremiumBlocking` và `isPremium updates when gate emits true then false`.
+
+Không sửa `strings.xml` (đã có sẵn cả `premium_subtitle_free` lẫn `premium_subtitle_premium`) và không
+sửa `PremiumAdapter` — nút Buy của gói đã owned đã disabled sẵn qua `StoreProduct.owned`
+(`PremiumAdapter.kt:40-41`), đúng ghi chú "có thể ẩn/vô hiệu" của task.
+
+### Cách kiểm chứng
+
+- `./gradlew :app:testDebugUnitTest --tests "com.wz.base.feature.premium.PremiumViewModelTest.isPremium*"`
+  → 2/2 pass.
+- Full `PremiumViewModelTest`: 8 tests, chỉ 3 fail là failure có sẵn (restore/purchase message) —
+  đã xác nhận chúng fail từ trước task 03 (không phải do thay đổi của task).
+- Full `testDebugUnitTest`: 111 tests, chỉ 2 suite đỏ toàn các failure có sẵn
+  (`BillingRepositoryImplTest` 2 + `PremiumViewModelTest` 3), không có failure mới.
+- `ktlintMainSourceSetCheck`: `PremiumViewModel.kt` sạch (không vi phạm mới); `PremiumActivity.kt`
+  vẫn còn 2 vi phạm có sẵn (unused `android.content.Intent`, import-ordering).
+
+### Lưu ý ngoài phạm vi (không sửa vì nằm ngoài phạm vi task)
+
+- 3 test `PremiumViewModelTest` (restore/purchase message) fail có sẵn — không thuộc phạm vi task 03.
+- Vi phạm ktlint có sẵn trong `PremiumActivity.kt` (unused import `android.content.Intent` dòng 3,
+  import-ordering), `BillingRepository.kt`, `HomeActivity.kt` — không sửa vì ngoài phạm vi task.
 
 ## Review Feedback
 

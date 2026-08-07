@@ -54,6 +54,20 @@ class PremiumActivity : BaseActivity<ActivityPremiumBinding>() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.isPremium.collect { premium ->
+                    binding.tvSubtitle.setText(
+                        if (premium) {
+                            R.string.premium_subtitle_premium
+                        } else {
+                            R.string.premium_subtitle_free
+                        },
+                    )
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.message.collect { showMessage(it) }
             }
         }

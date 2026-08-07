@@ -7,11 +7,14 @@ import com.src.billing_library.model.product.BillingProduct
 import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.billing.PurchaseEvent
 import com.wz.base.core.billing.StoreProduct
+import com.wz.base.core.common.PremiumGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,8 +28,22 @@ class PremiumViewModel
     constructor(
         private val billingRepository: BillingRepository,
         private val productsConfig: List<BillingProduct>,
+        private val premiumGate: PremiumGate,
     ) : ViewModel() {
         val products: StateFlow<List<StoreProduct>> = billingRepository.products
+
+        /**
+         * Current premium entitlement, projected from [PremiumGate.observePremium] and seeded from
+         * [PremiumGate.isPremiumBlocking]. Google Play (via the gate) is the source of truth.
+         */
+        val isPremium: StateFlow<Boolean> =
+            premiumGate
+                .observePremium()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.Eagerly,
+                    initialValue = premiumGate.isPremiumBlocking(),
+                )
 
         private val _message = Channel<PremiumMessage>(Channel.BUFFERED)
         val message: Flow<PremiumMessage> = _message.receiveAsFlow()
