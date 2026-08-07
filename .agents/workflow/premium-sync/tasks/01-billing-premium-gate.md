@@ -1,7 +1,7 @@
 ---
 id: "01"
 title: "Premium gate: dẫn xuất trạng thái premium từ billing ownership"
-status: in_review
+status: done
 depends_on: []
 sdd_ref: docs/sdd/premium-sync.md#5-quy-tắc-nghiệp-vụ
 ---
