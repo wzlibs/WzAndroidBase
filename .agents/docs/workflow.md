@@ -1,7 +1,7 @@
 # Quy tắc Workflow
 
 Đây là hợp đồng chung mà cả 4 skill (`analyst`, `architect`, `developer`, `reviewer`) và
-mọi hệ thống điều phối (Dispatcher) trong tương lai đều phải tuân theo. Tài liệu này định
+Dispatcher đều phải tuân theo. Tài liệu này định
 nghĩa máy trạng thái, quyền sở hữu file và hợp đồng tối thiểu cho tự động hoá. Nó không
 thuộc riêng về skill nào; mỗi `SKILL.md` chỉ tham chiếu tới đây thay vì lặp lại các quy
 tắc này.
@@ -88,8 +88,8 @@ in_review -----(reviewer yêu cầu sửa)----> changes_requested
 changes_requested ---(developer bắt đầu xử lý Review Feedback)-----> in_progress
 
 in_review -----(reviewer kiểm chứng và approve)-----> done
-  (reviewer commit và đặt done trong cùng một hành động — không có trạng thái
-   "approved" riêng)
+  (reviewer đặt done trước khi stage, rồi commit task file cùng thay đổi được approve;
+   không có trạng thái "approved" riêng)
 ```
 
 Architect khởi tạo mọi task, kể cả task đầu tiên trong plan, với `status: pending`. Task
@@ -165,13 +165,12 @@ và phải tự dựng lại mọi thứ cần thiết bằng cách đọc:
 - source code và Git history (để biết những gì đã tồn tại sẵn).
 
 Đây là điều giúp quy trình có thể tiếp tục qua nhiều phiên agent tách biệt, đồng thời cho
-phép một Dispatcher tự động trong tương lai gọi từng vai trò một cách độc lập.
+phép Dispatcher gọi từng vai trò một cách độc lập.
 
-## Dispatcher Contract (cho tự động hoá tương lai)
+## Dispatcher Contract
 
-Mục này là hợp đồng để một Dispatcher tự động trong tương lai có thể dựa vào mà không cần
-thương lượng lại định dạng skill. Repo này chưa triển khai Dispatcher; đây chỉ là hợp đồng
-mà Dispatcher đó nên tuân theo.
+Mục này là hợp đồng để Dispatcher tự động có thể dựa vào mà không cần thương lượng lại định
+dạng skill. Dispatcher triển khai trong package này phải tuân theo các quy tắc dưới đây.
 
 - **Tìm task**: glob `**/.agents/workflow/*/tasks/*.md` từ project root.
 - **Field bắt buộc** trong frontmatter của mọi task file: `id`, `title`, `status`,
@@ -184,6 +183,14 @@ mà Dispatcher đó nên tuân theo.
   `status == done`.
 - Dispatcher chỉ nên gọi đúng một vai trò tại một thời điểm, trên đúng một task tại một thời
   điểm, và không được bắt đầu một task khi dependency của nó chưa `done`.
+- Một task chỉ được coi là hoàn tất khi Reviewer đã tạo commit mới sau khi approve. Commit đó
+  phải chứa task file với `status: done`; chỉ đổi status trong working tree là chưa đủ.
+- Nếu một lượt chạy bị gián đoạn khi task đang `in_progress`, Dispatcher phải dừng an toàn
+  thay vì tự đoán trạng thái. Một lượt recovery có thể gọi lại Developer sau khi kiểm tra
+  working tree; Developer tiếp tục từ thay đổi hiện có và không tự chuyển task sang
+  `in_review` nếu chưa hoàn tất verification.
+- Dispatcher nên có lock chống hai lượt điều phối cùng sửa một feature, giới hạn số vòng
+  `Developer → Reviewer` và dừng khi agent kết thúc nhưng không cập nhật status như hợp đồng.
 - `current-feature` (mục "Handoff tự động giữa các role" ở trên) chỉ là tiện ích cho việc
   gọi skill thủ công/tương tác. Một Dispatcher xử lý nhiều feature song song trong tương
   lai nên luôn truyền feature-slug tường minh cho từng lệnh gọi thay vì dựa vào con trỏ này.

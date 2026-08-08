@@ -28,7 +28,8 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
    - Ngược lại, đọc `.agents/workflow/current-feature` để biết feature đang hoạt động
      (nếu người dùng chỉ định rõ feature-slug thay vì task file cụ thể, dùng slug đó thay
      cho con trỏ), rồi quét `.agents/workflow/<slug>/tasks/*.md` tìm task có
-     `status: pending` hoặc `status: changes_requested` mà mọi id trong `depends_on` đều có
+     `status: pending`, `status: changes_requested`, hoặc `status: in_progress` khi đang
+      recovery một lượt bị gián đoạn, mà mọi id trong `depends_on` đều có
      `status: done` (xem "Máy trạng thái của task" trong `.agents/docs/workflow.md`). Nếu
      nhiều task cùng đạt điều kiện, chọn task đứng trước theo thứ tự trong `plan.md`.
    - Nếu không có con trỏ hợp lệ, hoặc không tìm thấy task nào phù hợp trong feature đó
@@ -52,8 +53,9 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
    dụng quy tắc "Xử lý baseline failure khi verify" trong `.agents/docs/workflow.md`: ghi
    nhận kèm bằng chứng rằng failure đó đã tồn tại trước task, không tự ý bỏ qua.
 7. **Cập nhật task file:**
-   - Đặt `status: in_progress` khi bắt đầu triển khai/xử lý feedback, `status: in_review`
-     sau khi làm/sửa xong và hoàn tất verification.
+   - Đặt `status: in_progress` khi bắt đầu triển khai/xử lý feedback, hoặc giữ nguyên trạng
+     thái đó khi recovery; đặt `status: in_review` sau khi làm/sửa xong và hoàn tất
+     verification.
    - Điền (hoặc append, nếu đây là lượt thứ hai) mục **Developer Notes** theo đúng 3 mục
      con của template — Đã thay đổi / Đã kiểm chứng / Deviation hoặc vấn đề còn lại — mô tả
      thực tế đã implement và cách kiểm chứng, không copy lại nội dung Mục tiêu/Tiêu chí
