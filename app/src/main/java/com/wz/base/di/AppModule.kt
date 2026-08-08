@@ -19,7 +19,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class AppModule {
     /** [PremiumGate] is optional: apps that implement premium entitlement bind their own gate
-     * (e.g. derived from billing ownership); apps without one get no premium gate —
+     * (this app binds its cached billing gate); apps without one get no premium gate —
      * [provideAdServeGate] then only follows the remote kill-switch. */
     @BindsOptionalOf
     abstract fun bindOptionalPremiumGate(): PremiumGate

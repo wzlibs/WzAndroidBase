@@ -1,7 +1,7 @@
 ---
 id: "04"
 title: "Bind PremiumGate thật để ads tôn trọng premium"
-status: pending
+status: done
 depends_on:
   - "03"
 sdd_ref: docs/sdd/premium-sync.md#2-phạm-vi
@@ -45,12 +45,38 @@ Không sửa logic `AdFlowGateway`/`AdServeGate` — ads đã tự tôn trọng 
 
 ## Developer Notes
 
-<!-- Để trống bởi architect. Được developer điền khi nộp để review: tóm tắt những gì đã
-thay đổi và cách kiểm chứng, để reviewer (hoặc một developer khác ở phiên sau) có đầy đủ
-ngữ cảnh mà không cần lịch sử hội thoại. -->
+### Đã thay đổi
+
+- `BillingModule` hiện bind `PremiumGate` tới `CachedPremiumGate` thay vì gate billing trực tiếp,
+  nên trạng thái premium theo cache được dùng chung bởi ads và các màn hình.
+- Thêm `@Inject` cho constructor `CachedPremiumGate` để Hilt tạo được implementation; bind
+  `PremiumCacheStore` tới `DefaultPremiumCacheStore` trong `DataStoreModule` để hoàn thiện dependency
+  graph của gate.
+- Cập nhật comment `AppModule` mô tả binding cached billing gate. `AppModuleTest` đã có sẵn test
+  cho gate premium/non-premium qua `Optional<PremiumGate>`, không thêm test trùng lặp.
+
+### Đã kiểm chứng
+
+- `git diff --check` pass.
+- Đã chạy `./gradlew.bat testDebugUnitTest --tests "com.wz.base.di.AppModuleTest" --tests
+  "com.wz.base.core.billing.CachedPremiumGateTest" --no-daemon -x processDebugGoogleServices`;
+  build xanh, gồm KSP/Hilt aggregation, `AppModuleTest` và `CachedPremiumGateTest`.
+
+### Deviation hoặc vấn đề còn lại
+
+- Không chạy được lệnh build/test đầy đủ vì project yêu cầu `app/google-services.json`, file local
+  không có trong workspace. Đây là điều kiện môi trường đã được README ghi rõ; không phải lỗi của
+  thay đổi task này.
 
 ## Review Feedback
 
 <!-- Để trống cho tới khi reviewer yêu cầu sửa. Nếu status chuyển thành
 changes_requested, reviewer append vào đây: chính xác điều gì sai và cần sửa gì, để lượt
 developer tiếp theo (có thể ở một phiên hoàn toàn khác) có đủ ngữ cảnh để hành động. -->
+
+### Review: approved
+
+- Không phát hiện lỗi chức năng hoặc lỗi DI trong phạm vi task.
+- `PremiumGate -> CachedPremiumGate` được Hilt tạo và bind thành công; test premium/non-premium
+  của `AppModule` và test cache đều pass.
+- Full build còn phụ thuộc `app/google-services.json` local.

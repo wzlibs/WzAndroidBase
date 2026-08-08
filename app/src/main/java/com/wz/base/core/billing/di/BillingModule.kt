@@ -4,7 +4,7 @@ import android.content.Context
 import com.src.billing_library.BillingLibrary
 import com.src.billing_library.GooglePlayBillingLibrary
 import com.src.billing_library.model.product.BillingProduct
-import com.wz.base.core.billing.BillingPremiumGate
+import com.wz.base.core.billing.CachedPremiumGate
 import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.billing.BillingRepositoryImpl
 import com.wz.base.core.common.PremiumGate
@@ -47,5 +47,5 @@ abstract class BillingModule {
 
     @Binds
     @Singleton
-    abstract fun bindPremiumGate(impl: BillingPremiumGate): PremiumGate
+    abstract fun bindPremiumGate(impl: CachedPremiumGate): PremiumGate
 }

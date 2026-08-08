@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import javax.inject.Inject
 
 /**
  * [PremiumGate] combining the Google Play source of truth ([BillingPremiumProvider]) with the last
@@ -20,11 +21,13 @@ import kotlinx.coroutines.runBlocking
  * updates the gate and overwrites the cache, while a `null` result (no query result yet) keeps the
  * current value and does not touch the cache.
  */
-class CachedPremiumGate(
-    private val provider: BillingPremiumProvider,
-    private val cache: PremiumCacheStore,
-    @param:ApplicationScope private val scope: CoroutineScope,
-) : PremiumGate {
+class CachedPremiumGate
+    @Inject
+    constructor(
+        private val provider: BillingPremiumProvider,
+        private val cache: PremiumCacheStore,
+        @param:ApplicationScope private val scope: CoroutineScope,
+    ) : PremiumGate {
     private val premium = MutableStateFlow(runBlocking { cache.read() ?: false })
 
     init {

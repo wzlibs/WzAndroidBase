@@ -6,6 +6,8 @@ import com.wz.base.core.common.RefreshAuthenticator
 import com.wz.base.core.common.TokenProvider
 import com.wz.base.core.data.local.datastore.AuthPreferences
 import com.wz.base.core.data.local.datastore.DataStoreConfig
+import com.wz.base.core.data.local.datastore.DefaultPremiumCacheStore
+import com.wz.base.core.data.local.datastore.PremiumCacheStore
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -24,6 +26,10 @@ object DataStoreProviderModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataStoreModule {
+    @Binds
+    @Singleton
+    abstract fun bindPremiumCacheStore(impl: DefaultPremiumCacheStore): PremiumCacheStore
+
     @Binds
     @Singleton
     abstract fun bindTokenProvider(authPreferences: AuthPreferences): TokenProvider
