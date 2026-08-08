@@ -31,6 +31,39 @@ dạng API, cách chia task) chỉ thuộc về Plan/Task, không bao giờ xu�
 nghiệp vụ và hành vi sản phẩm thuộc về SDD, không được chỉ nằm trong ghi chú tạm của một
 task.
 
+## Trách nhiệm từng mục trong Task
+
+Mỗi mục trong task file trả lời đúng một câu hỏi; nội dung không được lẫn giữa các mục.
+
+- **Mục tiêu**: trả lời "sau task này, hệ thống có thêm khả năng gì?" — outcome/behavior ở
+  mức cao. Được nêu tên component nếu cần để xác định phạm vi. Không chứa constructor/method
+  signature, framework/operator, DI annotation, hay kiểu dữ liệu nội bộ.
+- **Phạm vi thay đổi**: ranh giới diff — file/module dự kiến tạo hoặc sửa, phần nào cố ý để
+  task sau, phần nào explicitly out-of-scope.
+- **Tiêu chí hoàn thành**: behavior/result quan sát và kiểm chứng được để kết luận task đã
+  đạt Mục tiêu; có automated test; không tạo regression mới. Không phải nơi ghi
+  implementation instruction (constructor nhận gì, kiểu Flow, fake nào...) trừ khi đó là
+  architectural/API contract bắt buộc phải nghiệm thu.
+- **Verification**: lệnh test/lint/build dự kiến để xác nhận task — tách khỏi Tiêu chí hoàn
+  thành, không phải acceptance criterion nghiệp vụ.
+- **Ghi chú kỹ thuật**: nơi duy nhất chứa đầy đủ technical planning — class/interface,
+  method/API contract, dependency, DI, coroutine/Flow, architecture decision, implementation
+  constraint, cách test phù hợp, lưu ý integration với task trước/sau. Architect đánh dấu rõ
+  phần nào là `**Bắt buộc:**` (developer phải tuân theo, thường vì task khác phụ thuộc vào
+  đúng API/contract đó) — phần còn lại là đề xuất, developer được phép chọn cách khác nếu
+  vẫn đạt Mục tiêu và Tiêu chí hoàn thành.
+- **Developer Notes**: 3 mục con cố định — Đã thay đổi / Đã kiểm chứng / Deviation hoặc vấn
+  đề còn lại (nếu có). Mô tả thực tế đã làm, không copy lại toàn bộ task specification.
+- **Review Feedback**: chính xác điều gì sai và cần sửa gì khi reviewer yêu cầu thay đổi.
+
+**Xử lý baseline failure khi verify**: một task verify đạt khi mọi kiểm tra thuộc phạm vi
+thay đổi của task pass, và không phát sinh failure mới so với trước khi task bắt đầu. Nếu
+verification diện rộng (vd. chạy toàn bộ test suite) có failure đã tồn tại từ trước,
+Developer phải nêu rõ trong "Đã kiểm chứng" những failure đó kèm bằng chứng chúng đã tồn
+tại trước task (không do thay đổi của task này gây ra). Reviewer phải tự xác minh bằng
+chứng đó trước khi approve — không được mặc nhiên coi một acceptance criterion là đạt chỉ
+dựa trên nhận định của Developer.
+
 ## Máy trạng thái của task
 
 Field `status` trong YAML frontmatter của task file là **nơi duy nhất** lưu trạng thái của
@@ -45,18 +78,18 @@ riêng.
 
 ```
 pending ---------------------------------------> in_progress
-  (developer bắt đầu làm — khi status==pending/changes_requested
-   và mọi depends_on đã done, xem điều kiện ở trên)
+  (developer bắt đầu triển khai — khi status==pending và mọi depends_on đã done,
+   xem điều kiện ở trên)
 
 in_progress ----------------------------------> in_review
-  (developer nộp để review)
+  (developer đã làm/sửa xong, hoàn tất verification và nộp lại cho reviewer)
 
 in_review -----(reviewer yêu cầu sửa)----> changes_requested
-changes_requested ---(developer sửa xong)--------> in_progress
+changes_requested ---(developer bắt đầu xử lý Review Feedback)-----> in_progress
 
-in_review -----(reviewer approve)------------> done
-  (reviewer kiểm chứng, commit, và đặt done trong cùng một hành động —
-   không có trạng thái "approved" riêng)
+in_review -----(reviewer kiểm chứng và approve)-----> done
+  (reviewer commit và đặt done trong cùng một hành động — không có trạng thái
+   "approved" riêng)
 ```
 
 Architect khởi tạo mọi task, kể cả task đầu tiên trong plan, với `status: pending`. Task

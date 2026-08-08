@@ -50,9 +50,13 @@ không bao giờ lưu `status` của task.
    Sắp xếp thứ tự sao cho mỗi task để lại codebase ở trạng thái hoạt động được; dùng
    `depends_on` cho những gì thực sự không thể bắt đầu trước khi task khác hoàn thành.
 6. **Viết từng task file** tại `.agents/workflow/<feature-slug>/tasks/<id>-<slug>.md`, từ
-   `.agents/templates/task-template.md`, điền mục tiêu, phạm vi thay đổi, tiêu chí hoàn
-   thành, ghi chú kỹ thuật, và `sdd_ref` (trỏ tới mục liên quan trong SDD). Để trống
-   Developer Notes và Review Feedback — hai mục này được các vai trò khác điền sau.
+   `.agents/templates/task-template.md`, điền đúng trách nhiệm từng mục — Mục tiêu, Phạm vi
+   thay đổi, Tiêu chí hoàn thành, Verification (lệnh test/lint/build dự kiến), Ghi chú kỹ
+   thuật, và `sdd_ref` (trỏ tới mục liên quan trong SDD) — theo đúng định nghĩa ở "Trách
+   nhiệm từng mục trong Task" trong `.agents/docs/workflow.md`. Trong Ghi chú kỹ thuật, đánh
+   dấu `**Bắt buộc:**` trước những ràng buộc developer phải tuân theo (thường vì một task
+   khác phụ thuộc vào đúng API/contract đó); phần còn lại chỉ là đề xuất. Để trống Developer
+   Notes và Review Feedback — hai mục này được các vai trò khác điền sau.
 7. **Đặt `status` ban đầu.** Mọi task nhận `status: pending`. "Sẵn sàng cho developer" là
    điều kiện tính từ `depends_on` (xem "Máy trạng thái của task" trong
    `.agents/docs/workflow.md`), nên chỉ cần đảm bảo thứ tự và `depends_on` đúng.

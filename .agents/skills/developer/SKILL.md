@@ -46,13 +46,19 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
 5. **Triển khai task trực tiếp trên branch hiện tại.** Không tạo branch riêng cho task.
    Không sửa file ngoài phạm vi thay đổi đã khai báo của task — nếu phát hiện task cần
    sửa thứ gì đó ngoài phạm vi, ghi chú vào Developer Notes thay vì âm thầm mở rộng phạm vi.
-6. **Tự kiểm tra công việc của mình** trước khi bàn giao: chạy test, linter, hoặc bước
-   build phù hợp với những gì đã thay đổi.
+6. **Tự kiểm tra công việc của mình** trước khi bàn giao: chạy đúng các lệnh liệt kê ở mục
+   Verification của task, cộng thêm test/linter/build khác nếu phù hợp với những gì đã thay
+   đổi. Nếu verification diện rộng phát hiện failure không liên quan tới phạm vi task, áp
+   dụng quy tắc "Xử lý baseline failure khi verify" trong `.agents/docs/workflow.md`: ghi
+   nhận kèm bằng chứng rằng failure đó đã tồn tại trước task, không tự ý bỏ qua.
 7. **Cập nhật task file:**
-   - Đặt `status: in_progress` khi bắt đầu, `status: in_review` khi xong.
-   - Điền (hoặc append, nếu đây là lượt thứ hai) mục **Developer Notes**: bạn đã thay đổi
-     gì, vì sao, và cách kiểm chứng. Viết như thể reviewer chưa từng thấy task này —
-     vì ở một phiên khác, thực sự họ chưa thấy.
+   - Đặt `status: in_progress` khi bắt đầu triển khai/xử lý feedback, `status: in_review`
+     sau khi làm/sửa xong và hoàn tất verification.
+   - Điền (hoặc append, nếu đây là lượt thứ hai) mục **Developer Notes** theo đúng 3 mục
+     con của template — Đã thay đổi / Đã kiểm chứng / Deviation hoặc vấn đề còn lại — mô tả
+     thực tế đã implement và cách kiểm chứng, không copy lại nội dung Mục tiêu/Tiêu chí
+     hoàn thành/Ghi chú kỹ thuật đã có sẵn phía trên. Viết như thể reviewer chưa từng thấy
+     task này — vì ở một phiên khác, thực sự họ chưa thấy.
 
 ## Output
 

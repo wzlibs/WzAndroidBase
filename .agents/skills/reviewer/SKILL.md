@@ -45,10 +45,16 @@ thoại — là nguồn ngữ cảnh của bạn.
    - **Phạm vi**: diff có nằm trong phạm vi thay đổi đã khai báo của task không? Bất cứ
      điều gì ngoài phạm vi đó là một vấn đề dù thay đổi đó có vẻ hợp lý — hãy gắn cờ thay
      vì approve.
-   - **Tính đúng đắn**: diff có thoả mãn mọi mục trong tiêu chí hoàn thành và khớp với
-     hành vi nghiệp vụ mô tả trong mục SDD được tham chiếu không?
-   - **Kiểm chứng**: chạy test, linter, hoặc bước build phù hợp với những gì đã thay đổi.
-     Đừng approve chỉ dựa vào lời developer nếu bạn có thể tự kiểm chứng trực tiếp.
+   - **Tính đúng đắn**: diff có thoả mãn Mục tiêu, mọi mục trong Tiêu chí hoàn thành, và
+     mọi ràng buộc đánh dấu `**Bắt buộc:**` trong Ghi chú kỹ thuật không, đồng thời khớp
+     với hành vi nghiệp vụ mô tả trong mục SDD được tham chiếu? Nếu developer chọn cách
+     triển khai khác với phần **không** đánh dấu Bắt buộc trong Ghi chú kỹ thuật, nhưng vẫn
+     đạt Mục tiêu và Tiêu chí hoàn thành, đó không phải lý do để reject.
+   - **Kiểm chứng**: chạy đúng các lệnh ở mục Verification của task, cộng thêm test/linter/
+     build khác nếu phù hợp. Đừng approve chỉ dựa vào lời developer nếu bạn có thể tự kiểm
+     chứng trực tiếp. Nếu Developer Notes có nêu baseline failure có sẵn từ trước, tự xác
+     minh bằng chứng đó theo quy tắc "Xử lý baseline failure khi verify" trong
+     `.agents/docs/workflow.md` trước khi coi tiêu chí liên quan là đạt.
 5. **Quyết định:**
    - **Approve** — nếu phạm vi, tính đúng đắn, và kiểm chứng đều đạt:
      1. Stage đúng các file thuộc phạm vi của task này.
