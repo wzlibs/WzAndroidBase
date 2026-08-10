@@ -31,6 +31,12 @@ interface AdGateway {
 
     fun observeState(placementId: String): StateFlow<AdState>
 
+    /**
+     * State of a rewarded placement. Separate from [observeState] (which is interstitial-only)
+     * because adflow looks placements up by type.
+     */
+    fun observeRewardedState(placementId: String): StateFlow<AdState>
+
     fun requestConsentIfNeeded(
         activity: Activity,
         onComplete: () -> Unit = {},

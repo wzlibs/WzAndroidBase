@@ -16,16 +16,11 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class HomeActivity : BaseActivity<ActivityHomeBinding>() {
-    override fun onCreateBinding(inflater: LayoutInflater): ActivityHomeBinding =
-        ActivityHomeBinding.inflate(inflater)
+    override fun onCreateBinding(inflater: LayoutInflater): ActivityHomeBinding = ActivityHomeBinding.inflate(inflater)
 
     override fun initListener() {
         binding.btnNavigateToContentList.setOnClickListener {
             navigate(ContentListActivity, Intent(this, ContentListActivity::class.java))
-        }
-
-        binding.btnNavigateToPremiumScreen.setOnClickListener {
-            navigate(PremiumActivity, Intent(this, PremiumActivity::class.java))
         }
 
         binding.toolbar.inflateMenu(R.menu.home_toolbar_menu)
@@ -48,10 +43,9 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>() {
         binding.btnNavigateToPremiumScreen.setOnClickListener {
             navigateWithAd(
                 PremiumActivity,
-                Intent(this, PremiumActivity::class.java)
+                Intent(this, PremiumActivity::class.java),
             )
         }
-
     }
 
     companion object : AnalyticsScreen {

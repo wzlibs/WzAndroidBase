@@ -8,7 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -29,20 +29,22 @@ class ContentListViewModel
         }
 
         val rows: StateFlow<List<ContentListRow>> =
-            unlockedIds
-                .map(::buildRows)
-                .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            combine(unlockedIds, adServeGate.observeAdsEnabled()) { ids, adsEnabled ->
+                buildRows(ids, bypass = !adsEnabled)
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
         fun unlock(itemId: String) {
             viewModelScope.launch {
                 unlockStore.unlock(itemId)
-                unlockedIds.value = unlockedIds.value + itemId
+                unlockedIds.value += itemId
             }
         }
 
-        private fun buildRows(unlockedIds: Set<String>): List<ContentListRow> {
-            val bypass = !adServeGate.isAdsEnabled()
-            return sampleItems
+        private fun buildRows(
+            unlockedIds: Set<String>,
+            bypass: Boolean,
+        ): List<ContentListRow> =
+            sampleItems
                 .map { item -> item.copy(isLocked = isLockedForDisplay(item, bypass, unlockedIds)) }
                 .flatMapIndexed { index, item ->
                     val rows = mutableListOf<ContentListRow>(ContentListRow.Item(item))
@@ -51,7 +53,6 @@ class ContentListViewModel
                     }
                     rows
                 }
-        }
 
         companion object {
             internal fun isLockedForDisplay(

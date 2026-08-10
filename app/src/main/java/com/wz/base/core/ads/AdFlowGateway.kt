@@ -134,6 +134,13 @@ class AdFlowGateway
                 .map { it.toAdState() }
                 .stateIn(scope, SharingStarted.Eagerly, AdState.Idle)
 
+        override fun observeRewardedState(placementId: String): StateFlow<AdState> =
+            AdFlow
+                .rewarded(placementId)
+                .state
+                .map { it.toAdState() }
+                .stateIn(scope, SharingStarted.Eagerly, AdState.Idle)
+
         override fun requestConsentIfNeeded(
             activity: Activity,
             onComplete: () -> Unit,

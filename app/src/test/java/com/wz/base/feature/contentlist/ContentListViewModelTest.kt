@@ -4,6 +4,8 @@ import com.wz.base.core.ads.AdServeGate
 import com.wz.base.core.data.local.datastore.ContentUnlockStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -32,7 +34,8 @@ class ContentListViewModelTest {
     private fun createViewModel(
         store: ContentUnlockStore = FakeContentUnlockStore(),
         adsEnabled: Boolean = true,
-    ): ContentListViewModel = ContentListViewModel(store, AdServeGate { adsEnabled })
+        gate: AdServeGate = AdServeGate { adsEnabled },
+    ): ContentListViewModel = ContentListViewModel(store, gate)
 
     @Test
     fun `exposes a scrollable sample list with stable ids and titles`() {
@@ -106,6 +109,34 @@ class ContentListViewModelTest {
     }
 
     @Test
+    fun `rows rebuild when the gate changes while the screen is alive`() {
+        val gate = MutableAdServeGate(true)
+        val vm = createViewModel(gate = gate)
+        dispatcher.scheduler.runCurrent()
+
+        val initiallyLocked = vm.rows.value.filterIsInstance<ContentListRow.Item>().any { it.content.isLocked }
+        assertTrue(initiallyLocked)
+
+        gate.setEnabled(false)
+        dispatcher.scheduler.runCurrent()
+
+        val afterDisable =
+            vm.rows.value
+                .filterIsInstance<ContentListRow.Item>()
+                .map { it.content }
+        assertTrue(afterDisable.all { !it.isLocked })
+
+        gate.setEnabled(true)
+        dispatcher.scheduler.runCurrent()
+
+        val afterReenable =
+            vm.rows.value
+                .filterIsInstance<ContentListRow.Item>()
+                .map { it.content }
+        assertTrue(afterReenable.any { it.isLocked })
+    }
+
+    @Test
     fun `unlock records the id in the store and refreshes rows`() {
         val store = FakeContentUnlockStore()
         val vm = createViewModel(store = store)
@@ -151,6 +182,20 @@ class ContentListViewModelTest {
         override suspend fun unlock(itemId: String) {
             unlockCalls += itemId
             stored += itemId
+        }
+    }
+
+    private class MutableAdServeGate(
+        initialEnabled: Boolean,
+    ) : AdServeGate {
+        private val enabled = MutableStateFlow(initialEnabled)
+
+        override fun isAdsEnabled(): Boolean = enabled.value
+
+        override fun observeAdsEnabled(): Flow<Boolean> = enabled
+
+        fun setEnabled(value: Boolean) {
+            enabled.value = value
         }
     }
 }

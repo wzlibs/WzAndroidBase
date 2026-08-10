@@ -3,6 +3,7 @@ package com.wz.base.app
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import com.adflow.admob.AdMobNetwork
+import com.adflow.admob.nativead.DefaultMediumNativeAdRenderer
 import com.adflow.core.AdFlow
 import com.adflow.core.banner.BannerSize
 import com.adflow.core.config.AdRule
@@ -120,7 +121,7 @@ class WzBaseApplication : Application() {
             }
             native(AdPlacements.NATIVE) {
                 adUnits(AdMobTestIds.NATIVE)
-                renderer = null
+                renderer = DefaultMediumNativeAdRenderer()
                 val rule = nativeAdRule(adServeGate)
                 loadWhen(rule)
                 showWhen(rule)

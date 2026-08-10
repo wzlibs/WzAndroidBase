@@ -86,6 +86,8 @@ class FakeAdGateway(
 
     override fun observeState(placementId: String): StateFlow<AdState> = state
 
+    override fun observeRewardedState(placementId: String): StateFlow<AdState> = state
+
     var consentRequestCalls = 0
 
     override fun requestConsentIfNeeded(
