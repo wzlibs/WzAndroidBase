@@ -28,6 +28,8 @@ import javax.inject.Inject
 
 internal fun bannerAdRule(adServeGate: AdServeGate): AdRule = AdRule { adServeGate.isAdsEnabled() }
 
+internal fun nativeAdRule(adServeGate: AdServeGate): AdRule = AdRule { adServeGate.isAdsEnabled() }
+
 /**
  * Application entry. Sets up Hilt, applies persisted theme, initializes adflow (all placements
  * with test ad unit IDs), applies cached remote config, refreshes remote config and re-applies it,
@@ -118,6 +120,10 @@ class WzBaseApplication : Application() {
             }
             native(AdPlacements.NATIVE) {
                 adUnits(AdMobTestIds.NATIVE)
+                renderer = null
+                val rule = nativeAdRule(adServeGate)
+                loadWhen(rule)
+                showWhen(rule)
             }
         }
     }

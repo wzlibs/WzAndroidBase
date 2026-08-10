@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.wz.base.databinding.ItemContentBinding
+import com.wz.base.databinding.ItemContentNativeAdBinding
 
 class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private var rows: List<ContentListRow> = emptyList()
@@ -15,23 +16,36 @@ class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     override fun getItemCount(): Int = rows.size
 
-    override fun getItemViewType(position: Int): Int = CONTENT_ITEM
+    override fun getItemViewType(position: Int): Int =
+        when (rows[position]) {
+            is ContentListRow.Item -> CONTENT_ITEM
+            ContentListRow.NativeAd -> NATIVE_AD_ITEM
+        }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int,
     ): RecyclerView.ViewHolder =
-        ItemViewHolder(
-            ItemContentBinding.inflate(LayoutInflater.from(parent.context), parent, false),
-        )
+        when (viewType) {
+            NATIVE_AD_ITEM ->
+                NativeAdViewHolder(
+                    ItemContentNativeAdBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+                )
+
+            else ->
+                ItemViewHolder(
+                    ItemContentBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+                )
+        }
 
     override fun onBindViewHolder(
         holder: RecyclerView.ViewHolder,
         position: Int,
     ) {
-        val row = rows[position]
-        require(row is ContentListRow.Item) { "Unsupported content row: $row" }
-        (holder as ItemViewHolder).bind(row.content)
+        when (val row = rows[position]) {
+            is ContentListRow.Item -> (holder as ItemViewHolder).bind(row.content)
+            ContentListRow.NativeAd -> (holder as NativeAdViewHolder).bind()
+        }
     }
 
     private class ItemViewHolder(
@@ -42,7 +56,16 @@ class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         }
     }
 
+    private class NativeAdViewHolder(
+        private val binding: ItemContentNativeAdBinding,
+    ) : RecyclerView.ViewHolder(binding.root) {
+        fun bind() {
+            binding.nativeAdView.reload()
+        }
+    }
+
     private companion object {
         const val CONTENT_ITEM = 0
+        const val NATIVE_AD_ITEM = 1
     }
 }
