@@ -5,11 +5,13 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.adflow.admob.AdMobNetwork
 import com.adflow.core.AdFlow
 import com.adflow.core.banner.BannerSize
+import com.adflow.core.config.AdRule
 import com.adflow.core.consent.ConsentDebugGeography
 import com.src.billing_library.model.product.BillingProduct
 import com.wz.base.BuildConfig
 import com.wz.base.core.ads.AdGateway
 import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.ads.AdServeGate
 import com.wz.base.core.ads.AppOpenForegroundController
 import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.data.local.datastore.SettingsRepository
@@ -23,6 +25,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+internal fun bannerAdRule(adServeGate: AdServeGate): AdRule = AdRule { adServeGate.isAdsEnabled() }
 
 /**
  * Application entry. Sets up Hilt, applies persisted theme, initializes adflow (all placements
@@ -52,6 +56,9 @@ class WzBaseApplication : Application() {
 
     @Inject
     lateinit var adGateway: AdGateway
+
+    @Inject
+    lateinit var adServeGate: AdServeGate
 
     private val testDeviceHashedIds: List<String> =
         listOf(
@@ -105,6 +112,9 @@ class WzBaseApplication : Application() {
             banner(AdPlacements.BANNER) {
                 adUnits(AdMobTestIds.BANNER)
                 size = BannerSize.ADAPTIVE
+                val rule = bannerAdRule(adServeGate)
+                loadWhen(rule)
+                showWhen(rule)
             }
             native(AdPlacements.NATIVE) {
                 adUnits(AdMobTestIds.NATIVE)
