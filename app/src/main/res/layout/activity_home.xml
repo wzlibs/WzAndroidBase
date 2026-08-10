@@ -23,6 +23,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
+    <Button
+        android:id="@+id/btnNavigateToContentList"
+        android:text="@string/home_content_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <com.adflow.core.banner.AdFlowBannerView
         android:id="@+id/homeBanner"
         android:layout_width="match_parent"

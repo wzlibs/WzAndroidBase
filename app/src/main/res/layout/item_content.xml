@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/wz_button_height"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="@dimen/wz_space_m"
+    android:textAppearance="?attr/textAppearanceBodyLarge" />

@@ -6,6 +6,7 @@ import com.wz.base.R
 import com.wz.base.core.analytics.screen.AnalyticsScreen
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.databinding.ActivityHomeBinding
+import com.wz.base.feature.contentlist.ContentListActivity
 import com.wz.base.feature.premium.PremiumActivity
 import com.wz.base.feature.settings.SettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,6 +20,10 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>() {
         ActivityHomeBinding.inflate(inflater)
 
     override fun initListener() {
+        binding.btnNavigateToContentList.setOnClickListener {
+            navigate(ContentListActivity, Intent(this, ContentListActivity::class.java))
+        }
+
         binding.btnNavigateToPremiumScreen.setOnClickListener {
             navigate(PremiumActivity, Intent(this, PremiumActivity::class.java))
         }
