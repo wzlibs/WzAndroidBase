@@ -2,6 +2,8 @@ package com.wz.base.core.remoteconfig
 
 import android.content.Context
 import androidx.core.content.edit
+import com.wz.base.core.common.LogcatLogger
+import com.wz.base.core.common.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ class SharedPreferencesRemoteConfigStore
     @Inject
     constructor(
         @ApplicationContext context: Context,
+        private val logger: Logger = LogcatLogger(),
     ) : RemoteConfigStore {
         private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         private val snapshot = MutableStateFlow(preferences.all.mapValues { it.value.toString() })
@@ -40,11 +43,13 @@ class SharedPreferencesRemoteConfigStore
         override fun observeString(key: String): Flow<String> = snapshot.mapNotNull { it[key] }
 
         override fun saveAll(values: Map<String, String>) {
+            logger.d(TAG, "saveAll: ${values.size} keys - ${values.keys}")
             snapshot.value += values
             values.forEach { (key, value) -> preferences.edit { putString(key, value) } }
         }
 
         private companion object {
             const val PREFERENCES_NAME = "remote_config"
+            const val TAG = "RemoteConfigStore"
         }
     }

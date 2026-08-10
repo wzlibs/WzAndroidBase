@@ -1,6 +1,7 @@
 package com.wz.base.core.remoteconfig.di
 
 import android.content.Context
+import com.wz.base.core.common.Logger
 import com.wz.base.core.remoteconfig.RemoteConfigStore
 import com.wz.base.core.remoteconfig.SharedPreferencesRemoteConfigStore
 import dagger.Module
@@ -21,5 +22,6 @@ object RemoteConfigStoreModule {
     @Singleton
     fun provideRemoteConfigStore(
         @ApplicationContext context: Context,
-    ): RemoteConfigStore = SharedPreferencesRemoteConfigStore(context)
+        logger: Logger,
+    ): RemoteConfigStore = SharedPreferencesRemoteConfigStore(context, logger)
 }
