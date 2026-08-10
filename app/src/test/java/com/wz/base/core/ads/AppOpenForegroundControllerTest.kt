@@ -46,4 +46,28 @@ class AppOpenForegroundControllerTest {
 
         assertEquals(0, gateway.appOpenShowCalls)
     }
+
+    @Test
+    fun `activity lifecycle callback delegates without recursing`() {
+        val gateway = FakeAdGateway()
+        val controller = AppOpenForegroundController(gateway)
+
+        controller.activityCallbacks.onActivityResumed(activity)
+
+        assertEquals(0, gateway.appOpenShowCalls)
+    }
+
+    @Test
+    fun `real callback path shows app open after background`() {
+        val gateway = FakeAdGateway()
+        val controller = AppOpenForegroundController(gateway)
+
+        controller.onProcessStarted()
+        controller.activityCallbacks.onActivityResumed(activity)
+        controller.onProcessStopped()
+        controller.onProcessStarted()
+        controller.activityCallbacks.onActivityResumed(activity)
+
+        assertEquals(1, gateway.appOpenShowCalls)
+    }
 }

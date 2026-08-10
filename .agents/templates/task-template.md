@@ -28,8 +28,8 @@ signature, framework/operator, hay DI annotation.
 ## Phạm vi thay đổi
 
 Những file/khu vực dự kiến sẽ thay đổi. Nêu rõ phần nào cố ý để task sau, phần nào
-explicitly out-of-scope. Đây là ranh giới cho developer và cũng là căn cứ để reviewer kiểm
-tra phạm vi; thay đổi ngoài phạm vi này không nên nằm trong commit của task.
+explicitly out-of-scope. Đây là ranh giới cho Developer khi triển khai và tạo checkpoint
+task.
 
 ## Tiêu chí hoàn thành
 
@@ -56,17 +56,12 @@ developer được phép chọn cách khác nếu vẫn đạt Mục tiêu và T
 
 ## Developer Notes
 
-<!-- Để trống bởi architect. Developer điền khi nộp để review, theo đúng 3 mục con dưới
-đây — mô tả thực tế đã implement, không copy lại toàn bộ nội dung các mục phía trên. -->
+<!-- Để trống bởi architect. Developer điền trước khi chuyển task sang done và commit
+checkpoint, theo đúng 3 mục con dưới đây — mô tả thực tế đã implement, không copy lại toàn
+bộ nội dung các mục phía trên. -->
 
 ### Đã thay đổi
 
 ### Đã kiểm chứng
 
 ### Deviation / vấn đề còn lại (nếu có)
-
-## Review Feedback
-
-<!-- Để trống cho tới khi reviewer yêu cầu sửa. Nếu status chuyển thành
-changes_requested, reviewer append vào đây: chính xác điều gì sai và cần sửa gì, để lượt
-developer tiếp theo (có thể ở một phiên hoàn toàn khác) có đủ ngữ cảnh để hành động. -->

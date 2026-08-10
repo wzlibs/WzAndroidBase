@@ -27,13 +27,14 @@ hợp ở đây.
 
 ## Rủi ro / câu hỏi còn mở
 
-Bất cứ điều gì có thể làm thay đổi cách tiếp cận giữa chừng, hoặc điều developer/reviewer
-cần lưu ý.
+Bất cứ điều gì có thể làm thay đổi cách tiếp cận giữa chừng, hoặc điều Developer cần lưu ý
+khi triển khai toàn feature.
 
 ## Danh sách Task
 
-Chỉ liệt kê thông tin tĩnh: thứ tự và dependency, do architect quyết định một lần. Không
-có cột status; muốn biết trạng thái hiện tại thì đọc đúng task file.
+Chỉ liệt kê thông tin tĩnh: thứ tự và dependency, do architect quyết định một lần. Developer
+dùng thứ tự/dependency này để triển khai toàn feature. Không có cột status; muốn biết trạng
+thái hiện tại thì đọc đúng task file.
 
 | id | title | depends_on |
 |---|---|---|

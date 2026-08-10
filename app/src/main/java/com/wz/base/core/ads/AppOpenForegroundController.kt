@@ -16,10 +16,10 @@ class AppOpenForegroundController(
     private var started = false
     private var currentActivity: Activity? = null
 
-    private val activityCallbacks =
+    internal val activityCallbacks =
         object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
-                onActivityResumed(activity)
+                this@AppOpenForegroundController.onActivityResumed(activity)
             }
 
             override fun onActivityPaused(activity: Activity) {
