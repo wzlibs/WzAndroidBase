@@ -25,6 +25,10 @@ class SharedPreferencesRemoteConfigStore
         private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         private val snapshot = MutableStateFlow(preferences.all.mapValues { it.value.toString() })
 
+        init {
+            logger.d(TAG, "init: loaded ${snapshot.value.size} cached keys - ${snapshot.value.keys}")
+        }
+
         override fun getBoolean(
             key: String,
             default: Boolean,

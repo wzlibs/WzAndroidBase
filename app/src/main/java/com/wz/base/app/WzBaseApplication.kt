@@ -15,6 +15,7 @@ import com.wz.base.core.ads.AdPlacements
 import com.wz.base.core.ads.AdServeGate
 import com.wz.base.core.ads.AppOpenForegroundController
 import com.wz.base.core.billing.BillingRepository
+import com.wz.base.core.common.Logger
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import com.wz.base.core.remoteconfig.RemoteConfig
 import com.wz.base.core.remoteconfig.RemoteConfigApplierDispatcher
@@ -63,6 +64,9 @@ class WzBaseApplication : Application() {
     @Inject
     lateinit var adServeGate: AdServeGate
 
+    @Inject
+    lateinit var logger: Logger
+
     private val testDeviceHashedIds: List<String> =
         listOf(
             "BE15C6ACBE319CB8A882B686E6DE1832",
@@ -77,12 +81,14 @@ class WzBaseApplication : Application() {
         AppOpenForegroundController(adGateway).register(this)
 
         // Apply cached Remote Config values (SharedPreferences) immediately on startup.
+        logger.i(TAG, "onCreate: applying cached remote config")
         applierDispatcher.applyAll(remoteConfigStore)
 
         applicationScope.launch {
             settingsRepository.recordLaunch()
             remoteConfig.refresh()
             // Re-apply once fresh Remote Config values have been fetched and cached.
+            logger.i(TAG, "refresh done: re-applying remote config")
             applierDispatcher.applyAll(remoteConfigStore)
             billingRepository.connect(billingProducts)
         }
@@ -148,5 +154,9 @@ class WzBaseApplication : Application() {
         const val REWARDED = "ca-app-pub-3940256099942544/5224354917"
         const val BANNER = "ca-app-pub-3940256099942544/6300978111"
         const val NATIVE = "ca-app-pub-3940256099942544/2247696110"
+    }
+
+    private companion object {
+        const val TAG = "WzBaseApplication"
     }
 }
