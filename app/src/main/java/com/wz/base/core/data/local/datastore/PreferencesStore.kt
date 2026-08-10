@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -41,4 +42,5 @@ object PreferencesKeys {
     val LAUNCH_COUNT = stringPreferencesKey("launch_count")
     val RATE_PROMPTED = stringPreferencesKey("rate_prompted")
     val PREMIUM_CACHED = stringPreferencesKey("premium_cached")
+    val UNLOCKED_CONTENT_IDS = stringSetPreferencesKey("unlocked_content_ids")
 }

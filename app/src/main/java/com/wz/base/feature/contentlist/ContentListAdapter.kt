@@ -1,6 +1,7 @@
 package com.wz.base.feature.contentlist
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.wz.base.databinding.ItemContentBinding
@@ -8,6 +9,7 @@ import com.wz.base.databinding.ItemContentNativeAdBinding
 
 class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private var rows: List<ContentListRow> = emptyList()
+    var onLockedItemClick: ((String) -> Unit)? = null
 
     fun submitList(rows: List<ContentListRow>) {
         this.rows = rows
@@ -43,7 +45,7 @@ class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         position: Int,
     ) {
         when (val row = rows[position]) {
-            is ContentListRow.Item -> (holder as ItemViewHolder).bind(row.content)
+            is ContentListRow.Item -> (holder as ItemViewHolder).bind(row.content, onLockedItemClick)
             ContentListRow.NativeAd -> (holder as NativeAdViewHolder).bind()
         }
     }
@@ -51,8 +53,15 @@ class ContentListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private class ItemViewHolder(
         private val binding: ItemContentBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ContentListItem) {
+        fun bind(
+            item: ContentListItem,
+            onLockedItemClick: ((String) -> Unit)?,
+        ) {
             binding.tvTitle.text = item.title
+            binding.tvLocked.visibility = if (item.isLocked) View.VISIBLE else View.GONE
+            binding.root.setOnClickListener {
+                if (item.isLocked) onLockedItemClick?.invoke(item.id)
+            }
         }
     }
 

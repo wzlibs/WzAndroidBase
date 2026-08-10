@@ -3,6 +3,8 @@ package com.wz.base.core.ads
 import android.app.Activity
 import com.adflow.core.AdFlow
 import com.adflow.core.fullscreen.FullScreenCallback
+import com.adflow.core.rewarded.RewardItem
+import com.adflow.core.rewarded.RewardedAdCallback
 import com.wz.base.core.common.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -83,6 +85,43 @@ class AdFlowGateway
                         },
                     )
                 } else {
+                    onClose()
+                }
+            }
+        }
+
+        override fun loadRewarded(placementId: String) {
+            if (!shouldServe()) return
+            AdFlow.rewarded(placementId).load()
+        }
+
+        override fun showRewarded(
+            activity: Activity,
+            placementId: String,
+            onReward: () -> Unit,
+            onClose: () -> Unit,
+        ) {
+            if (!shouldServe()) {
+                onClose()
+                return
+            }
+            AdFlow.rewarded(placementId).run {
+                if (canShow) {
+                    show(
+                        activity,
+                        object : RewardedAdCallback {
+                            override fun onUserEarnedReward(reward: RewardItem) {
+                                onReward()
+                            }
+
+                            override fun onAdDismissed() {
+                                onClose()
+                            }
+                        },
+                    )
+                } else {
+                    // Not showable (not loaded, within show-interval gap, expired, ...) — no
+                    // reward is granted, the caller just learns the ad closed.
                     onClose()
                 }
             }

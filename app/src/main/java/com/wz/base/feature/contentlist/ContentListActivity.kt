@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.wz.base.core.ads.AdPlacements
 import com.wz.base.core.analytics.screen.AnalyticsScreen
 import com.wz.base.core.ui.BaseActivity
 import com.wz.base.databinding.ActivityContentListBinding
@@ -20,6 +21,14 @@ class ContentListActivity : BaseActivity<ActivityContentListBinding>() {
     override fun initListener() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
+        adapter.onLockedItemClick = { itemId ->
+            adGateway.showRewarded(
+                this,
+                AdPlacements.REWARDED,
+                onReward = { viewModel.unlock(itemId) },
+                onClose = {},
+            )
+        }
     }
 
     override fun initObserver() {

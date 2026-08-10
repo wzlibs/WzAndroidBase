@@ -52,6 +52,38 @@ class FakeAdGateway(
         onClose()
     }
 
+    var rewardedShowCalls = 0
+    private var rewardedOnReward: (() -> Unit)? = null
+    private var rewardedOnClose: (() -> Unit)? = null
+
+    override fun loadRewarded(placementId: String) {
+        loads[placementId] = loads.getOrDefault(placementId, 0) + 1
+    }
+
+    override fun showRewarded(
+        activity: Activity,
+        placementId: String,
+        onReward: () -> Unit,
+        onClose: () -> Unit,
+    ) {
+        rewardedShowCalls++
+        if (state.value == AdState.Loaded) {
+            shown = true
+            rewardedOnReward = onReward
+            rewardedOnClose = onClose
+        } else {
+            onClose()
+        }
+    }
+
+    /** Simulates the user watching the rewarded ad to completion, then the ad dismissing. */
+    fun earnReward() {
+        rewardedOnReward?.invoke()
+        rewardedOnReward = null
+        rewardedOnClose?.invoke()
+        rewardedOnClose = null
+    }
+
     override fun observeState(placementId: String): StateFlow<AdState> = state
 
     var consentRequestCalls = 0
@@ -68,5 +100,8 @@ class FakeAdGateway(
     fun dismiss() {
         onCloseCallback?.invoke()
         onCloseCallback = null
+        rewardedOnClose?.invoke()
+        rewardedOnClose = null
+        rewardedOnReward = null
     }
 }

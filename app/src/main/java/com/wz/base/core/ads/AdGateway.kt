@@ -20,6 +20,15 @@ interface AdGateway {
         onClose: () -> Unit,
     )
 
+    fun loadRewarded(placementId: String)
+
+    fun showRewarded(
+        activity: Activity,
+        placementId: String,
+        onReward: () -> Unit,
+        onClose: () -> Unit,
+    )
+
     fun observeState(placementId: String): StateFlow<AdState>
 
     fun requestConsentIfNeeded(
