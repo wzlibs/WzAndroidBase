@@ -17,6 +17,20 @@ nằm ngoài phạm vi task.
 chung mà skill này phải tuân theo, bao gồm lý do task file — chứ không phải lịch sử hội
 thoại — là nguồn ngữ cảnh của bạn.
 
+## Contract nhanh
+
+- **Đọc**: task file `status: in_review` (kể cả `sdd_ref`); diff chưa commit trên working
+  tree; `.agents/workflow/current-feature` (nếu task không được truyền rõ);
+  `.agents/docs/workflow.md`.
+- **Được sửa**: đúng 1 task file đang review; tạo git commit (chỉ chứa thay đổi thuộc task
+  đó); `.agents/workflow/current-feature` (nếu cần).
+- **Không được sửa**: `plan.md`, SDD, task file khác.
+- **Output**: hoặc 1 commit đúng phạm vi task với task file `status: done`, hoặc task file
+  `status: changes_requested` kèm Review Feedback và không commit gì.
+- **Dừng lại / hỏi người dùng khi**: không có task nào `in_review` trong feature — báo rõ,
+  không tự tìm sang feature khác. Nếu commit thất bại lúc approve, khôi phục
+  `status: in_review` và báo lỗi thay vì coi là thành công.
+
 ## Input
 
 - (tuỳ chọn) đường dẫn task file hoặc feature-slug được người dùng chỉ định rõ ràng.
@@ -64,12 +78,24 @@ thoại — là nguồn ngữ cảnh của bạn.
         `status: done` phải nằm trong chính commit approve này, kể cả khi đây là task cuối.
      5. Nếu commit thất bại, không để task ở trạng thái hoàn tất; khôi phục `status: in_review`
         và báo lỗi thay vì coi approve là thành công.
+     6. **Báo hoàn tất và gợi ý bước tiếp theo:**
+        - Nếu vẫn còn task khác sẵn sàng cho developer trong feature này (xem "Máy trạng
+          thái của task" trong `.agents/docs/workflow.md`): gợi ý chuyển sang `developer`
+          cho task tiếp theo — mở (hoặc dùng lại) phiên chat của CLI AI đang dùng (OpenCode,
+          Claude Code, Codex, ...) trong project này, gửi "Hãy đóng vai trò `developer` theo
+          `.agents/skills/developer/SKILL.md` và tiếp tục xử lý feature này".
+        - Nếu đây là task cuối cùng (mọi task trong feature đều `status: done`): báo feature
+          đã hoàn tất, không có bước tiếp theo nào để gợi ý.
    - **Yêu cầu sửa** — nếu bất kỳ điều nào ở trên chưa đạt:
      1. Không commit gì cả.
      2. Append vào mục **Review Feedback** của task: chính xác điều gì sai và cần gì để
         sửa, đủ cụ thể để một developer bắt đầu một phiên hoàn toàn mới, không có lịch sử
         hội thoại, vẫn có thể hành động được.
      3. Set `status: changes_requested` cho task file.
+     4. **Báo hoàn tất và gợi ý bước tiếp theo**, chuyển sang `developer` để xử lý Review
+        Feedback: mở (hoặc dùng lại) phiên chat của CLI AI đang dùng (OpenCode, Claude Code,
+        Codex, ...) trong project này, gửi "Hãy đóng vai trò `developer` theo
+        `.agents/skills/developer/SKILL.md` và tiếp tục xử lý feature này".
 
 ## Output
 
@@ -79,6 +105,8 @@ Một trong hai:
   nào.
 
 Có thể kèm theo `.agents/workflow/current-feature` được ghi đè, nếu bước 1 xác định feature
-khác với giá trị hiện tại của con trỏ.
+khác với giá trị hiện tại của con trỏ. Kèm theo gợi ý bước tiếp theo phù hợp với kết quả
+(chuyển sang `developer` cho task kế tiếp hoặc để xử lý feedback, hoặc báo feature đã hoàn
+tất nếu đây là task cuối được approve).
 
 Không sửa `plan.md`, SDD, hay bất kỳ task file nào khác.

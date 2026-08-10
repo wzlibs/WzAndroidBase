@@ -1,10 +1,9 @@
 # Quy tắc Workflow
 
-Đây là hợp đồng chung mà cả 4 skill (`analyst`, `architect`, `developer`, `reviewer`) và
-Dispatcher đều phải tuân theo. Tài liệu này định
-nghĩa máy trạng thái, quyền sở hữu file và hợp đồng tối thiểu cho tự động hoá. Nó không
-thuộc riêng về skill nào; mỗi `SKILL.md` chỉ tham chiếu tới đây thay vì lặp lại các quy
-tắc này.
+Đây là hợp đồng chung mà cả 4 skill (`analyst`, `architect`, `developer`, `reviewer`) đều
+phải tuân theo. Tài liệu này định nghĩa máy trạng thái, quyền sở hữu file và hợp đồng tối
+thiểu để các role phối hợp qua file. Nó không thuộc riêng về skill nào; mỗi `SKILL.md` chỉ
+tham chiếu tới đây thay vì lặp lại các quy tắc này.
 
 ## Pipeline
 
@@ -30,6 +29,25 @@ Không bao giờ trộn lẫn hai loại này: chi tiết triển khai (đườn
 dạng API, cách chia task) chỉ thuộc về Plan/Task, không bao giờ xuất hiện trong SDD. Lý do
 nghiệp vụ và hành vi sản phẩm thuộc về SDD, không được chỉ nằm trong ghi chú tạm của một
 task.
+
+## Máy trạng thái của SDD
+
+Field `status` trong YAML frontmatter của SDD là **nơi duy nhất** lưu trạng thái xác nhận
+của nó — không suy luận từ lịch sử hội thoại, vì mỗi lượt chạy `analyst` có thể là một phiên
+hoàn toàn mới.
+
+```
+draft ---------------------------------------> confirmed
+  (analyst tự đặt khi, và chỉ khi, người dùng xác nhận rõ ràng, minh thị trong phiên
+   thảo luận — không suy diễn từ im lặng hay câu trả lời mơ hồ)
+```
+
+- `draft`: SDD đang trong quá trình thảo luận với người dùng, có thể còn thay đổi. Đây là
+  trạng thái ban đầu khi analyst tạo SDD mới.
+- `confirmed`: người dùng đã xác nhận rõ ràng nội dung. Chỉ SDD ở trạng thái này mới sẵn
+  sàng cho `architect` xử lý — xem "Handoff tự động giữa các role" bên dưới.
+- Cập nhật một SDD đã `confirmed` do có thay đổi nghiệp vụ mới đưa nó về lại `draft`, cho
+  tới khi người dùng xác nhận lại đúng nội dung đã thay đổi.
 
 ## Trách nhiệm từng mục trong Task
 
@@ -101,6 +119,10 @@ thứ tự và `depends_on` của task. File này không bị sửa sau khi vi�
 architect thay đổi plan. Muốn biết trạng thái hiện tại của một task, hãy đọc đúng file
 task đó; không suy ra từ `plan.md`.
 
+Field bắt buộc trong frontmatter của mọi task file: `id`, `title`, `status`, `depends_on`,
+`sdd_ref`. Một **feature hoàn thành** khi mọi task file trong thư mục `tasks/` của nó đều
+có `status == done`.
+
 ## Quyền sở hữu file
 
 Mỗi vai trò chỉ được sửa các file dưới đây. Sửa bất cứ thứ gì ngoài danh sách này là
@@ -116,8 +138,7 @@ ngoài phạm vi của vai trò đó.
 ## Handoff tự động giữa các role
 
 Người dùng không nên phải tự tay truyền đường dẫn SDD/plan/task giữa các bước. Cơ chế dưới
-đây cho phép mỗi skill tự phát hiện artifact cần xử lý khi không được truyền tham số rõ
-ràng — mà không cần một skill điều phối trung tâm nào.
+đây cho phép skill tự phát hiện artifact cần xử lý khi không được truyền tham số rõ ràng.
 
 **Con trỏ `current-feature`**: `.agents/workflow/current-feature` là một file text thuần,
 đúng 1 dòng, chứa feature-slug đang được thao tác gần nhất (vd. `premium-sync`). Nó giống
@@ -138,14 +159,17 @@ nguyên tắc "task file là nguồn sự thật duy nhất cho status" ở trê
 
 - *architect* (không được truyền SDD rõ ràng): đọc `current-feature`; nếu slug đó có
   `docs/sdd/<slug>.md` tồn tại, dùng nó. Nếu con trỏ không có/không hợp lệ, quét
-  `docs/sdd/*.md`, lọc ra SDD nào **chưa có** `.agents/workflow/<slug>/plan.md`. Đúng 1 kết
-  quả → dùng ngay, không hỏi. Nhiều hơn 1 → hỏi người dùng chọn 1. Không có kết quả nào →
-  báo không có SDD nào cần lập plan, dừng lại.
+  `docs/sdd/*.md`, lọc ra SDD nào **chưa có** `.agents/workflow/<slug>/plan.md` **và có
+  `status: confirmed`** (xem "Máy trạng thái của SDD" ở trên). Đúng 1 kết quả → dùng ngay,
+  không hỏi. Nhiều hơn 1 → hỏi người dùng chọn 1. Không có kết quả nào → báo không có SDD
+  nào cần lập plan, dừng lại. Dù SDD được xác định bằng cách nào — kể cả khi người dùng
+  truyền thẳng đường dẫn — architect luôn từ chối xử lý một SDD đang `status: draft`.
 - *developer* / *reviewer* (không được truyền task rõ ràng): đọc `current-feature` để biết
-  quét thư mục `.agents/workflow/<slug>/tasks/` nào, rồi áp dụng đúng điều kiện đã có sẵn ở
-  mục "Dispatcher Contract" bên dưới (developer: `pending`/`changes_requested` với mọi
-  `depends_on` đã `done`; reviewer: `in_review`). Nếu con trỏ không có, hoặc không tìm thấy
-  task phù hợp trong feature đó, báo rõ cho người dùng thay vì tự ý tìm sang feature khác.
+  quét thư mục `.agents/workflow/<slug>/tasks/` nào, rồi áp dụng điều kiện: developer nhận
+  task `status: pending`/`changes_requested` với mọi `depends_on` đã `done` (xem "Máy trạng
+  thái của task" ở trên); reviewer nhận đúng 1 task `status: in_review`. Nếu con trỏ không
+  có, hoặc không tìm thấy task phù hợp trong feature đó, báo rõ cho người dùng thay vì tự ý
+  tìm sang feature khác.
 
 **Giới hạn đã biết**: cơ chế này giả định tại một thời điểm chỉ có một feature đang được
 triển khai chủ động — khớp nguyên tắc "một task tại một thời điểm" ở trên. Muốn làm song
@@ -165,35 +189,7 @@ và phải tự dựng lại mọi thứ cần thiết bằng cách đọc:
 - source code và Git history (để biết những gì đã tồn tại sẵn).
 
 Đây là điều giúp quy trình có thể tiếp tục qua nhiều phiên agent tách biệt, đồng thời cho
-phép Dispatcher gọi từng vai trò một cách độc lập.
-
-## Dispatcher Contract
-
-Mục này là hợp đồng để Dispatcher tự động có thể dựa vào mà không cần thương lượng lại định
-dạng skill. Dispatcher triển khai trong package này phải tuân theo các quy tắc dưới đây.
-
-- **Tìm task**: glob `**/.agents/workflow/*/tasks/*.md` từ project root.
-- **Field bắt buộc** trong frontmatter của mọi task file: `id`, `title`, `status`,
-  `depends_on`, `sdd_ref`.
-- **Một task sẵn sàng cho skill developer** khi `status == pending` hoặc
-  `status == changes_requested`, và mọi id trong `depends_on` trỏ tới task có
-  `status == done`.
-- **Một task sẵn sàng cho skill reviewer** khi `status == in_review`.
-- **Một feature hoàn thành** khi mọi task file trong thư mục `tasks/` của nó đều có
-  `status == done`.
-- Dispatcher chỉ nên gọi đúng một vai trò tại một thời điểm, trên đúng một task tại một thời
-  điểm, và không được bắt đầu một task khi dependency của nó chưa `done`.
-- Một task chỉ được coi là hoàn tất khi Reviewer đã tạo commit mới sau khi approve. Commit đó
-  phải chứa task file với `status: done`; chỉ đổi status trong working tree là chưa đủ.
-- Nếu một lượt chạy bị gián đoạn khi task đang `in_progress`, Dispatcher phải dừng an toàn
-  thay vì tự đoán trạng thái. Một lượt recovery có thể gọi lại Developer sau khi kiểm tra
-  working tree; Developer tiếp tục từ thay đổi hiện có và không tự chuyển task sang
-  `in_review` nếu chưa hoàn tất verification.
-- Dispatcher nên có lock chống hai lượt điều phối cùng sửa một feature, giới hạn số vòng
-  `Developer → Reviewer` và dừng khi agent kết thúc nhưng không cập nhật status như hợp đồng.
-- `current-feature` (mục "Handoff tự động giữa các role" ở trên) chỉ là tiện ích cho việc
-  gọi skill thủ công/tương tác. Một Dispatcher xử lý nhiều feature song song trong tương
-  lai nên luôn truyền feature-slug tường minh cho từng lệnh gọi thay vì dựa vào con trỏ này.
+phép mỗi vai trò được gọi một cách độc lập.
 
 ## Quy tắc cứng
 
@@ -202,3 +198,7 @@ dạng skill. Dispatcher triển khai trong package này phải tuân theo các 
 - Không bao giờ nhân bản trạng thái task ra bất kỳ đâu ngoài frontmatter của task file.
 - Con trỏ `current-feature` chỉ được ghi đè bằng feature-slug; không bao giờ dùng nó để
   suy luận hay lưu trạng thái của task.
+- Một task chỉ được coi là hoàn tất khi reviewer đã tạo commit mới sau khi approve. Commit
+  đó phải chứa task file với `status: done`; chỉ đổi status trong working tree là chưa đủ.
+- Một SDD chỉ sẵn sàng cho architect khi `status: confirmed`, do chính người dùng xác nhận
+  rõ ràng trong phiên thảo luận với analyst — không bao giờ suy diễn xác nhận từ im lặng.

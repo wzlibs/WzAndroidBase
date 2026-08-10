@@ -1,3 +1,7 @@
+---
+status: draft
+---
+
 <!--
 Copy file này thành docs/sdd/<feature-slug>.md rồi điền nội dung.
 

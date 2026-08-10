@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Triển khai đúng một task đang sẵn sàng từ plan triển khai, trực tiếp trên branch hiện tại, rồi bàn giao để review. Dùng khi một task có `status: pending` với mọi dependency đã `done`, hoặc `status: changes_requested`, và đã đến lúc viết code cho task đó.
+description: "Triển khai đúng một task đang sẵn sàng từ plan triển khai, trực tiếp trên branch hiện tại, rồi bàn giao để review. Dùng khi một task có `status: pending` với mọi dependency đã `done`, hoặc `status: changes_requested`, và đã đến lúc viết code cho task đó."
 metadata:
   role: developer
   consumes: .agents/workflow/*/tasks/*.md (status pending với depends_on đã done, hoặc changes_requested), .agents/workflow/current-feature (nếu task không được truyền rõ)
@@ -15,6 +15,21 @@ task file — không thông qua hội thoại.
 Đọc `.agents/docs/workflow.md` trước nếu chưa đọc. Tài liệu đó định nghĩa các quy tắc
 chung mà skill này phải tuân theo, bao gồm lý do bạn không được giả định có ngữ cảnh hội
 thoại từ người đã chạy skill architect hoặc từ lượt review trước đó.
+
+## Contract nhanh
+
+- **Đọc**: task file đang triển khai (kể cả mục `sdd_ref`); `plan.md`;
+  `.agents/workflow/current-feature` (nếu task không được truyền rõ); codebase hiện tại;
+  `.agents/docs/workflow.md`.
+- **Được sửa**: source code trong đúng phạm vi task; đúng 1 task file đang triển khai;
+  `.agents/workflow/current-feature` (nếu bước xác định task đổi feature khác con trỏ hiện
+  tại).
+- **Không được sửa**: `plan.md`, task file khác, SDD. Không commit.
+- **Output**: thay đổi source code chưa commit; task file `status: in_review` kèm Developer
+  Notes.
+- **Dừng lại / hỏi người dùng khi**: không có con trỏ hợp lệ hoặc không tìm thấy task nào
+  sẵn sàng trong feature đó — báo rõ, không tự đoán hay chuyển sang feature khác. Nếu task
+  cần sửa gì đó ngoài phạm vi đã khai báo, ghi chú vào Developer Notes thay vì tự ý mở rộng.
 
 ## Input
 
@@ -61,6 +76,10 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
      thực tế đã implement và cách kiểm chứng, không copy lại nội dung Mục tiêu/Tiêu chí
      hoàn thành/Ghi chú kỹ thuật đã có sẵn phía trên. Viết như thể reviewer chưa từng thấy
      task này — vì ở một phiên khác, thực sự họ chưa thấy.
+8. **Báo hoàn tất và gợi ý bước tiếp theo**, chuyển sang `reviewer`: mở (hoặc dùng lại)
+   phiên chat của CLI AI đang dùng (OpenCode, Claude Code, Codex, ...) trong project này,
+   gửi "Hãy đóng vai trò `reviewer` theo `.agents/skills/reviewer/SKILL.md` và tiếp tục xử
+   lý feature này".
 
 ## Output
 
@@ -69,5 +88,6 @@ thoại từ người đã chạy skill architect hoặc từ lượt review tr�
 - Task file, cập nhật thành `status: in_review` với Developer Notes đã điền.
 - Có thể kèm `.agents/workflow/current-feature` được ghi đè, nếu bước 1 xác định feature
   khác với giá trị hiện tại của con trỏ.
+- Gợi ý bước tiếp theo (chuyển sang `reviewer`, theo hướng dẫn ở bước 8).
 
 Không commit. Không sửa `plan.md` hay bất kỳ task file nào khác. Không sửa SDD.
