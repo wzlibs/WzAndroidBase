@@ -1,5 +1,6 @@
 package com.wz.base.core.remoteconfig
 
+import com.wz.base.core.common.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -18,6 +19,7 @@ class FirebaseRemoteConfig
     @Inject
     constructor(
         private val store: RemoteConfigStore,
+        private val logger: Logger,
     ) : RemoteConfig {
         private val remoteConfig: FirebaseConfig = FirebaseConfig.getInstance()
 
@@ -46,11 +48,21 @@ class FirebaseRemoteConfig
                 .onStart { emit(store.getBoolean(key, default)) }
 
         override suspend fun refresh() {
+            logger.i(TAG, "refresh started")
             try {
-                remoteConfig.fetchAndActivate().await()
-                store.saveAll(remoteConfig.getKeysByPrefix("").associateWith { remoteConfig.getString(it) })
-            } catch (_: Exception) {
+                val activated = remoteConfig.fetchAndActivate().await()
+                logger.i(TAG, "fetchAndActivate result: $activated")
+                val values = remoteConfig.getKeysByPrefix("").associateWith { remoteConfig.getString(it) }
+                logger.d(TAG, "keys from Firebase: ${values.size} - ${values.keys}")
+                store.saveAll(values)
+                logger.i(TAG, "saved ${values.size} keys to store")
+            } catch (e: Exception) {
                 // Fetch/activation failed — keep cached values.
+                logger.e(TAG, "refresh failed: ${e.message}", e)
             }
+        }
+
+        private companion object {
+            const val TAG = "FirebaseRemoteConfig"
         }
     }
