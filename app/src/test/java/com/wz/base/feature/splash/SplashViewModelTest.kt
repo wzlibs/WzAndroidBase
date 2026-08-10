@@ -66,6 +66,7 @@ class SplashViewModelTest {
         dispatcher.scheduler.runCurrent()
         assertEquals(1, ad.loadCalls(AdPlacements.SPLASH_INTERSTITIAL))
         assertEquals(1, ad.loadCalls(AdPlacements.NAVIGATION_INTERSTITIAL))
+        assertEquals(1, ad.loadCalls(AdPlacements.APP_OPEN))
     }
 
     @Test
@@ -75,11 +76,13 @@ class SplashViewModelTest {
         dispatcher.scheduler.runCurrent()
         assertEquals(0, ad.loadCalls(AdPlacements.SPLASH_INTERSTITIAL))
         assertEquals(0, ad.loadCalls(AdPlacements.NAVIGATION_INTERSTITIAL))
+        assertEquals(0, ad.loadCalls(AdPlacements.APP_OPEN))
         assertTrue(vm.requestConsent.value)
         vm.onConsentResolved()
         dispatcher.scheduler.runCurrent()
         assertEquals(1, ad.loadCalls(AdPlacements.SPLASH_INTERSTITIAL))
         assertEquals(1, ad.loadCalls(AdPlacements.NAVIGATION_INTERSTITIAL))
+        assertEquals(1, ad.loadCalls(AdPlacements.APP_OPEN))
         assertFalse(vm.requestConsent.value)
     }
 

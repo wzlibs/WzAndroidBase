@@ -15,6 +15,7 @@ class FakeAdGateway(
     val state = MutableStateFlow(initialState)
     val loads = mutableMapOf<String, Int>()
     var showCalls = 0
+    var appOpenShowCalls = 0
     var shown = false
     private var onCloseCallback: (() -> Unit)? = null
 
@@ -36,6 +37,19 @@ class FakeAdGateway(
         } else {
             onClose()
         }
+    }
+
+    override fun loadAppOpen(placementId: String) {
+        loads[placementId] = loads.getOrDefault(placementId, 0) + 1
+    }
+
+    override fun showAppOpen(
+        activity: Activity,
+        placementId: String,
+        onClose: () -> Unit,
+    ) {
+        appOpenShowCalls++
+        onClose()
     }
 
     override fun observeState(placementId: String): StateFlow<AdState> = state

@@ -58,6 +58,7 @@ class SplashViewModel
                 awaitConsent()
                 adGateway.loadInterstitial(AdPlacements.SPLASH_INTERSTITIAL)
                 adGateway.loadInterstitial(AdPlacements.NAVIGATION_INTERSTITIAL)
+                adGateway.loadAppOpen(AdPlacements.APP_OPEN)
 
                 // Wait the minimum splash duration regardless of ad load speed.
                 delay(MIN_WAIT)

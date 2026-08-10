@@ -12,6 +12,14 @@ interface AdGateway {
         onClose: () -> Unit,
     )
 
+    fun loadAppOpen(placementId: String)
+
+    fun showAppOpen(
+        activity: Activity,
+        placementId: String,
+        onClose: () -> Unit,
+    )
+
     fun observeState(placementId: String): StateFlow<AdState>
 
     fun requestConsentIfNeeded(

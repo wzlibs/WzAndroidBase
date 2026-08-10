@@ -58,6 +58,36 @@ class AdFlowGateway
             }
         }
 
+        override fun loadAppOpen(placementId: String) {
+            if (!shouldServe()) return
+            AdFlow.appOpen(placementId).load()
+        }
+
+        override fun showAppOpen(
+            activity: Activity,
+            placementId: String,
+            onClose: () -> Unit,
+        ) {
+            if (!shouldServe()) {
+                onClose()
+                return
+            }
+            AdFlow.appOpen(placementId).run {
+                if (canShow) {
+                    show(
+                        activity,
+                        object : FullScreenCallback {
+                            override fun onAdDismissed() {
+                                onClose()
+                            }
+                        },
+                    )
+                } else {
+                    onClose()
+                }
+            }
+        }
+
         override fun observeState(placementId: String): StateFlow<AdState> =
             AdFlow
                 .interstitial(placementId)

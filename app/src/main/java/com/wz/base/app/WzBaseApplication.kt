@@ -8,7 +8,9 @@ import com.adflow.core.banner.BannerSize
 import com.adflow.core.consent.ConsentDebugGeography
 import com.src.billing_library.model.product.BillingProduct
 import com.wz.base.BuildConfig
+import com.wz.base.core.ads.AdGateway
 import com.wz.base.core.ads.AdPlacements
+import com.wz.base.core.ads.AppOpenForegroundController
 import com.wz.base.core.billing.BillingRepository
 import com.wz.base.core.data.local.datastore.SettingsRepository
 import com.wz.base.core.remoteconfig.RemoteConfig
@@ -48,6 +50,9 @@ class WzBaseApplication : Application() {
     @Inject
     lateinit var applierDispatcher: RemoteConfigApplierDispatcher
 
+    @Inject
+    lateinit var adGateway: AdGateway
+
     private val testDeviceHashedIds: List<String> =
         listOf(
             "BE15C6ACBE319CB8A882B686E6DE1832",
@@ -59,6 +64,7 @@ class WzBaseApplication : Application() {
         super.onCreate()
         applySavedTheme()
         initializeAdFlow()
+        AppOpenForegroundController(adGateway).register(this)
 
         // Apply cached Remote Config values (SharedPreferences) immediately on startup.
         applierDispatcher.applyAll(remoteConfigStore)
